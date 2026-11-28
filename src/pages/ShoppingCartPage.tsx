@@ -1,0 +1,661 @@
+import React, { useState } from 'react';
+import {
+  CheckCircle2,
+  Heart,
+  Minus,
+  Plus,
+  ShieldCheck,
+  ShoppingBag,
+  Sparkles,
+  Tag,
+  Trash2,
+  Truck,
+  X,
+} from 'lucide-react';
+import { useStore } from '../context/StoreContext';
+import { PRODUCTS_CATALOG, formatSar } from '../data/catalog';
+import { ResilientImage } from '../components/ResilientImage';
+
+export const ShoppingCartPage: React.FC = () => {
+  const {
+    lang,
+    cart,
+    cartCount,
+    cartSubtotal,
+    shippingFee,
+    promoCode,
+    promoApplied,
+    discountAmount,
+    vatIncludedAmount,
+    cartTotal,
+    fulfillment,
+    setFulfillment,
+    careNotes,
+    setCareNotes,
+    updateCartQty,
+    removeFromCart,
+    clearCart,
+    applyPromoCode,
+    clearPromoCode,
+    toggleWishlist,
+    addToCart,
+    navigate,
+    getProductById,
+    lastOrder,
+    completeOrder,
+    showToast,
+  } = useStore();
+
+  const [promoInput, setPromoInput] = useState(promoCode || '');
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [customerName, setCustomerName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [city, setCity] = useState('Al Hofuf, Al Ahsa');
+  const [paymentMethod, setPaymentMethod] = useState('MADA');
+  const [confirmedReceipt, setConfirmedReceipt] = useState(false);
+
+  const freeThreshold = 250;
+  const remainingForFree = Math.max(0, freeThreshold - cartSubtotal);
+  const progressPct = Math.min(100, Math.round((cartSubtotal / freeThreshold) * 100));
+
+  const pairedAddOns = PRODUCTS_CATALOG.filter(
+    (p) => !cart.some((c) => c.productId === p.id)
+  ).slice(0, 3);
+
+  const handlePromoSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!promoInput.trim()) return;
+    applyPromoCode(promoInput);
+  };
+
+  const handleCheckoutSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!customerName.trim() || !phone.trim() || !city.trim()) {
+      showToast(
+        lang === 'ar'
+          ? 'يرجى إكمال الاسم ورقم الجوال والمدينة'
+          : 'Please complete your name, phone, and city.'
+      );
+      return;
+    }
+    completeOrder({ customerName, phone, city, paymentMethod });
+    setConfirmedReceipt(true);
+    setCheckoutOpen(false);
+  };
+
+  // Show Order Confirmation Receipt right after checkout
+  if (confirmedReceipt && lastOrder) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
+        <div className="bg-surface-container-lowest rounded-[32px] p-8 sm:p-12 border border-outline-variant/25 shadow-sm text-center space-y-6">
+          <div className="w-16 h-16 rounded-full bg-primary/10 text-primary mx-auto flex items-center justify-center">
+            <CheckCircle2 className="w-9 h-9 text-secondary" />
+          </div>
+          <div className="space-y-2">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-secondary">
+              {lang === 'ar' ? 'تم تأكيد طلبك بنجاح' : 'Sanctuary Order Confirmed'}
+            </p>
+            <h1 className="font-serif-display text-3xl sm:text-4xl font-bold text-primary">
+              {lang === 'ar' ? `شكراً لك، ${lastOrder.customerName}` : `Thank You, ${lastOrder.customerName}`}
+            </h1>
+            <p className="text-sm text-on-surface-variant">
+              {lang === 'ar'
+                ? `رقم الطلب #${lastOrder.orderNumber} · تم التجهيز في فرع الهفوف`
+                : `Order #${lastOrder.orderNumber} · Preparing at our Al Hofuf Boutique`}
+            </p>
+          </div>
+
+          <div className="bg-surface-container-low rounded-2xl p-5 text-start space-y-2.5 text-sm border border-outline-variant/20">
+            <div className="flex justify-between">
+              <span className="text-on-surface-variant">{lang === 'ar' ? 'طريقة الاستلام' : 'Fulfillment'}</span>
+              <span className="font-bold text-primary">
+                {lastOrder.fulfillment === 'pickup'
+                  ? lang === 'ar'
+                    ? 'استلام من الهفوف'
+                    : 'Al Hofuf Boutique Pickup'
+                  : lang === 'ar'
+                  ? 'توصيل مبرد للأحساء'
+                  : 'Climate-Controlled Courier'}
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-on-surface-variant">{lang === 'ar' ? 'وسيلة الدفع' : 'Payment'}</span>
+              <span className="font-bold text-primary">{lastOrder.paymentMethod}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-on-surface-variant">{lang === 'ar' ? 'المدينة' : 'Destination'}</span>
+              <span className="font-bold text-primary">{lastOrder.city}</span>
+            </div>
+            <div className="flex justify-between pt-2 border-t border-outline-variant/20">
+              <span className="font-bold text-primary">{lang === 'ar' ? 'الإجمالي المدفوع' : 'Total Confirmed'}</span>
+              <span className="font-extrabold text-secondary tabular-nums">
+                {formatSar(lastOrder.totalSar, lang)}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap justify-center gap-3 pt-2">
+            <button
+              type="button"
+              onClick={() => {
+                setConfirmedReceipt(false);
+                navigate('shop-all');
+              }}
+              className="bg-primary text-on-primary font-bold px-7 py-3 rounded-full text-sm cursor-pointer"
+            >
+              {lang === 'ar' ? 'متابعة التسوق' : 'Continue Exploring'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setConfirmedReceipt(false);
+                navigate('home');
+              }}
+              className="bg-surface-container text-primary font-bold px-7 py-3 rounded-full text-sm cursor-pointer"
+            >
+              {lang === 'ar' ? 'العودة للرئيسية' : 'Return Home'}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-12">
+      {/* Header + Free Delivery Progress */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-outline-variant/25 pb-8">
+        <div className="space-y-2">
+          <span className="text-xs font-bold uppercase tracking-[0.2em] text-secondary">
+            {lang === 'ar' ? 'سلة التسوق والموائل' : 'Your Sanctuary Bag'}
+          </span>
+          <h1 className="font-serif-display text-4xl sm:text-5xl font-bold text-primary">
+            {lang === 'ar' ? 'سلة المشتريات' : 'Shopping Bag'}{' '}
+            <span className="text-xl sm:text-2xl font-sans font-bold text-on-surface-variant tabular-nums">
+              ({cartCount})
+            </span>
+          </h1>
+        </div>
+
+        <div className="bg-surface-container-low rounded-2xl p-4 sm:min-w-[340px] border border-outline-variant/25 space-y-2">
+          <div className="flex items-center justify-between text-xs font-bold">
+            <span className="inline-flex items-center gap-1.5 text-primary">
+              <Truck className="w-4 h-4 text-secondary" />
+              {remainingForFree === 0
+                ? lang === 'ar'
+                  ? 'مبروك! تأهلت للتوصيل المجاني في الأحساء'
+                  : 'Unlocked Free Same-Day Al Ahsa Delivery!'
+                : lang === 'ar'
+                ? `أضف ${formatSar(remainingForFree, 'ar')} للتوصيل المجاني`
+                : `Add ${formatSar(remainingForFree, 'en')} for Free Delivery`}
+            </span>
+            <span className="tabular-nums text-primary">{progressPct}%</span>
+          </div>
+          <div className="h-2 rounded-full bg-surface-container-highest overflow-hidden">
+            <div
+              className="h-full bg-primary transition-all duration-300"
+              style={{ width: `${progressPct}%` }}
+            />
+          </div>
+        </div>
+      </div>
+
+      {cart.length === 0 ? (
+        <div className="bg-surface-container-low rounded-[32px] p-12 text-center space-y-5">
+          <ShoppingBag className="w-12 h-12 text-primary/45 mx-auto" />
+          <h2 className="font-serif-display text-3xl font-bold text-primary">
+            {lang === 'ar' ? 'سلتك فارغة حالياً' : 'Your Sanctuary Bag is Empty'}
+          </h2>
+          <p className="text-sm text-on-surface-variant max-w-md mx-auto">
+            {lang === 'ar'
+              ? 'استكشف الأقفاص المصممة من خشب التيك والحبوب العضوية ومكافآت الطيور.'
+              : 'Explore our handcrafted Burmese teak aviaries, organic Tropican diets, and natural enrichment toys.'}
+          </p>
+          <button
+            type="button"
+            onClick={() => navigate('shop-all')}
+            className="bg-primary hover:bg-primary-container text-on-primary font-bold px-8 py-3.5 rounded-full text-sm transition-colors cursor-pointer"
+          >
+            {lang === 'ar' ? 'تصفح المتجر الآن' : 'Explore Avian Supplies'}
+          </button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Left: Cart Items & Fulfillment */}
+          <div className="lg:col-span-8 space-y-6">
+            <div className="flex items-center justify-between">
+              <h2 className="font-serif-display text-xl font-bold text-primary">
+                {lang === 'ar' ? 'المنتجات المختارة' : 'Selected Supplies'}
+              </h2>
+              <button
+                type="button"
+                onClick={clearCart}
+                className="text-xs font-bold text-error hover:underline cursor-pointer"
+              >
+                {lang === 'ar' ? 'إفراغ السلة' : 'Clear Sanctuary Bag'}
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              {cart.map((item, idx) => {
+                const product = getProductById(item.productId);
+                return (
+                  <article
+                    key={`${item.productId}-${idx}`}
+                    className="bg-surface-container-lowest rounded-3xl p-5 border border-outline-variant/25 shadow-xs flex flex-col sm:flex-row gap-5 items-start sm:items-center"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => navigate('product-details', { productId: product.id })}
+                      className="w-24 h-24 rounded-2xl overflow-hidden bg-surface-container-low shrink-0 cursor-pointer"
+                    >
+                      <ResilientImage
+                        src={product.image}
+                        alt={product.name[lang]}
+                        className="w-full h-full object-cover"
+                      />
+                    </button>
+
+                    <div className="flex-1 min-w-0 space-y-1.5">
+                      <p className="text-[11px] font-semibold text-on-surface-variant">
+                        {product.categoryLabel[lang]}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => navigate('product-details', { productId: product.id })}
+                        className="text-start cursor-pointer"
+                      >
+                        <h3 className="font-serif-display text-lg font-bold text-primary hover:text-secondary transition-colors">
+                          {product.name[lang]}
+                        </h3>
+                      </button>
+
+                      {(item.selectedFinish || item.selectedSize) && (
+                        <p className="text-xs text-on-surface-variant">
+                          {[item.selectedFinish, item.selectedSize].filter(Boolean).join(' · ')}
+                        </p>
+                      )}
+
+                      <div className="flex flex-wrap items-center gap-4 pt-1 text-xs font-semibold">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            toggleWishlist('product', product.id, true);
+                            removeFromCart(idx);
+                            showToast(
+                              lang === 'ar' ? 'تم الحفظ في المفضلة' : 'Saved for later in Wishlist'
+                            );
+                          }}
+                          className="text-on-surface-variant hover:text-primary inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <Heart className="w-3.5 h-3.5" />
+                          <span>{lang === 'ar' ? 'حفظ لاحقاً' : 'Save for Later'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => removeFromCart(idx)}
+                          className="text-on-surface-variant hover:text-error inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>{lang === 'ar' ? 'إزالة' : 'Remove'}</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-3 shrink-0">
+                      <span className="text-lg font-extrabold text-primary tabular-nums">
+                        {formatSar(product.price * item.quantity, lang)}
+                      </span>
+
+                      <div className="flex items-center bg-surface-container-low border border-outline-variant/40 rounded-full px-1.5 py-0.5">
+                        <button
+                          type="button"
+                          onClick={() => updateCartQty(idx, -1)}
+                          aria-label={lang === 'ar' ? 'تقليل الكمية' : 'Decrease'}
+                          className="w-7 h-7 rounded-full hover:bg-surface-container flex items-center justify-center text-primary cursor-pointer"
+                        >
+                          <Minus className="w-3.5 h-3.5" />
+                        </button>
+                        <span className="w-7 text-center text-xs font-bold tabular-nums text-primary">
+                          {item.quantity}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => updateCartQty(idx, 1)}
+                          aria-label={lang === 'ar' ? 'زيادة الكمية' : 'Increase'}
+                          className="w-7 h-7 rounded-full hover:bg-surface-container flex items-center justify-center text-primary cursor-pointer"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+
+            {/* Fulfillment Selector + Care Notes */}
+            <div className="bg-surface-container-low rounded-3xl p-6 border border-outline-variant/25 space-y-5">
+              <h3 className="font-serif-display text-xl font-bold text-primary">
+                {lang === 'ar' ? 'طريقة الاستلام والتوصيل' : 'Fulfillment & Care Notes'}
+              </h3>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <button
+                  type="button"
+                  onClick={() => setFulfillment('courier')}
+                  className={`p-4 rounded-2xl border text-start transition-colors cursor-pointer ${
+                    fulfillment === 'courier'
+                      ? 'bg-primary text-on-primary border-primary'
+                      : 'bg-surface-container-lowest text-on-surface border-outline-variant/40'
+                  }`}
+                >
+                  <p className="font-bold text-sm">
+                    {lang === 'ar' ? 'توصيل سريع بالأحساء والشرقية' : 'Al Ahsa Courier Delivery'}
+                  </p>
+                  <p className="text-xs opacity-80 mt-1">
+                    {lang === 'ar'
+                      ? 'توصيل في نفس اليوم للطلبات فوق 250 ر.س مجاناً'
+                      : 'Same-day dispatch · Free over 250 SAR'}
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setFulfillment('pickup')}
+                  className={`p-4 rounded-2xl border text-start transition-colors cursor-pointer ${
+                    fulfillment === 'pickup'
+                      ? 'bg-primary text-on-primary border-primary'
+                      : 'bg-surface-container-lowest text-on-surface border-outline-variant/40'
+                  }`}
+                >
+                  <p className="font-bold text-sm">
+                    {lang === 'ar' ? 'استلام من بوتيك الهفوف' : 'Al Hofuf Boutique Pickup'}
+                  </p>
+                  <p className="text-xs opacity-80 mt-1">
+                    {lang === 'ar'
+                      ? 'جاهز خلال ساعتين · شارع الظهران، حي السلمانية'
+                      : 'Ready in 2h · Al Dhahran St, Al Salmaniyah'}
+                  </p>
+                </button>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block text-xs font-bold text-primary">
+                  {lang === 'ar' ? 'ملاحظات رعاية خاصة بطائرك (اختياري)' : 'Avian Care Notes (Optional)'}
+                </label>
+                <input
+                  type="text"
+                  value={careNotes}
+                  onChange={(e) => setCareNotes(e.target.value)}
+                  placeholder={
+                    lang === 'ar'
+                      ? 'مثال: يرجى تجهيز مجثم إضافي لطائر الكاسكو...'
+                      : 'e.g. Include pellet transition card for our Sun Conure...'
+                  }
+                  className="w-full px-4 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm text-on-surface focus:outline-none focus:border-primary"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Right: Sticky Summary */}
+          <aside className="lg:col-span-4 lg:sticky lg:top-24 space-y-5">
+            <div className="bg-surface-container-lowest rounded-[32px] p-6 sm:p-7 border border-outline-variant/25 shadow-sm space-y-5">
+              <h2 className="font-serif-display text-2xl font-bold text-primary">
+                {lang === 'ar' ? 'ملخص الطلب' : 'Order Summary'}
+              </h2>
+
+              {/* Promo Voucher */}
+              <form onSubmit={handlePromoSubmit} className="space-y-2">
+                <label className="text-xs font-bold text-on-surface-variant flex items-center gap-1.5">
+                  <Tag className="w-3.5 h-3.5 text-secondary" />
+                  <span>{lang === 'ar' ? 'كود الخصم (جرب ALAHSA2025)' : 'Promo Code (try ALAHSA2025)'}</span>
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={promoInput}
+                    onChange={(e) => setPromoInput(e.target.value)}
+                    placeholder="ALAHSA2025"
+                    className="flex-1 min-w-0 px-3.5 py-2 rounded-xl bg-surface-container-low border border-outline-variant/40 text-xs font-bold uppercase text-primary focus:outline-none focus:border-primary"
+                  />
+                  {promoApplied ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        clearPromoCode();
+                        setPromoInput('');
+                      }}
+                      className="px-3.5 py-2 rounded-xl bg-surface-container text-xs font-bold text-error cursor-pointer"
+                    >
+                      {lang === 'ar' ? 'إزالة' : 'Clear'}
+                    </button>
+                  ) : (
+                    <button
+                      type="submit"
+                      className="px-4 py-2 rounded-xl bg-primary text-on-primary text-xs font-bold cursor-pointer"
+                    >
+                      {lang === 'ar' ? 'تطبيق' : 'Apply'}
+                    </button>
+                  )}
+                </div>
+              </form>
+
+              <div className="space-y-3 text-sm pt-2 border-t border-outline-variant/20">
+                <div className="flex justify-between text-on-surface-variant">
+                  <span>{lang === 'ar' ? 'المجموع الفرعي' : 'Subtotal'}</span>
+                  <span className="font-bold text-on-surface tabular-nums">
+                    {formatSar(cartSubtotal, lang)}
+                  </span>
+                </div>
+
+                {promoApplied && (
+                  <div className="flex justify-between text-secondary font-semibold">
+                    <span>{lang === 'ar' ? 'خصم نادي الهواة (10%)' : 'Club Discount (10%)'}</span>
+                    <span className="tabular-nums">-{formatSar(discountAmount, lang)}</span>
+                  </div>
+                )}
+
+                <div className="flex justify-between text-on-surface-variant">
+                  <span>{lang === 'ar' ? 'الشحن والتوصيل' : 'Delivery'}</span>
+                  <span className="font-bold text-primary tabular-nums">
+                    {shippingFee === 0
+                      ? lang === 'ar'
+                        ? 'مجاني'
+                        : 'Complimentary'
+                      : formatSar(shippingFee, lang)}
+                  </span>
+                </div>
+
+                <div className="flex justify-between text-xs text-on-surface-variant">
+                  <span>{lang === 'ar' ? 'ضريبة القيمة المضافة 15% (مشمولة)' : '15% KSA VAT (Included)'}</span>
+                  <span className="tabular-nums">{formatSar(vatIncludedAmount, lang)}</span>
+                </div>
+
+                <div className="flex justify-between items-baseline pt-3 border-t border-outline-variant/30">
+                  <span className="font-bold text-base text-primary">
+                    {lang === 'ar' ? 'الإجمالي النهائي' : 'Total'}
+                  </span>
+                  <div className="text-end">
+                    <span className="font-serif-display text-2xl font-extrabold text-primary tabular-nums block">
+                      {formatSar(cartTotal, lang)}
+                    </span>
+                    <span className="text-[11px] text-on-surface-variant tabular-nums">
+                      ≈ ${Math.round(cartTotal / 3.75)} USD
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setCheckoutOpen(true)}
+                className="w-full bg-secondary hover:bg-secondary-container text-on-secondary font-bold py-3.5 px-6 rounded-full transition-colors shadow-sm cursor-pointer"
+              >
+                {lang === 'ar' ? 'إتمام الطلب الآمن' : 'Proceed to Secure Checkout'}
+              </button>
+
+              <div className="flex items-center justify-center gap-2 text-[11px] font-semibold text-on-surface-variant">
+                <ShieldCheck className="w-4 h-4 text-primary" />
+                <span>MADA · Apple Pay · {lang === 'ar' ? 'الدفع عند الاستلام' : 'Cash on Delivery'}</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+      )}
+
+      {/* Frequently Paired Essentials */}
+      {pairedAddOns.length > 0 && (
+        <section className="space-y-5 pt-6 border-t border-outline-variant/25">
+          <div className="flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-secondary" />
+            <h2 className="font-serif-display text-2xl font-bold text-primary">
+              {lang === 'ar' ? 'غالباً ما يُضاف مع طلبك' : 'Frequently Paired Avian Essentials'}
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+            {pairedAddOns.map((prod) => (
+              <div
+                key={prod.id}
+                className="bg-surface-container-lowest rounded-3xl p-4 border border-outline-variant/25 flex items-center gap-4"
+              >
+                <ResilientImage
+                  src={prod.image}
+                  alt={prod.name[lang]}
+                  className="w-16 h-16 rounded-2xl object-cover shrink-0"
+                />
+                <div className="flex-1 min-w-0">
+                  <h3 className="font-bold text-sm text-primary truncate">{prod.name[lang]}</h3>
+                  <p className="text-xs font-bold text-secondary tabular-nums mt-0.5">
+                    {formatSar(prod.price, lang)}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => addToCart(prod.id, 1)}
+                  className="px-3.5 py-2 rounded-xl bg-primary text-on-primary text-xs font-bold shrink-0 cursor-pointer"
+                >
+                  {lang === 'ar' ? 'أضف' : 'Add'}
+                </button>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Checkout Verification Modal */}
+      {checkoutOpen && (
+        <div
+          className="fixed inset-0 z-[70] bg-on-surface/55 backdrop-blur-sm flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setCheckoutOpen(false)}
+        >
+          <div
+            className="bg-surface-container-lowest rounded-[32px] max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-outline-variant/30 space-y-5 relative"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setCheckoutOpen(false)}
+              aria-label={lang === 'ar' ? 'إغلاق' : 'Close checkout modal'}
+              className="absolute top-5 end-5 p-2 rounded-full hover:bg-surface-container text-on-surface-variant cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-secondary">
+                {lang === 'ar' ? 'تأكيد بيانات التوصيل والدفع' : 'Checkout Verification'}
+              </p>
+              <h2 className="font-serif-display text-2xl font-bold text-primary mt-1">
+                {lang === 'ar' ? 'إتمام الطلب' : 'Finalize Your Order'}
+              </h2>
+            </div>
+
+            <form onSubmit={handleCheckoutSubmit} className="space-y-4">
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-primary">
+                  {lang === 'ar' ? 'الاسم الكامل' : 'Recipient Name'}
+                </label>
+                <input
+                  type="text"
+                  value={customerName}
+                  onChange={(e) => setCustomerName(e.target.value)}
+                  placeholder={lang === 'ar' ? 'نورة الدوسري' : 'Noura Al-Dosari'}
+                  className="w-full px-4 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/40 text-sm focus:outline-none focus:border-primary"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="text-xs font-bold text-primary">
+                    {lang === 'ar' ? 'رقم الجوال' : 'Phone Number'}
+                  </label>
+                  <input
+                    type="tel"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="050 123 4567"
+                    className="w-full px-4 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/40 text-sm tabular-nums focus:outline-none focus:border-primary"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-xs font-bold text-primary">
+                    {lang === 'ar' ? 'المدينة / الحي' : 'City / District'}
+                  </label>
+                  <input
+                    type="text"
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/40 text-sm focus:outline-none focus:border-primary"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-primary">
+                  {lang === 'ar' ? 'وسيلة الدفع' : 'Payment Method'}
+                </label>
+                <div className="grid grid-cols-3 gap-2">
+                  {['MADA', 'Apple Pay', 'Cash on Delivery'].map((method) => (
+                    <button
+                      key={method}
+                      type="button"
+                      onClick={() => setPaymentMethod(method)}
+                      className={`py-2.5 px-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                        paymentMethod === method
+                          ? 'bg-primary text-on-primary border-primary'
+                          : 'bg-surface-container-low text-on-surface border-outline-variant/40'
+                      }`}
+                    >
+                      {method === 'Cash on Delivery' && lang === 'ar' ? 'عند الاستلام' : method}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="bg-surface-container-low rounded-2xl p-4 flex items-center justify-between text-sm">
+                <span className="font-bold text-primary">
+                  {lang === 'ar' ? 'الإجمالي المستحق' : 'Order Total'}
+                </span>
+                <span className="text-lg font-extrabold text-secondary tabular-nums">
+                  {formatSar(cartTotal, lang)}
+                </span>
+              </div>
+
+              <button
+                type="submit"
+                className="w-full bg-secondary hover:bg-secondary-container text-on-secondary font-bold py-3.5 rounded-full text-sm transition-colors cursor-pointer"
+              >
+                {lang === 'ar' ? 'تأكيد وإرسال الطلب' : 'Confirm Sanctuary Order'}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

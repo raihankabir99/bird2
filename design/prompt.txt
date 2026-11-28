@@ -1,0 +1,137 @@
+Build this multi-screen app with the following navigation flow.
+
+## Prototype Navigation Spec
+
+### Screens
+1. Bird Lovers - Home — Initial Screen
+2. Bird Lovers - Wishlist (Arabic RTL)
+3. Bird Lovers - Birds Collection
+4. Bird Lovers - Bird Details
+5. Bird Lovers - About Us
+6. Bird Lovers - Contact Us
+7. Bird Lovers - Shop All
+8. Bird Lovers - Shopping Cart (Arabic RTL)
+9. Bird Lovers - Home (Arabic RTL)
+10. Bird Lovers - Wishlist
+11. Bird Lovers - Product Details
+12. Bird Lovers - Shopping Cart
+13. Bird Lovers - Birds Collection (Arabic RTL)
+
+### Navigation Flow
+- Bird Lovers - Product Details:
+  - Element (xpath: `//header//a[@data-path='home']`) → Bird Lovers - Home (none transition)
+  - Element (xpath: `//header//a[@data-path='shop-all']`) → Bird Lovers - Shop All (push_back transition)
+  - Element (xpath: `//header//a[@data-path='birds-collection']`) → Bird Lovers - Birds Collection (none transition)
+  - Element (xpath: `//header//a[@data-path='about-us']`) → Bird Lovers - About Us (none transition)
+  - Element (xpath: `//header//a[@data-path='contact-us']`) → Bird Lovers - Contact Us (none transition)
+  - Element (xpath: `//header//button[@aria-label='Wishlist']`) → Bird Lovers - Wishlist (push transition)
+  - Element (xpath: `//header//button[@aria-label='Shopping Cart']`) → Bird Lovers - Shopping Cart (push transition)
+  - Element (xpath: `//nav[@aria-label='Breadcrumb']//a[contains(., 'Habitats & Cages')]`) → Bird Lovers - Shop All (push_back transition)
+- Bird Lovers - Wishlist (Arabic RTL):
+  - Element (xpath: `//header//a[@data-path='home']`) → Bird Lovers - Home (Arabic RTL) (none transition)
+  - Element (xpath: `//header//a[@data-path='shop-all']`) → Bird Lovers - Shop All (none transition)
+  - Element (xpath: `//header//a[@data-path='birds-collection']`) → Bird Lovers - Birds Collection (Arabic RTL) (none transition)
+  - Element (xpath: `//header//a[@data-path='about-us']`) → Bird Lovers - About Us (none transition)
+  - Element (xpath: `//header//a[@data-path='contact-us']`) → Bird Lovers - Contact Us (none transition)
+  - Element (xpath: `//header//a[@data-path='cart']`) → Bird Lovers - Shopping Cart (Arabic RTL) (push transition)
+  - Element (xpath: `//button[contains(., 'نقل المستلزمات للسلة')]`) → Bird Lovers - Shopping Cart (Arabic RTL) (push transition)
+  - Element (xpath: `//button[contains(., 'نقل إلى سلة الشراء')]`) → Bird Lovers - Shopping Cart (Arabic RTL) (push transition)
+- Bird Lovers - Home (Arabic RTL):
+  - Element (xpath: `//header//button[@aria-label='Switch Language']`) → Bird Lovers - Home (none transition)
+  - Element (xpath: `//header//a[@data-path='shop-all']`) → Bird Lovers - Shop All (none transition)
+  - Element (xpath: `//header//a[@data-path='birds-collection']`) → Bird Lovers - Birds Collection (Arabic RTL) (none transition)
+  - Element (xpath: `//header//a[@data-path='about-us']`) → Bird Lovers - About Us (none transition)
+  - Element (xpath: `//header//a[@data-path='contact-us']`) → Bird Lovers - Contact Us (none transition)
+  - Element (xpath: `//header//a[@data-path='wishlist']`) → Bird Lovers - Wishlist (Arabic RTL) (push transition)
+  - Element (xpath: `//header//a[@data-path='cart']`) → Bird Lovers - Shopping Cart (Arabic RTL) (push transition)
+  - Element (xpath: `//a[contains(@href, '#meet-the-birds')]`) → Bird Lovers - Birds Collection (Arabic RTL) (push transition)
+  - Element (xpath: `//a[contains(., 'اقرأ قصتنا الكاملة ومبادئنا')]`) → Bird Lovers - About Us (push transition)
+- Bird Lovers - About Us:
+  - Element (xpath: `//header//a[@data-path='home']`) → Bird Lovers - Home (none transition)
+  - Element (xpath: `//header//a[@data-path='shop-all']`) → Bird Lovers - Shop All (none transition)
+  - Element (xpath: `//header//a[@data-path='birds-collection']`) → Bird Lovers - Birds Collection (none transition)
+  - Element (xpath: `//header//a[@data-path='contact-us']`) → Bird Lovers - Contact Us (none transition)
+  - Element (xpath: `//header//button[@aria-label='Wishlist']`) → Bird Lovers - Wishlist (push transition)
+  - Element (xpath: `//header//button[@aria-label='Shopping Cart']`) → Bird Lovers - Shopping Cart (push transition)
+  - Element (xpath: `//a[contains(text(), 'View Available Parrots')]`) → Bird Lovers - Birds Collection (push transition)
+- Bird Lovers - Bird Details:
+  - Element (xpath: `//header//a[@data-path='home']`) → Bird Lovers - Home (none transition)
+  - Element (xpath: `//header//a[@data-path='shop-all']`) → Bird Lovers - Shop All (none transition)
+  - Element (xpath: `//header//a[@data-path='birds-collection']`) → Bird Lovers - Birds Collection (push_back transition)
+  - Element (xpath: `//header//a[@data-path='about-us']`) → Bird Lovers - About Us (none transition)
+  - Element (xpath: `//header//a[@data-path='contact-us']`) → Bird Lovers - Contact Us (none transition)
+  - Element (xpath: `//header//button[@aria-label='Wishlist']`) → Bird Lovers - Wishlist (push transition)
+  - Element (xpath: `//header//button[@aria-label='Shopping Cart']`) → Bird Lovers - Shopping Cart (push transition)
+  - Element (xpath: `//nav[@aria-label='Breadcrumb']//a[@data-path='birds-collection']`) → Bird Lovers - Birds Collection (push_back transition)
+  - Element (xpath: `//section[contains(., 'Similar Companions')]//a[@data-path='birds-collection']`) → Bird Lovers - Birds Collection (push_back transition)
+- Bird Lovers - Contact Us:
+  - Element (xpath: `//header//a[@data-path='home']`) → Bird Lovers - Home (none transition)
+  - Element (xpath: `//header//a[@data-path='shop-all']`) → Bird Lovers - Shop All (none transition)
+  - Element (xpath: `//header//a[@data-path='birds-collection']`) → Bird Lovers - Birds Collection (none transition)
+  - Element (xpath: `//header//a[@data-path='about-us']`) → Bird Lovers - About Us (none transition)
+  - Element (xpath: `//header//button[@aria-label='Wishlist']`) → Bird Lovers - Wishlist (push transition)
+  - Element (xpath: `//header//button[@aria-label='Shopping Cart']`) → Bird Lovers - Shopping Cart (push transition)
+- Bird Lovers - Birds Collection:
+  - Element (xpath: `//header//a[@data-path='home']`) → Bird Lovers - Home (none transition)
+  - Element (xpath: `//header//a[@data-path='shop-all']`) → Bird Lovers - Shop All (none transition)
+  - Element (xpath: `//header//a[@data-path='about-us']`) → Bird Lovers - About Us (none transition)
+  - Element (xpath: `//header//a[@data-path='contact-us']`) → Bird Lovers - Contact Us (none transition)
+  - Element (xpath: `//header//button[@aria-label='Wishlist']`) → Bird Lovers - Wishlist (push transition)
+  - Element (xpath: `//header//button[@aria-label='Shopping Cart']`) → Bird Lovers - Shopping Cart (push transition)
+  - Element (xpath: `//header//button[@aria-label='Switch Language']`) → Bird Lovers - Birds Collection (Arabic RTL) (none transition)
+  - Element (xpath: `(//article[contains(@class, 'bird-card')]//a[contains(., 'View Details')])[1]`) → Bird Lovers - Bird Details (push transition)
+- Bird Lovers - Shopping Cart:
+  - Element (xpath: `//header//a[@data-path='home']`) → Bird Lovers - Home (none transition)
+  - Element (xpath: `//header//a[@data-path='shop-all']`) → Bird Lovers - Shop All (none transition)
+  - Element (xpath: `//header//a[@data-path='birds-collection']`) → Bird Lovers - Birds Collection (none transition)
+  - Element (xpath: `//header//a[@data-path='about-us']`) → Bird Lovers - About Us (none transition)
+  - Element (xpath: `//header//a[@data-path='contact-us']`) → Bird Lovers - Contact Us (none transition)
+  - Element (xpath: `//header//a[@data-path='wishlist']`) → Bird Lovers - Wishlist (push transition)
+  - Element (xpath: `//header//button[@aria-label='Switch Language']`) → Bird Lovers - Shopping Cart (Arabic RTL) (none transition)
+- Bird Lovers - Shopping Cart (Arabic RTL):
+  - Element (xpath: `//header//a[@data-path='home']`) → Bird Lovers - Home (Arabic RTL) (none transition)
+  - Element (xpath: `//header//a[@data-path='shop-all']`) → Bird Lovers - Shop All (none transition)
+  - Element (xpath: `//header//a[@data-path='birds-collection']`) → Bird Lovers - Birds Collection (Arabic RTL) (none transition)
+  - Element (xpath: `//header//a[@data-path='about-us']`) → Bird Lovers - About Us (none transition)
+  - Element (xpath: `//header//a[@data-path='contact-us']`) → Bird Lovers - Contact Us (none transition)
+  - Element (xpath: `//header//a[@data-path='wishlist']`) → Bird Lovers - Wishlist (Arabic RTL) (push transition)
+  - Element (xpath: `//header//button[@aria-label='Switch Language']`) → Bird Lovers - Shopping Cart (none transition)
+- Bird Lovers - Wishlist:
+  - Element (xpath: `//header//a[@data-path='home']`) → Bird Lovers - Home (none transition)
+  - Element (xpath: `//header//a[@data-path='shop-all']`) → Bird Lovers - Shop All (none transition)
+  - Element (xpath: `//header//a[@data-path='birds-collection']`) → Bird Lovers - Birds Collection (none transition)
+  - Element (xpath: `//header//a[@data-path='about-us']`) → Bird Lovers - About Us (none transition)
+  - Element (xpath: `//header//a[@data-path='contact-us']`) → Bird Lovers - Contact Us (none transition)
+  - Element (xpath: `//header//a[@data-path='cart']`) → Bird Lovers - Shopping Cart (push transition)
+  - Element (xpath: `//header//button[@aria-label='Switch Language']`) → Bird Lovers - Wishlist (Arabic RTL) (none transition)
+  - Element (xpath: `//button[@id='btn-batch-cart']`) → Bird Lovers - Shopping Cart (push transition)
+- Bird Lovers - Shop All:
+  - Element (xpath: `//header//a[@data-path='home']`) → Bird Lovers - Home (none transition)
+  - Element (xpath: `//header//a[@data-path='birds-collection']`) → Bird Lovers - Birds Collection (none transition)
+  - Element (xpath: `//header//a[@data-path='about-us']`) → Bird Lovers - About Us (none transition)
+  - Element (xpath: `//header//a[@data-path='contact-us']`) → Bird Lovers - Contact Us (none transition)
+  - Element (xpath: `//header//button[@aria-label='Wishlist']`) → Bird Lovers - Wishlist (push transition)
+  - Element (xpath: `//header//button[@aria-label='Shopping Cart']`) → Bird Lovers - Shopping Cart (push transition)
+  - Element (xpath: `(//article[@data-category='cages']//h3[contains(., 'Brass Dome Aviary Cage')]/ancestor::article)[1]//img`) → Bird Lovers - Product Details (push transition)
+- Bird Lovers - Home:
+  - Element (xpath: `//header//button[@aria-label='Switch Language']`) → Bird Lovers - Home (Arabic RTL) (none transition)
+  - Element (xpath: `//header//a[@data-path='shop-all']`) → Bird Lovers - Shop All (none transition)
+  - Element (xpath: `//header//a[@data-path='birds-collection']`) → Bird Lovers - Birds Collection (none transition)
+  - Element (xpath: `//header//a[@data-path='about-us']`) → Bird Lovers - About Us (none transition)
+  - Element (xpath: `//header//a[@data-path='contact-us']`) → Bird Lovers - Contact Us (none transition)
+  - Element (xpath: `//header//button[@aria-label='Wishlist']`) → Bird Lovers - Wishlist (push transition)
+  - Element (xpath: `//header//button[@aria-label='Shopping Cart']`) → Bird Lovers - Shopping Cart (push transition)
+  - Element (xpath: `//a[contains(text(), 'Explore Birds')]`) → Bird Lovers - Birds Collection (push transition)
+  - Element (xpath: `//a[contains(text(), 'View All Categories')]`) → Bird Lovers - Shop All (push transition)
+  - Element (xpath: `//a[contains(., 'Read Our Story')]`) → Bird Lovers - About Us (push transition)
+- Bird Lovers - Birds Collection (Arabic RTL):
+  - Element (xpath: `//header//button[@aria-label='Switch Language']`) → Bird Lovers - Birds Collection (none transition)
+  - Element (xpath: `//header//a[@data-path='home']`) → Bird Lovers - Home (Arabic RTL) (none transition)
+  - Element (xpath: `//header//a[@data-path='shop-all']`) → Bird Lovers - Shop All (none transition)
+  - Element (xpath: `//header//a[@data-path='about-us']`) → Bird Lovers - About Us (none transition)
+  - Element (xpath: `//header//a[@data-path='contact-us']`) → Bird Lovers - Contact Us (none transition)
+  - Element (xpath: `//header//a[@data-path='wishlist']`) → Bird Lovers - Wishlist (Arabic RTL) (push transition)
+  - Element (xpath: `//header//a[@data-path='cart']`) → Bird Lovers - Shopping Cart (Arabic RTL) (push transition)
+  - Element (xpath: `(//article[@id='birds-catalogue']//button[contains(., 'تفاصيل الطائر')])[1]`) → Bird Lovers - Bird Details (push transition)
+
+Make sure the screen are connected as defined in the navigation flow.

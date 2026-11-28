@@ -1,0 +1,506 @@
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import {
+  BIRDS_CATALOG,
+  PRODUCTS_CATALOG,
+  formatSar,
+} from '../data/catalog';
+import {
+  BirdItem,
+  CartItem,
+  FulfillmentMethod,
+  Language,
+  OrderConfirmation,
+  PageRoute,
+  ProductCategory,
+  ProductItem,
+  WishlistEntry,
+} from '../types';
+
+interface StoreContextValue {
+  lang: Language;
+  setLang: (lang: Language) => void;
+  toggleLanguage: () => void;
+  route: PageRoute;
+  selectedBirdId: string;
+  selectedProductId: string;
+  shopCategoryFilter: ProductCategory | 'all';
+  navigate: (
+    nextRoute: PageRoute,
+    options?: {
+      birdId?: string;
+      productId?: string;
+      shopCategory?: ProductCategory | 'all';
+    }
+  ) => void;
+
+  // Cart
+  cart: CartItem[];
+  cartCount: number;
+  cartSubtotal: number;
+  shippingFee: number;
+  promoCode: string;
+  promoApplied: boolean;
+  discountAmount: number;
+  vatIncludedAmount: number;
+  cartTotal: number;
+  fulfillment: FulfillmentMethod;
+  setFulfillment: (m: FulfillmentMethod) => void;
+  careNotes: string;
+  setCareNotes: (notes: string) => void;
+  addToCart: (
+    productId: string,
+    qty?: number,
+    options?: { selectedFinish?: string; selectedSize?: string }
+  ) => void;
+  updateCartQty: (index: number, delta: number) => void;
+  removeFromCart: (index: number) => void;
+  clearCart: () => void;
+  applyPromoCode: (code: string) => boolean;
+  clearPromoCode: () => void;
+
+  // Checkout
+  lastOrder: OrderConfirmation | null;
+  completeOrder: (payload: {
+    customerName: string;
+    phone: string;
+    city: string;
+    paymentMethod: string;
+  }) => OrderConfirmation;
+
+  // Wishlist
+  wishlist: WishlistEntry[];
+  isWishlisted: (kind: 'bird' | 'product', id: string) => boolean;
+  toggleWishlist: (kind: 'bird' | 'product', id: string, silent?: boolean) => void;
+  removeWishlistEntry: (kind: 'bird' | 'product', id: string) => void;
+  moveAllWishlistSuppliesToCart: () => number;
+
+  // QuickView & Search & Toast
+  quickViewProductId: string | null;
+  setQuickViewProductId: (id: string | null) => void;
+  searchOpen: boolean;
+  setSearchOpen: (open: boolean) => void;
+  toastMessage: string | null;
+  showToast: (msg: string) => void;
+
+  // Helpers
+  getBirdById: (id: string) => BirdItem;
+  getProductById: (id: string) => ProductItem;
+}
+
+const STORAGE_KEYS = {
+  lang: 'bird_lovers_lang_v1',
+  cart: 'bird_lovers_cart_v1',
+  wishlist: 'bird_lovers_wishlist_v1',
+  fulfillment: 'bird_lovers_fulfillment_v1',
+  promo: 'bird_lovers_promo_v1',
+};
+
+const DEFAULT_CART: CartItem[] = [
+  {
+    productId: 'brass-dome-aviary-cage',
+    quantity: 1,
+    selectedFinish: 'Warm Teak & Brushed Brass',
+    selectedSize: 'Large (African Greys & Amazons)',
+  },
+  {
+    productId: 'tropican-organic-pellets',
+    quantity: 2,
+  },
+  {
+    productId: 'rainbow-foraging-toy',
+    quantity: 1,
+  },
+];
+
+const DEFAULT_WISHLIST: WishlistEntry[] = [
+  { kind: 'bird', id: 'scarlet-macaw' },
+  { kind: 'bird', id: 'sun-conure' },
+  { kind: 'product', id: 'brass-dome-aviary-cage' },
+  { kind: 'product', id: 'natural-java-wood-perch' },
+  { kind: 'product', id: 'rainbow-foraging-toy' },
+];
+
+function readJson<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return fallback;
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+const StoreContext = createContext<StoreContextValue | null>(null);
+
+export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [lang, setLangState] = useState<Language>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.lang);
+      return saved === 'ar' ? 'ar' : 'en';
+    } catch {
+      return 'en';
+    }
+  });
+
+  const [route, setRoute] = useState<PageRoute>('home');
+  const [selectedBirdId, setSelectedBirdId] = useState<string>('scarlet-macaw');
+  const [selectedProductId, setSelectedProductId] = useState<string>('brass-dome-aviary-cage');
+  const [shopCategoryFilter, setShopCategoryFilter] = useState<ProductCategory | 'all'>('all');
+
+  const [cart, setCart] = useState<CartItem[]>(() => readJson(STORAGE_KEYS.cart, DEFAULT_CART));
+  const [wishlist, setWishlist] = useState<WishlistEntry[]>(() =>
+    readJson(STORAGE_KEYS.wishlist, DEFAULT_WISHLIST)
+  );
+  const [fulfillment, setFulfillmentState] = useState<FulfillmentMethod>(() =>
+    readJson(STORAGE_KEYS.fulfillment, 'courier')
+  );
+  const [promoCode, setPromoCode] = useState<string>(() =>
+    readJson(STORAGE_KEYS.promo, '')
+  );
+  const [careNotes, setCareNotes] = useState<string>('');
+  const [lastOrder, setLastOrder] = useState<OrderConfirmation | null>(null);
+
+  const [quickViewProductId, setQuickViewProductId] = useState<string | null>(null);
+  const [searchOpen, setSearchOpen] = useState<boolean>(false);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    try {
+      localStorage.setItem(STORAGE_KEYS.lang, lang);
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [lang]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.cart, JSON.stringify(cart));
+    } catch {
+      // ignore
+    }
+  }, [cart]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.wishlist, JSON.stringify(wishlist));
+    } catch {
+      // ignore
+    }
+  }, [wishlist]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.fulfillment, JSON.stringify(fulfillment));
+    } catch {
+      // ignore
+    }
+  }, [fulfillment]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.promo, JSON.stringify(promoCode));
+    } catch {
+      // ignore
+    }
+  }, [promoCode]);
+
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+  };
+
+  useEffect(() => {
+    if (!toastMessage) return;
+    const timer = window.setTimeout(() => setToastMessage(null), 3200);
+    return () => window.clearTimeout(timer);
+  }, [toastMessage]);
+
+  const setLang = (next: Language) => {
+    setLangState(next);
+  };
+
+  const toggleLanguage = () => {
+    setLangState((prev) => (prev === 'en' ? 'ar' : 'en'));
+  };
+
+  const setFulfillment = (m: FulfillmentMethod) => {
+    setFulfillmentState(m);
+  };
+
+  const getBirdById = (id: string): BirdItem =>
+    BIRDS_CATALOG.find((b) => b.id === id) ?? BIRDS_CATALOG[0];
+
+  const getProductById = (id: string): ProductItem =>
+    PRODUCTS_CATALOG.find((p) => p.id === id) ?? PRODUCTS_CATALOG[0];
+
+  const navigate: StoreContextValue['navigate'] = (nextRoute, options) => {
+    if (options?.birdId) {
+      setSelectedBirdId(options.birdId);
+    }
+    if (options?.productId) {
+      setSelectedProductId(options.productId);
+    }
+    if (options?.shopCategory !== undefined) {
+      setShopCategoryFilter(options.shopCategory);
+    } else if (nextRoute === 'shop-all' && route !== 'shop-all') {
+      // preserve if navigating directly with category, reset if coming from another page without category
+      setShopCategoryFilter('all');
+    }
+    setRoute(nextRoute);
+    setQuickViewProductId(null);
+    setSearchOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const addToCart: StoreContextValue['addToCart'] = (productId, qty = 1, options) => {
+    const product = getProductById(productId);
+    setCart((prev) => {
+      const idx = prev.findIndex(
+        (item) =>
+          item.productId === productId &&
+          item.selectedFinish === options?.selectedFinish &&
+          item.selectedSize === options?.selectedSize
+      );
+      if (idx >= 0) {
+        const next = [...prev];
+        next[idx] = { ...next[idx], quantity: next[idx].quantity + qty };
+        return next;
+      }
+      return [
+        ...prev,
+        {
+          productId,
+          quantity: qty,
+          selectedFinish: options?.selectedFinish,
+          selectedSize: options?.selectedSize,
+        },
+      ];
+    });
+    showToast(
+      lang === 'ar'
+        ? `تمت إضافة «${product.name.ar}» إلى سلتك (${formatSar(product.price * qty, 'ar')})`
+        : `Added "${product.name.en}" to your bag (${formatSar(product.price * qty, 'en')})`
+    );
+  };
+
+  const updateCartQty = (index: number, delta: number) => {
+    setCart((prev) => {
+      const target = prev[index];
+      if (!target) return prev;
+      const nextQty = target.quantity + delta;
+      if (nextQty <= 0) {
+        return prev.filter((_, i) => i !== index);
+      }
+      const next = [...prev];
+      next[index] = { ...target, quantity: nextQty };
+      return next;
+    });
+  };
+
+  const removeFromCart = (index: number) => {
+    setCart((prev) => prev.filter((_, i) => i !== index));
+    showToast(lang === 'ar' ? 'تمت إزالة المنتج من السلة' : 'Item removed from bag');
+  };
+
+  const clearCart = () => {
+    setCart([]);
+    showToast(lang === 'ar' ? 'تم إفراغ السلة' : 'Sanctuary bag cleared');
+  };
+
+  const promoApplied = promoCode.trim().toUpperCase() === 'ALAHSA2025';
+
+  const applyPromoCode = (code: string): boolean => {
+    const normalized = code.trim().toUpperCase();
+    if (normalized === 'ALAHSA2025') {
+      setPromoCode(normalized);
+      showToast(
+        lang === 'ar'
+          ? 'تم تطبيق كود الخصم ALAHSA2025 (خصم 10%)'
+          : 'Promo code ALAHSA2025 applied (10% Sanctuary Club savings)'
+      );
+      return true;
+    }
+    showToast(
+      lang === 'ar'
+        ? 'كود الخصم غير صالح. جرب ALAHSA2025'
+        : 'Code not recognized. Try ALAHSA2025 for 10% off.'
+    );
+    return false;
+  };
+
+  const clearPromoCode = () => {
+    setPromoCode('');
+  };
+
+  const cartCount = useMemo(
+    () => cart.reduce((sum, item) => sum + item.quantity, 0),
+    [cart]
+  );
+
+  const cartSubtotal = useMemo(() => {
+    return cart.reduce((sum, item) => {
+      const product = PRODUCTS_CATALOG.find((p) => p.id === item.productId);
+      return sum + (product ? product.price * item.quantity : 0);
+    }, 0);
+  }, [cart]);
+
+  const shippingFee = useMemo(() => {
+    if (cart.length === 0) return 0;
+    if (fulfillment === 'pickup') return 0;
+    return cartSubtotal >= 250 ? 0 : 28;
+  }, [cart.length, fulfillment, cartSubtotal]);
+
+  const discountAmount = useMemo(() => {
+    if (!promoApplied) return 0;
+    return Math.round(cartSubtotal * 0.1);
+  }, [promoApplied, cartSubtotal]);
+
+  const cartTotal = useMemo(() => {
+    return Math.max(0, cartSubtotal - discountAmount + shippingFee);
+  }, [cartSubtotal, discountAmount, shippingFee]);
+
+  const vatIncludedAmount = useMemo(() => {
+    // Saudi 15% VAT already included in sticker price -> VAT portion = total * (15 / 115)
+    return Math.round((cartTotal * 15) / 115);
+  }, [cartTotal]);
+
+  const isWishlisted = (kind: 'bird' | 'product', id: string) =>
+    wishlist.some((entry) => entry.kind === kind && entry.id === id);
+
+  const toggleWishlist = (kind: 'bird' | 'product', id: string, silent = false) => {
+    const exists = isWishlisted(kind, id);
+    if (exists) {
+      setWishlist((prev) => prev.filter((e) => !(e.kind === kind && e.id === id)));
+      if (!silent) {
+        showToast(lang === 'ar' ? 'تمت الإزالة من المفضلة' : 'Removed from Sanctuary Registry');
+      }
+    } else {
+      setWishlist((prev) => [...prev, { kind, id }]);
+      if (!silent) {
+        showToast(lang === 'ar' ? 'تم الحفظ في المفضلة' : 'Saved to Sanctuary Registry');
+      }
+    }
+  };
+
+  const removeWishlistEntry = (kind: 'bird' | 'product', id: string) => {
+    setWishlist((prev) => prev.filter((e) => !(e.kind === kind && e.id === id)));
+  };
+
+  const moveAllWishlistSuppliesToCart = (): number => {
+    const supplyIds = wishlist
+      .filter((entry) => entry.kind === 'product')
+      .map((entry) => entry.id);
+
+    if (supplyIds.length === 0) {
+      showToast(
+        lang === 'ar'
+          ? 'لا توجد مستلزمات محفوظة لنقلها إلى السلة'
+          : 'No saved supplies in wishlist to move.'
+      );
+      return 0;
+    }
+
+    setCart((prev) => {
+      const next = [...prev];
+      supplyIds.forEach((productId) => {
+        const idx = next.findIndex((i) => i.productId === productId);
+        if (idx >= 0) {
+          next[idx] = { ...next[idx], quantity: next[idx].quantity + 1 };
+        } else {
+          next.push({ productId, quantity: 1 });
+        }
+      });
+      return next;
+    });
+
+    showToast(
+      lang === 'ar'
+        ? `تم نقل ${supplyIds.length} مستلزمات إلى سلة التسوق`
+        : `Moved ${supplyIds.length} saved supplies to your bag`
+    );
+    return supplyIds.length;
+  };
+
+  const completeOrder: StoreContextValue['completeOrder'] = ({
+    customerName,
+    phone,
+    city,
+    paymentMethod,
+  }) => {
+    const order: OrderConfirmation = {
+      orderNumber: `BL-${Math.floor(100000 + Math.random() * 900000)}`,
+      customerName,
+      phone,
+      city,
+      fulfillment,
+      paymentMethod,
+      totalSar: cartTotal,
+      itemCount: cartCount,
+      notes: careNotes,
+      createdAt: new Date().toLocaleString(lang === 'ar' ? 'ar-SA' : 'en-US', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      }),
+    };
+    setLastOrder(order);
+    setCart([]);
+    setCareNotes('');
+    return order;
+  };
+
+  const value: StoreContextValue = {
+    lang,
+    setLang,
+    toggleLanguage,
+    route,
+    selectedBirdId,
+    selectedProductId,
+    shopCategoryFilter,
+    navigate,
+    cart,
+    cartCount,
+    cartSubtotal,
+    shippingFee,
+    promoCode,
+    promoApplied,
+    discountAmount,
+    vatIncludedAmount,
+    cartTotal,
+    fulfillment,
+    setFulfillment,
+    careNotes,
+    setCareNotes,
+    addToCart,
+    updateCartQty,
+    removeFromCart,
+    clearCart,
+    applyPromoCode,
+    clearPromoCode,
+    lastOrder,
+    completeOrder,
+    wishlist,
+    isWishlisted,
+    toggleWishlist,
+    removeWishlistEntry,
+    moveAllWishlistSuppliesToCart,
+    quickViewProductId,
+    setQuickViewProductId,
+    searchOpen,
+    setSearchOpen,
+    toastMessage,
+    showToast,
+    getBirdById,
+    getProductById,
+  };
+
+  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
+};
+
+export function useStore(): StoreContextValue {
+  const ctx = useContext(StoreContext);
+  if (!ctx) {
+    throw new Error('useStore must be used inside StoreProvider');
+  }
+  return ctx;
+}

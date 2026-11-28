@@ -1,0 +1,249 @@
+import React from 'react';
+import { ArrowRight, Feather, HeartHandshake, Leaf, ShieldCheck } from 'lucide-react';
+import { useStore } from '../context/StoreContext';
+import { ASSETS } from '../data/catalog';
+import { ResilientImage } from '../components/ResilientImage';
+
+export const AboutUsPage: React.FC = () => {
+  const { lang, navigate } = useStore();
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 space-y-20">
+      {/* Split Hero */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+        <div className="lg:col-span-6 space-y-6">
+          <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-secondary">
+            {lang === 'ar' ? 'قصتنا في قلب الأحساء' : 'Our Heritage in Al Ahsa'}
+          </span>
+          <h1 className="font-serif-display text-4xl sm:text-5xl font-bold text-primary leading-tight text-balance">
+            {lang === 'ar'
+              ? 'بوتيك متخصص لرفاهية الببغاوات منذ أكثر من 12 عاماً'
+              : 'Twelve Years of Gentle Aviculture in Al Hofuf'}
+          </h1>
+          <p className="text-base sm:text-lg text-on-surface-variant leading-relaxed">
+            {lang === 'ar'
+              ? 'بدأت رحلة هواة الببغاء من شغف حقيقي في واحة الأحساء لإنشاء ملاذ دافئ يجمع بين التربية الأخلاقية الهادئة، والتغذية النباتية المتوازنة، والاستشارات الموثوقة لكل عائلة.'
+              : 'Bird Lovers began in Al Hofuf with a clear purpose: to replace noisy bird markets with a calm, sunlit boutique grounded in ethical breeding, organic nutrition, and lifelong support for parrot families.'}
+          </p>
+
+          <div className="grid grid-cols-2 gap-4 pt-2">
+            <div className="bg-surface-container-low rounded-2xl p-5 border border-outline-variant/25">
+              <p className="font-serif-display text-3xl font-bold text-primary tabular-nums">12+</p>
+              <p className="text-xs text-on-surface-variant mt-1">
+                {lang === 'ar' ? 'سنة خبرة في الأحساء' : 'Years in Al Ahsa'}
+              </p>
+            </div>
+            <div className="bg-surface-container-low rounded-2xl p-5 border border-outline-variant/25">
+              <p className="font-serif-display text-3xl font-bold text-secondary tabular-nums">1,400+</p>
+              <p className="text-xs text-on-surface-variant mt-1">
+                {lang === 'ar' ? 'عائلة ومربٍ سعيد' : 'Happy Bird Homes'}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="lg:col-span-6 grid grid-cols-12 gap-4 items-center">
+          <div className="col-span-7 rounded-[28px] overflow-hidden aspect-[4/5] shadow-md">
+            <ResilientImage
+              src={ASSETS.boutiqueInterior}
+              alt={lang === 'ar' ? 'بوتيك هواة الببغاء الهفوف' : 'Bird Lovers Boutique Al Hofuf'}
+              className="w-full h-full object-cover"
+            />
+          </div>
+          <div className="col-span-5 space-y-4">
+            <div className="rounded-[24px] overflow-hidden aspect-[3/4] shadow-md">
+              <ResilientImage
+                src={ASSETS.africanGrey}
+                alt={lang === 'ar' ? 'كاسكو أفريقي كونغو' : 'Congo African Grey'}
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <div className="bg-tertiary-fixed/70 rounded-2xl p-4 text-tertiary">
+              <p className="font-serif-display font-bold text-sm">
+                {lang === 'ar' ? 'شارع الظهران، الهفوف' : 'Al Dhahran St, Al Hofuf'}
+              </p>
+              <p className="text-xs opacity-85 mt-0.5">
+                {lang === 'ar' ? 'المملكة العربية السعودية' : 'Eastern Province, KSA'}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Ethical Sourcing & Nutritional Balance Donut Chart */}
+      <section className="bg-surface-container-low rounded-[32px] p-8 sm:p-12 border border-outline-variant/25 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div className="lg:col-span-7 space-y-5">
+          <span className="text-xs font-bold uppercase tracking-[0.18em] text-secondary">
+            {lang === 'ar' ? 'فلسفة التغذية والرعاية' : 'Scientific Avian Nutrition'}
+          </span>
+          <h2 className="font-serif-display text-3xl sm:text-4xl font-bold text-primary">
+            {lang === 'ar'
+              ? 'معادلة التغذية اليومية 50 / 30 / 20 لصحة الريش والمناعة'
+              : 'Our 50 / 30 / 20 Daily Avian Nutrition Philosophy'}
+          </h2>
+          <p className="text-base text-on-surface-variant leading-relaxed">
+            {lang === 'ar'
+              ? 'نبتعد تماماً عن خلطات البذور عالية الدهون وحدها. كل ببغاء في حضانتنا يفطم على الحبيبات العضوية المتوازنة والخضروات الورقية والمكسرات النيئة.'
+              : 'We move far beyond heavy sunflower-seed diets. Every bird in our Al Hofuf nursery weans calmly onto organic formulated pellets paired with desert oasis greens and raw tree nuts.'}
+          </p>
+
+          <div className="space-y-3 pt-2">
+            {[
+              {
+                pct: '50%',
+                color: 'bg-primary',
+                en: 'Organic Formulated Pellets (Base Immunity & Vitamins)',
+                ar: 'حبيبات عضوية متكاملة (المناعة والفيتامينات)',
+              },
+              {
+                pct: '30%',
+                color: 'bg-secondary',
+                en: 'Fresh Leafy Greens, Herbs & Tropical Fruit',
+                ar: 'خضروات ورقية طازجة وفواكه استوائية',
+              },
+              {
+                pct: '20%',
+                color: 'bg-tertiary-fixed-dim',
+                en: 'Raw Almonds, Walnuts & Sprouted Seed Enrichment',
+                ar: 'لوز وجوز نيء وبذور منبتة للمكافأة',
+              },
+            ].map((row) => (
+              <div key={row.pct} className="flex items-center gap-3 text-sm">
+                <span className={`w-3.5 h-3.5 rounded-full shrink-0 ${row.color}`} />
+                <span className="font-extrabold text-primary tabular-nums w-10 shrink-0">
+                  {row.pct}
+                </span>
+                <span className="text-on-surface-variant">{lang === 'ar' ? row.ar : row.en}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Clean SVG 50 / 30 / 20 Donut Chart */}
+        <div className="lg:col-span-5 flex flex-col items-center justify-center">
+          <div className="relative w-56 h-56 flex items-center justify-center">
+            <svg viewBox="0 0 120 120" className="w-full h-full -rotate-90">
+              {/* Circumference for r=45 is 2*pi*45 = 282.74 */}
+              {/* 50% primary: 141.37 */}
+              <circle
+                cx="60"
+                cy="60"
+                r="45"
+                fill="none"
+                stroke="#003533"
+                strokeWidth="16"
+                strokeDasharray="141.37 282.74"
+                strokeDashoffset="0"
+              />
+              {/* 30% secondary: 84.82 */}
+              <circle
+                cx="60"
+                cy="60"
+                r="45"
+                fill="none"
+                stroke="#b7210c"
+                strokeWidth="16"
+                strokeDasharray="84.82 282.74"
+                strokeDashoffset="-141.37"
+              />
+              {/* 20% gold: 56.55 */}
+              <circle
+                cx="60"
+                cy="60"
+                r="45"
+                fill="none"
+                stroke="#fabc36"
+                strokeWidth="16"
+                strokeDasharray="56.55 282.74"
+                strokeDashoffset="-226.19"
+              />
+            </svg>
+            <div className="absolute text-center">
+              <p className="font-serif-display text-2xl font-bold text-primary">100%</p>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">
+                {lang === 'ar' ? 'طبيعي ونقي' : 'Clean Diet'}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3 Sanctuary Standards Cards */}
+      <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {[
+          {
+            icon: ShieldCheck,
+            enTitle: 'Closed-Ring Traceability',
+            arTitle: 'توثيق وحجول مغلقة',
+            enBody: 'Every parrot carries documented hatch records, veterinary clearance, and DNA gender certification.',
+            arBody: 'كل طائر يحمل حجلاً تعريفياً مغلقاً وشهادة صحية بيطرية وفحص DNA موثق.',
+          },
+          {
+            icon: Leaf,
+            enTitle: 'Pesticide-Free Habitats',
+            arTitle: 'أقفاص ومجاثم آمنة تماماً',
+            enBody: 'Solid Burmese teak, food-grade ceramic, and lead-free brass tested safe for curious beaks.',
+            arBody: 'نحاس خالٍ من الرصاص وخشب جافا وتيك طبيعي معقم وآمن للعض.',
+          },
+          {
+            icon: HeartHandshake,
+            enTitle: 'Lifelong Al Ahsa Mentorship',
+            arTitle: 'متابعة مستمرة بعد التبني',
+            enBody: 'From nail trimming advice to molting hydration, our Hofuf specialists stay one WhatsApp message away.',
+            arBody: 'نبقى معك بعد استلام طائرك للإجابة عن استفسارات التغذية والسلوك.',
+          },
+        ].map((card) => {
+          const Icon = card.icon;
+          return (
+            <div
+              key={card.enTitle}
+              className="bg-surface-container-lowest rounded-3xl p-7 border border-outline-variant/25 space-y-3 shadow-xs"
+            >
+              <div className="w-11 h-11 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
+                <Icon className="w-5 h-5" />
+              </div>
+              <h3 className="font-serif-display text-xl font-bold text-primary">
+                {lang === 'ar' ? card.arTitle : card.enTitle}
+              </h3>
+              <p className="text-sm text-on-surface-variant leading-relaxed">
+                {lang === 'ar' ? card.arBody : card.enBody}
+              </p>
+            </div>
+          );
+        })}
+      </section>
+
+      {/* Visit Us in Al Ahsa CTA Card */}
+      <section className="bg-primary text-on-primary rounded-[32px] p-8 sm:p-12 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+        <div className="space-y-3 max-w-2xl">
+          <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-tertiary-fixed">
+            <Feather className="w-4 h-4" />
+            <span>{lang === 'ar' ? 'زورونا في الأحساء' : 'Visit Us in Al Ahsa'}</span>
+          </div>
+          <h2 className="font-serif-display text-3xl sm:text-4xl font-bold">
+            {lang === 'ar'
+              ? 'تعال لتلتقي برفيقك القادم في الهفوف'
+              : 'Meet Our Parrots in Our Sunlit Al Hofuf Boutique'}
+          </h2>
+          <p className="text-sm sm:text-base text-primary-fixed-dim leading-relaxed">
+            {lang === 'ar'
+              ? 'تصفح الطيور المتوفرة حالياً أو احجز موعد زيارة في شارع الظهران.'
+              : 'Browse currently weaned companions or schedule an afternoon visit on Al Dhahran Street.'}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-3 shrink-0">
+          <button
+            type="button"
+            data-path="birds-collection"
+            onClick={() => navigate('birds-collection')}
+            className="bg-secondary hover:bg-secondary-container text-on-secondary font-bold px-7 py-3.5 rounded-full text-sm inline-flex items-center gap-2 transition-colors cursor-pointer"
+          >
+            <span>{lang === 'ar' ? 'تصفح الطيور المتاحة' : 'View Available Parrots'}</span>
+            <ArrowRight className={`w-4 h-4 ${lang === 'ar' ? 'rotate-180' : ''}`} />
+          </button>
+        </div>
+      </section>
+    </div>
+  );
+};

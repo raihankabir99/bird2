@@ -1,0 +1,6 @@
+{
+  "name": "Bird Lovers — Tropical Aviculture Boutique",
+  "description": "Bilingual (EN / AR RTL) tropical editorial aviculture boutique in Al Hofuf, Al Ahsa offering hand-reared parrots, botanical avian nutrition, and architectural habitats.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
