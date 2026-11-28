@@ -3,6 +3,7 @@ import { ArrowRight, Check, Heart, ShoppingBag, Star, X } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { formatSar } from '../data/catalog';
 import { ResilientImage } from './ResilientImage';
+import { ProductPriceDisplay } from './ProductPriceDisplay';
 
 export const QuickViewModal: React.FC = () => {
   const {
@@ -92,14 +93,12 @@ export const QuickViewModal: React.FC = () => {
             </h2>
 
             <div className="flex items-baseline gap-3">
-              <span className="text-2xl font-extrabold text-primary tabular-nums">
-                {formatSar(product.price, lang)}
-              </span>
-              {product.originalPrice && (
-                <span className="text-sm text-outline line-through tabular-nums">
-                  {formatSar(product.originalPrice, lang)}
-                </span>
-              )}
+              <ProductPriceDisplay
+                price={product.price}
+                originalPrice={product.originalPrice}
+                lang={lang}
+                size="large"
+              />
             </div>
 
             <p className="text-sm text-on-surface-variant leading-relaxed">

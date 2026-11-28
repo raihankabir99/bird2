@@ -24,6 +24,7 @@ import {
   formatSar,
 } from '../data/catalog';
 import { ResilientImage } from '../components/ResilientImage';
+import { ProductPriceDisplay, AddProductButton } from '../components/ProductPriceDisplay';
 
 export const HomePage: React.FC = () => {
   const {
@@ -399,19 +400,15 @@ export const HomePage: React.FC = () => {
                   </div>
 
                   <div className="flex items-center justify-between pt-2 border-t border-outline-variant/20">
-                    <div>
-                      <span className="text-base font-extrabold text-primary tabular-nums">
-                        {formatSar(product.price, lang)}
-                      </span>
-                    </div>
-                    <button
-                      type="button"
+                    <ProductPriceDisplay
+                      price={product.price}
+                      originalPrice={product.originalPrice}
+                      lang={lang}
+                    />
+                    <AddProductButton
                       onClick={() => addToCart(product.id, 1)}
-                      className="px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-container text-on-primary text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-                    >
-                      <ShoppingBag className="w-3.5 h-3.5" />
-                      <span>{lang === 'ar' ? 'أضف' : 'Add'}</span>
-                    </button>
+                      lang={lang}
+                    />
                   </div>
                 </div>
               </article>

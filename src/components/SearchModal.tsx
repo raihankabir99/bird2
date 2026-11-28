@@ -3,6 +3,7 @@ import { ArrowRight, Search, X } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { BIRDS_CATALOG, PRODUCTS_CATALOG, formatSar } from '../data/catalog';
 import { ResilientImage } from './ResilientImage';
+import { ProductPriceDisplay } from './ProductPriceDisplay';
 
 export const SearchModal: React.FC = () => {
   const { lang, searchOpen, setSearchOpen, navigate } = useStore();
@@ -171,9 +172,10 @@ export const SearchModal: React.FC = () => {
                           </div>
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
-                          <span className="text-sm font-bold text-primary tabular-nums">
-                            {formatSar(product.price, lang)}
-                          </span>
+                          <ProductPriceDisplay
+                            price={product.price}
+                            lang={lang}
+                          />
                           <ArrowRight
                             className={`w-4 h-4 text-outline group-hover:text-secondary ${
                               lang === 'ar' ? 'rotate-180' : ''

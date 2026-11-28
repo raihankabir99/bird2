@@ -13,6 +13,7 @@ import {
 import { useStore } from '../context/StoreContext';
 import { PRODUCTS_CATALOG, buildWhatsAppUrl, formatSar } from '../data/catalog';
 import { ResilientImage } from '../components/ResilientImage';
+import { ProductPriceDisplay, AddProductButton } from '../components/ProductPriceDisplay';
 
 export const ProductDetailsPage: React.FC = () => {
   const {
@@ -102,14 +103,12 @@ export const ProductDetailsPage: React.FC = () => {
             </h1>
 
             <div className="flex items-baseline gap-3 pt-1">
-              <span className="text-3xl font-extrabold text-primary tabular-nums">
-                {formatSar(product.price, lang)}
-              </span>
-              {product.originalPrice && (
-                <span className="text-base text-outline line-through tabular-nums">
-                  {formatSar(product.originalPrice, lang)}
-                </span>
-              )}
+              <ProductPriceDisplay
+                price={product.price}
+                originalPrice={product.originalPrice}
+                lang={lang}
+                size="large"
+              />
               <span className="text-xs text-on-surface-variant">
                 {lang === 'ar' ? 'شامل ضريبة 15%' : 'Incl. 15% VAT'}
               </span>
@@ -353,9 +352,13 @@ export const ProductDetailsPage: React.FC = () => {
                 <h3 className="font-serif-display font-bold text-primary mt-0.5 line-clamp-1">
                   {item.name[lang]}
                 </h3>
-                <p className="text-sm font-extrabold text-secondary mt-1.5 tabular-nums">
-                  {formatSar(item.price, lang)}
-                </p>
+                <div className="mt-1.5">
+                  <ProductPriceDisplay
+                    price={item.price}
+                    originalPrice={item.originalPrice}
+                    lang={lang}
+                  />
+                </div>
               </div>
             </button>
           ))}
@@ -369,18 +372,19 @@ export const ProductDetailsPage: React.FC = () => {
             <p className="font-serif-display font-bold text-sm sm:text-base text-primary truncate">
               {product.name[lang]}
             </p>
-            <p className="text-xs text-secondary font-bold tabular-nums">
-              {formatSar(product.price * qty, lang)}
-            </p>
+            <div className="mt-0.5">
+              <ProductPriceDisplay
+                price={product.price * qty}
+                lang={lang}
+              />
+            </div>
           </div>
-          <button
-            type="button"
+          <AddProductButton
             onClick={handleAdd}
-            className="bg-primary hover:bg-primary-container text-on-primary font-bold px-6 py-2.5 rounded-full text-xs sm:text-sm inline-flex items-center gap-2 transition-colors cursor-pointer shrink-0"
-          >
-            <ShoppingBag className="w-4 h-4" />
-            <span>{lang === 'ar' ? 'أضف للسلة الآن' : 'Quick Add to Bag'}</span>
-          </button>
+            lang={lang}
+            label={lang === 'ar' ? 'أضف للسلة الآن' : 'Quick Add to Bag'}
+            className="px-6 py-2.5 rounded-full text-xs sm:text-sm shrink-0"
+          />
         </div>
       </div>
     </div>

@@ -15,6 +15,7 @@ import {
   formatSar,
 } from '../data/catalog';
 import { ResilientImage } from '../components/ResilientImage';
+import { ProductPriceDisplay, AddProductButton } from '../components/ProductPriceDisplay';
 
 type WishlistFilter = 'all' | 'birds' | 'cages' | 'supplies';
 
@@ -321,22 +322,24 @@ export const WishlistPage: React.FC = () => {
                         <h3 className="font-serif-display text-lg font-bold text-primary mt-0.5">
                           {product.name[lang]}
                         </h3>
-                        <p className="text-base font-extrabold text-secondary mt-1.5 tabular-nums">
-                          {formatSar(product.price, lang)}
-                        </p>
+                        <div className="mt-1.5">
+                          <ProductPriceDisplay
+                            price={product.price}
+                            originalPrice={product.originalPrice}
+                            lang={lang}
+                          />
+                        </div>
                       </div>
 
-                      <button
-                        type="button"
+                      <AddProductButton
                         onClick={() => {
                           addToCart(product.id, 1);
                           removeWishlistEntry('product', product.id);
                         }}
-                        className="w-full bg-primary hover:bg-primary-container text-on-primary font-bold text-xs py-3 rounded-xl inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
-                      >
-                        <ShoppingBag className="w-4 h-4" />
-                        <span>{lang === 'ar' ? 'نقل إلى السلة' : 'Move to Bag'}</span>
-                      </button>
+                        lang={lang}
+                        label={lang === 'ar' ? 'نقل إلى السلة' : 'Move to Bag'}
+                        className="w-full justify-center py-3 rounded-2xl"
+                      />
                     </div>
                   </article>
                 ))}

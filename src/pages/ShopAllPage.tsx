@@ -11,6 +11,7 @@ import { useStore } from '../context/StoreContext';
 import { PRODUCTS_CATALOG, buildWhatsAppUrl, formatSar } from '../data/catalog';
 import { ProductCategory } from '../types';
 import { ResilientImage } from '../components/ResilientImage';
+import { ProductPriceDisplay, AddProductButton } from '../components/ProductPriceDisplay';
 
 type QuickTab = 'all' | 'best-seller' | 'new';
 type SortOption = 'featured' | 'price-asc' | 'price-desc' | 'rating';
@@ -338,24 +339,15 @@ export const ShopAllPage: React.FC = () => {
                       </div>
 
                       <div className="pt-3 border-t border-outline-variant/20 flex items-center justify-between gap-2">
-                        <div className="flex items-baseline gap-2">
-                          <span className="text-base font-extrabold text-primary tabular-nums">
-                            {formatSar(product.price, lang)}
-                          </span>
-                          {product.originalPrice && (
-                            <span className="text-xs text-outline line-through tabular-nums">
-                              {formatSar(product.originalPrice, lang)}
-                            </span>
-                          )}
-                        </div>
-                        <button
-                          type="button"
+                        <ProductPriceDisplay
+                          price={product.price}
+                          originalPrice={product.originalPrice}
+                          lang={lang}
+                        />
+                        <AddProductButton
                           onClick={() => addToCart(product.id, 1)}
-                          className="px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-container text-on-primary text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-                        >
-                          <ShoppingBag className="w-3.5 h-3.5" />
-                          <span>{lang === 'ar' ? 'أضف للسلة' : 'Add to Cart'}</span>
-                        </button>
+                          lang={lang}
+                        />
                       </div>
                     </div>
                   </article>
