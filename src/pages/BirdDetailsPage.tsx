@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   ArrowRight,
+  BadgeCheck,
   CheckCircle2,
   Heart,
   MapPin,
@@ -100,25 +101,45 @@ export const BirdDetailsPage: React.FC = () => {
         {/* Sticky Details Card */}
         <div className="lg:col-span-6 lg:sticky lg:top-24 space-y-6">
           <div className="bg-surface-container-lowest rounded-[32px] p-6 sm:p-8 border border-outline-variant/25 shadow-sm space-y-6">
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-secondary uppercase tracking-wider">
-                <span>{bird.familyLabel[lang]}</span>
-                <span>·</span>
-                <span className="tabular-nums">{bird.bandId}</span>
-              </div>
-
-              <div className="flex flex-wrap items-baseline justify-between gap-4">
-                <h1 className="font-serif-display text-3xl sm:text-4xl font-bold text-primary">
-                  {bird.name[lang]}
-                </h1>
-                <span className="text-2xl sm:text-3xl font-extrabold text-secondary tabular-nums">
-                  {formatSar(bird.price, lang)}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold uppercase tracking-[0.18em] text-secondary">
+                  {bird.familyLabel[lang]}
+                </span>
+                <span className="text-sm italic text-on-surface-variant font-serif">
+                  {bird.scientificName}
                 </span>
               </div>
 
-              <p className="text-sm italic text-on-surface-variant">
-                {bird.scientificName} · {bird.age[lang]} · {bird.dnaStatus[lang]}
-              </p>
+              <h1 className="font-serif-display text-4xl sm:text-5xl font-bold text-primary tracking-tight">
+                {bird.name[lang]}
+              </h1>
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <div className="flex items-baseline gap-1.5 font-serif font-bold text-3xl sm:text-4xl text-primary tabular-nums">
+                  <span>{bird.price.toLocaleString('en-US')}</span>
+                  <span className="text-xl sm:text-2xl font-serif">{lang === 'ar' ? 'ر.س' : 'SAR'}</span>
+                </div>
+                <span className="bg-[#b6e8df] text-primary text-xs font-semibold px-3.5 py-1 rounded-full shrink-0">
+                  {lang === 'ar' ? 'متوفر في الهفوف' : 'Available in Al Hofuf'}
+                </span>
+              </div>
+
+              <div className="bg-surface-container-low rounded-2xl p-4 sm:p-5 flex items-center gap-3.5 border border-outline-variant/20 shadow-xs">
+                <BadgeCheck className="w-6 h-6 text-primary shrink-0 stroke-[2.2]" />
+                <div className="flex flex-col min-w-0">
+                  <span className="font-bold text-xs sm:text-sm text-primary">
+                    {lang === 'ar'
+                      ? `فحص بيطري شامل • ${bird.dnaStatus[lang]}`
+                      : `Full Veterinary Clearance • ${bird.dnaStatus[lang]}`}
+                  </span>
+                  <span className="text-xs text-on-surface-variant mt-0.5">
+                    {lang === 'ar'
+                      ? `العمر: ${bird.age[lang]} • مفطوم على التغذية العضوية`
+                      : `Age: ${bird.age[lang]} • Weaned onto Organic Pellets`}
+                  </span>
+                </div>
+              </div>
             </div>
 
             <p className="text-base text-on-surface-variant leading-relaxed">

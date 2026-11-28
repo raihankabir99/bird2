@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Feather, HeartHandshake, Leaf, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Dna, Feather, Headset, TreePine } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { ASSETS } from '../data/catalog';
 import { ResilientImage } from '../components/ResilientImage';
@@ -168,49 +168,68 @@ export const AboutUsPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 3 Sanctuary Standards Cards */}
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {[
-          {
-            icon: ShieldCheck,
-            enTitle: 'Closed-Ring Traceability',
-            arTitle: 'توثيق وحجول مغلقة',
-            enBody: 'Every parrot carries documented hatch records, veterinary clearance, and DNA gender certification.',
-            arBody: 'كل طائر يحمل حجلاً تعريفياً مغلقاً وشهادة صحية بيطرية وفحص DNA موثق.',
-          },
-          {
-            icon: Leaf,
-            enTitle: 'Pesticide-Free Habitats',
-            arTitle: 'أقفاص ومجاثم آمنة تماماً',
-            enBody: 'Solid Burmese teak, food-grade ceramic, and lead-free brass tested safe for curious beaks.',
-            arBody: 'نحاس خالٍ من الرصاص وخشب جافا وتيك طبيعي معقم وآمن للعض.',
-          },
-          {
-            icon: HeartHandshake,
-            enTitle: 'Lifelong Al Ahsa Mentorship',
-            arTitle: 'متابعة مستمرة بعد التبني',
-            enBody: 'From nail trimming advice to molting hydration, our Hofuf specialists stay one WhatsApp message away.',
-            arBody: 'نبقى معك بعد استلام طائرك للإجابة عن استفسارات التغذية والسلوك.',
-          },
-        ].map((card) => {
-          const Icon = card.icon;
-          return (
-            <div
-              key={card.enTitle}
-              className="bg-surface-container-lowest rounded-3xl p-7 border border-outline-variant/25 space-y-3 shadow-xs"
-            >
-              <div className="w-11 h-11 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
-                <Icon className="w-5 h-5" />
+      {/* 3. Our Standards: Crafted for Companion Longevity */}
+      <section className="space-y-10 sm:space-y-12">
+        <div className="text-center space-y-2.5 max-w-2xl mx-auto">
+          <span className="text-xs font-bold uppercase tracking-[0.2em] text-secondary">
+            {lang === 'ar' ? 'معاييرنا ومبادئنا' : 'OUR STANDARDS'}
+          </span>
+          <h2 className="font-serif-display text-3xl sm:text-4xl lg:text-5xl font-bold text-primary">
+            {lang === 'ar'
+              ? 'معايير علمية لصحة ورفاهية رفيقك مدى الحياة'
+              : 'Crafted for Companion Longevity'}
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {[
+            {
+              icon: Dna,
+              enTitle: 'Verified Genetics & Banding',
+              arTitle: 'جينات موثقة وحجول مغلقة',
+              enBody:
+                'Every macaw, African Grey, and conure carries a permanent closed band and laboratory certificate.',
+              arBody:
+                'يحمل كل مكاو، وكاسكو، وكونور حجلاً مغلقاً دائماً وشهادة فحص مخبرية موثقة.',
+            },
+            {
+              icon: TreePine,
+              enTitle: 'Botanical Climate Care',
+              arTitle: 'بيئة مناخية ونباتية مثالية',
+              enBody:
+                'HEPA-filtered ventilation and UV-calibrated daylight inside our Al Hofuf nursery.',
+              arBody:
+                'تهوية معقمة بفلاتر HEPA وإضاءة شمسية مدروسة بأشعة UV داخل حضانة الهفوف.',
+            },
+            {
+              icon: Headset,
+              enTitle: 'Lifelong Guidance',
+              arTitle: 'إرشاد ومتابعة مدى الحياة',
+              enBody:
+                'Direct WhatsApp mentorship for weaning transitions, vocabulary training, and seasonal molting.',
+              arBody:
+                'إرشاد ومتابعة مباشرة عبر الواتساب لمراحل الفطام والتدريب على النطق وتبديل الريش.',
+            },
+          ].map((card) => {
+            const Icon = card.icon;
+            return (
+              <div
+                key={card.enTitle}
+                className="bg-surface-container-low rounded-[28px] sm:rounded-[32px] p-8 sm:p-9 border border-outline-variant/20 shadow-xs flex flex-col justify-start"
+              >
+                <div className="w-12 h-12 rounded-2xl bg-primary text-on-primary flex items-center justify-center mb-6 shadow-xs">
+                  <Icon className="w-6 h-6 text-white" />
+                </div>
+                <h3 className="font-bold text-lg sm:text-xl text-primary font-sans leading-snug">
+                  {lang === 'ar' ? card.arTitle : card.enTitle}
+                </h3>
+                <p className="text-sm text-on-surface-variant leading-relaxed mt-3">
+                  {lang === 'ar' ? card.arBody : card.enBody}
+                </p>
               </div>
-              <h3 className="font-serif-display text-xl font-bold text-primary">
-                {lang === 'ar' ? card.arTitle : card.enTitle}
-              </h3>
-              <p className="text-sm text-on-surface-variant leading-relaxed">
-                {lang === 'ar' ? card.arBody : card.enBody}
-              </p>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </section>
 
       {/* Visit Us in Al Ahsa CTA Card */}

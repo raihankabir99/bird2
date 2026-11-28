@@ -7,6 +7,7 @@ export const ASSETS = {
   aviaryCage: '/src/assets/images/product_aviary_cage_1795861703052.jpg',
   organicPellets: '/src/assets/images/product_organic_pellets_1795861703567.jpg',
   boutiqueInterior: '/src/assets/images/boutique_al_hofuf_1795861704121.jpg',
+  boutiqueMap: '/src/assets/images/boutique_map_al_hofuf.png',
 } as const;
 
 export const WHATSAPP_NUMBER = '966501234567';

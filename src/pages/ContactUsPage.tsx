@@ -2,10 +2,10 @@ import React, { useState } from 'react';
 import {
   CheckCircle2,
   Clock,
+  ExternalLink,
   MapPin,
-  MessageCircle,
+  Navigation,
   Phone,
-  Send,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { ASSETS, buildWhatsAppUrl } from '../data/catalog';
@@ -17,22 +17,15 @@ export const ContactUsPage: React.FC = () => {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [message, setMessage] = useState('');
-  const [selectedSpecies, setSelectedSpecies] = useState<string[]>(['African Grey']);
+  const [selectedTopic, setSelectedTopic] = useState('African Grey');
   const [submitted, setSubmitted] = useState(false);
 
   const speciesOptions = [
-    { id: 'Scarlet Macaw', en: 'Scarlet Macaw', ar: 'سكارليت ماكاو' },
     { id: 'African Grey', en: 'African Grey', ar: 'كاسكو أفريقي' },
+    { id: 'Macaw', en: 'Macaw', ar: 'ماكاو' },
     { id: 'Sun Conure', en: 'Sun Conure', ar: 'صن كونور' },
-    { id: 'Cockatiel', en: 'Cockatiel', ar: 'كوكتيل' },
-    { id: 'Cages & Nutrition', en: 'Cages & Nutrition', ar: 'الأقفاص والتغذية' },
+    { id: 'Aviary & Diet', en: 'Aviary & Diet', ar: 'أقفاص وتغذية' },
   ];
-
-  const toggleSpecies = (id: string) => {
-    setSelectedSpecies((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
-  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -73,88 +66,97 @@ export const ContactUsPage: React.FC = () => {
 
       {/* Info Cards + Interactive Inquiry Form */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left: Flagship Cards */}
-        <div className="lg:col-span-5 space-y-5">
-          <div className="bg-surface-container-low rounded-3xl p-6 border border-outline-variant/25 space-y-3">
-            <div className="flex items-center gap-2.5 text-primary font-bold">
-              <MapPin className="w-5 h-5 text-secondary" />
-              <h2>{lang === 'ar' ? 'عنوان المعرض الرئيسي' : 'Al Hofuf Flagship Location'}</h2>
+        {/* Left: Flagship Info Card & Map Card */}
+        <div className="lg:col-span-5 space-y-6">
+          {/* Top Contact Details Card */}
+          <div className="bg-surface-container-low rounded-[28px] p-6 sm:p-7 border border-outline-variant/20 space-y-6 shadow-xs">
+            {/* Al Hofuf Flagship Boutique */}
+            <div className="flex items-start gap-4">
+              <div className="w-11 h-11 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0">
+                <MapPin className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <h3 className="font-bold text-base text-primary">
+                  {lang === 'ar' ? 'بوتيك الهفوف الرئيسي' : 'Al Hofuf Flagship Boutique'}
+                </h3>
+                <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed mt-0.5">
+                  {lang === 'ar'
+                    ? 'طريق الملك عبدالله، الهفوف، الأحساء 36362، المنطقة الشرقية، المملكة العربية السعودية'
+                    : 'King Abdullah Road, Al Hofuf, Al Ahsa 36362, Eastern Province, Saudi Arabia'}
+                </p>
+              </div>
             </div>
-            <p className="text-sm text-on-surface-variant leading-relaxed">
-              {lang === 'ar'
-                ? 'شارع الظهران، حي السلمانية، الهفوف 36421، الأحساء، المملكة العربية السعودية'
-                : 'Al Dhahran Street, Al Salmaniyah District, Al Hofuf 36421, Al Ahsa, KSA'}
-            </p>
+
+            {/* Opening Hours */}
+            <div className="flex items-start gap-4">
+              <div className="w-11 h-11 rounded-full bg-[#ebdcc6] text-primary flex items-center justify-center shrink-0">
+                <Clock className="w-5 h-5" />
+              </div>
+              <div className="text-xs sm:text-sm space-y-0.5">
+                <h3 className="font-bold text-base text-primary">
+                  {lang === 'ar' ? 'أوقات العمل' : 'Opening Hours'}
+                </h3>
+                <p className="text-on-surface-variant">
+                  {lang === 'ar'
+                    ? 'السبت – الخميس: 9:30 صباحاً – 10:30 مساءً'
+                    : 'Sat – Thu: 9:30 AM – 10:30 PM'}
+                </p>
+                <p className="text-on-surface-variant">
+                  {lang === 'ar'
+                    ? 'الجمعة: 4:00 عصراً – 11:00 مساءً'
+                    : 'Friday: 4:00 PM – 11:00 PM'}
+                </p>
+              </div>
+            </div>
+
+            {/* Direct WhatsApp & Phone */}
+            <div className="flex items-start gap-4">
+              <div className="w-11 h-11 rounded-full bg-[#fae1b5] text-primary flex items-center justify-center shrink-0">
+                <Phone className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="font-bold text-base text-primary">
+                  {lang === 'ar' ? 'واتساب وهاتف مباشر' : 'Direct WhatsApp & Phone'}
+                </h3>
+                <p className="font-bold text-sm text-primary tabular-nums mt-0.5">
+                  +966 50 123 4567
+                </p>
+                <a
+                  href={buildWhatsAppUrl(
+                    'Hello Bird Lovers Al Hofuf! I would like to inquire about parrot care and boutique visits.'
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs font-bold text-secondary hover:underline inline-flex items-center gap-1 mt-1"
+                >
+                  <span>{lang === 'ar' ? 'بدء محادثة واتساب فورية' : 'Start Instant WhatsApp Chat'}</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
+            </div>
           </div>
 
-          <div className="bg-surface-container-low rounded-3xl p-6 border border-outline-variant/25 space-y-3">
-            <div className="flex items-center gap-2.5 text-primary font-bold">
-              <Clock className="w-5 h-5 text-secondary" />
-              <h2>{lang === 'ar' ? 'ساعات العمل' : 'Opening Hours'}</h2>
-            </div>
-            <div className="text-sm text-on-surface-variant space-y-1 tabular-nums">
-              <p>
-                {lang === 'ar'
-                  ? 'السبت – الخميس: 10:00 صباحاً – 10:00 مساءً'
-                  : 'Saturday – Thursday: 10:00 AM – 10:00 PM'}
-              </p>
-              <p>
-                {lang === 'ar'
-                  ? 'الجمعة: 4:00 عصراً – 10:30 مساءً'
-                  : 'Friday: 4:00 PM – 10:30 PM'}
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* Location Map Card */}
+          <div className="rounded-[28px] overflow-hidden border border-outline-variant/20 bg-surface-container-low shadow-xs relative aspect-[4/3]">
+            <ResilientImage
+              src={ASSETS.boutiqueMap}
+              alt={lang === 'ar' ? 'خريطة موقع بوتيك الهفوف' : 'Al Hofuf Boutique Map'}
+              className="w-full h-full object-cover"
+            />
             <a
-              href={buildWhatsAppUrl(
-                'Hello Bird Lovers Al Hofuf! I would like to book a visit or inquire about a parrot.'
-              )}
+              href="https://maps.google.com/?q=King+Abdullah+Road+Al+Hofuf+Al+Ahsa+Saudi+Arabia"
               target="_blank"
               rel="noopener noreferrer"
-              className="bg-primary hover:bg-primary-container text-on-primary rounded-3xl p-5 space-y-2 transition-colors block"
+              className="absolute bottom-4 end-4 bg-primary hover:bg-primary-container text-on-primary px-4 py-2 rounded-full text-xs font-bold shadow-md inline-flex items-center gap-1.5 transition-colors"
             >
-              <MessageCircle className="w-5 h-5 text-tertiary-fixed" />
-              <p className="font-bold text-sm">{lang === 'ar' ? 'محادثة واتساب' : 'Direct WhatsApp'}</p>
-              <p className="text-xs text-primary-fixed-dim tabular-nums">+966 50 123 4567</p>
+              <Navigation className="w-3.5 h-3.5 rotate-45" />
+              <span>{lang === 'ar' ? 'فتح في خرائط جوجل' : 'Open in Google Maps'}</span>
             </a>
-
-            <a
-              href="tel:+966135804422"
-              className="bg-surface-container-low hover:bg-surface-container text-primary rounded-3xl p-5 space-y-2 border border-outline-variant/25 transition-colors block"
-            >
-              <Phone className="w-5 h-5 text-secondary" />
-              <p className="font-bold text-sm">{lang === 'ar' ? 'هاتف البوتيك' : 'Boutique Line'}</p>
-              <p className="text-xs text-on-surface-variant tabular-nums">+966 13 580 4422</p>
-            </a>
-          </div>
-
-          {/* Al Hofuf Visual Card */}
-          <div className="rounded-3xl overflow-hidden border border-outline-variant/25 bg-surface-container-lowest">
-            <div className="aspect-[16/9]">
-              <ResilientImage
-                src={ASSETS.boutiqueInterior}
-                alt={lang === 'ar' ? 'معرض الهفوف من الداخل' : 'Al Hofuf Boutique Interior'}
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <div className="p-4 flex items-center justify-between text-xs font-semibold text-primary">
-              <span>{lang === 'ar' ? 'موقف سيارات خاص أمام المعرض' : 'Dedicated parking at Al Dhahran St'}</span>
-              <a
-                href="https://maps.google.com/?q=Al+Hofuf+Al+Ahsa+Saudi+Arabia"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-secondary hover:underline"
-              >
-                {lang === 'ar' ? 'افتح الخريطة ←' : 'Open Directions →'}
-              </a>
-            </div>
           </div>
         </div>
 
         {/* Right: Avian Inquiry Form */}
-        <div className="lg:col-span-7 bg-surface-container-lowest rounded-[32px] p-6 sm:p-10 border border-outline-variant/25 shadow-sm">
+        <div className="lg:col-span-7 bg-surface-container-lowest rounded-[32px] p-8 sm:p-10 border border-outline-variant/20 shadow-xs">
           {submitted ? (
             <div className="py-12 text-center space-y-5">
               <div className="w-16 h-16 rounded-full bg-primary/10 text-primary mx-auto flex items-center justify-center">
@@ -182,33 +184,33 @@ export const ContactUsPage: React.FC = () => {
           ) : (
             <form onSubmit={handleSubmit} className="space-y-6">
               <div>
-                <h2 className="font-serif-display text-2xl sm:text-3xl font-bold text-primary">
-                  {lang === 'ar' ? 'نموذج الاستشارة والحجز' : 'Avian Consultation & Visit Form'}
+                <h2 className="font-serif-display text-3xl sm:text-4xl font-bold text-primary">
+                  {lang === 'ar' ? 'نموذج الاستفسار والحجز' : 'Avian Inquiry Form'}
                 </h2>
-                <p className="text-xs sm:text-sm text-on-surface-variant mt-1">
+                <p className="text-xs sm:text-sm text-on-surface-variant mt-1.5">
                   {lang === 'ar'
-                    ? 'اختر الفصائل أو المستلزمات التي تهتم بها وسنجهز لك كل التفاصيل.'
-                    : 'Select the species or supplies you are interested in and our team will prepare your visit.'}
+                    ? 'حدد مجال اهتمامك وسيقوم خبراؤنا في الأحساء بإعداد توصيات مخصصة لك.'
+                    : 'Select your area of interest and our Al Ahsa experts will prepare tailored recommendations.'}
                 </p>
               </div>
 
-              {/* Multi-select Species chips */}
-              <div className="space-y-2.5">
-                <label className="block text-xs font-bold uppercase tracking-wider text-on-surface-variant">
-                  {lang === 'ar' ? 'مجال الاهتمام' : 'Interested In'}
+              {/* Species / Topic of Interest */}
+              <div className="space-y-2">
+                <label className="block text-xs font-bold text-primary">
+                  {lang === 'ar' ? 'الفصيلة / موضوع الاهتمام' : 'Species / Topic of Interest'}
                 </label>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2.5">
                   {speciesOptions.map((opt) => {
-                    const active = selectedSpecies.includes(opt.id);
+                    const active = selectedTopic === opt.id;
                     return (
                       <button
                         key={opt.id}
                         type="button"
-                        onClick={() => toggleSpecies(opt.id)}
-                        className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                        onClick={() => setSelectedTopic(opt.id)}
+                        className={`px-4 py-2 rounded-full text-xs font-bold transition-colors cursor-pointer ${
                           active
-                            ? 'bg-primary text-on-primary border-primary'
-                            : 'bg-surface-container-low text-on-surface-variant border-outline-variant/40 hover:border-primary'
+                            ? 'bg-primary text-on-primary shadow-xs'
+                            : 'bg-surface-container-low border border-outline-variant/30 text-primary hover:border-primary'
                         }`}
                       >
                         {lang === 'ar' ? opt.ar : opt.en}
@@ -218,34 +220,36 @@ export const ContactUsPage: React.FC = () => {
                 </div>
               </div>
 
+              {/* 2 Inputs: Name & WhatsApp Mobile */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <label className="block text-xs font-bold text-primary">
-                    {lang === 'ar' ? 'الاسم الكامل' : 'Full Name'}
+                    {lang === 'ar' ? 'الاسم' : 'Your Name'}
                   </label>
                   <input
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder={lang === 'ar' ? 'مثال: فيصل القحطاني' : 'e.g. Faisal Al-Qahtani'}
-                    className="w-full px-4 py-3 rounded-xl bg-surface-container-low border border-outline-variant/40 text-sm text-on-surface focus:outline-none focus:border-primary"
+                    placeholder={lang === 'ar' ? 'الاسم الكامل' : 'Full name'}
+                    className="w-full px-4 py-3 rounded-2xl bg-surface-container-low/60 border border-outline-variant/25 text-sm text-on-surface focus:outline-none focus:border-primary"
                   />
                 </div>
 
                 <div className="space-y-1.5">
                   <label className="block text-xs font-bold text-primary">
-                    {lang === 'ar' ? 'رقم الجوال / واتساب' : 'Mobile / WhatsApp'}
+                    {lang === 'ar' ? 'رقم الواتساب / الجوال' : 'WhatsApp Mobile'}
                   </label>
                   <input
                     type="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    placeholder="050 123 4567"
-                    className="w-full px-4 py-3 rounded-xl bg-surface-container-low border border-outline-variant/40 text-sm text-on-surface focus:outline-none focus:border-primary tabular-nums"
+                    placeholder="+966 5X XXX XXXX"
+                    className="w-full px-4 py-3 rounded-2xl bg-surface-container-low/60 border border-outline-variant/25 text-sm text-on-surface focus:outline-none focus:border-primary tabular-nums"
                   />
                 </div>
               </div>
 
+              {/* Textarea */}
               <div className="space-y-1.5">
                 <label className="block text-xs font-bold text-primary">
                   {lang === 'ar' ? 'الرسالة أو موعد الزيارة المفضل' : 'Message or Preferred Visit Time'}
@@ -256,19 +260,19 @@ export const ContactUsPage: React.FC = () => {
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder={
                     lang === 'ar'
-                      ? 'أخبرنا عن تجربتك مع الطيور أو أي استفسار حول التغذية والتبني...'
-                      : 'Tell us about your home environment, preferred parrot, or delivery questions...'
+                      ? 'أخبرنا عن تجهيزات منزلك، الفصيلة المفضلة، أو موعد الزيارة...'
+                      : 'Tell us about your home setup, preferred bird species, or visit date...'
                   }
-                  className="w-full px-4 py-3 rounded-xl bg-surface-container-low border border-outline-variant/40 text-sm text-on-surface focus:outline-none focus:border-primary"
+                  className="w-full p-4 rounded-2xl bg-surface-container-low/60 border border-outline-variant/25 text-sm text-on-surface focus:outline-none focus:border-primary resize-none"
                 />
               </div>
 
+              {/* Full Width Dark Teal Submit Button */}
               <button
                 type="submit"
-                className="w-full sm:w-auto bg-secondary hover:bg-secondary-container text-on-secondary font-bold px-8 py-3.5 rounded-full inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="w-full bg-primary hover:bg-primary-container text-on-primary font-bold py-3.5 sm:py-4 rounded-full text-sm sm:text-base transition-colors shadow-xs cursor-pointer mt-2"
               >
-                <Send className="w-4 h-4" />
-                <span>{lang === 'ar' ? 'إرسال الاستفسار' : 'Submit Inquiry'}</span>
+                {lang === 'ar' ? 'إرسال الاستفسار لفريق الهفوف' : 'Send Inquiry to Al Hofuf Team'}
               </button>
             </form>
           )}

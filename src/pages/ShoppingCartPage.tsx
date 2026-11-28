@@ -2,18 +2,18 @@ import React, { useState } from 'react';
 import {
   CheckCircle2,
   Heart,
+  MessageSquareText,
   Minus,
   Plus,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
-  Tag,
   Trash2,
   Truck,
   X,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import { PRODUCTS_CATALOG, formatSar } from '../data/catalog';
+import { PRODUCTS_CATALOG, buildWhatsAppUrl, formatSar } from '../data/catalog';
 import { ResilientImage } from '../components/ResilientImage';
 
 export const ShoppingCartPage: React.FC = () => {
@@ -61,6 +61,27 @@ export const ShoppingCartPage: React.FC = () => {
   const pairedAddOns = PRODUCTS_CATALOG.filter(
     (p) => !cart.some((c) => c.productId === p.id)
   ).slice(0, 3);
+
+  const whatsAppOrderText =
+    lang === 'ar'
+      ? `مرحباً هواة الببغاء بالهفوف! أود إتمام طلب سلة المشتريات (${cartCount} منتجات):
+${cart
+  .map((i) => {
+    const p = getProductById(i.productId);
+    return `• ${p?.name?.ar || 'منتج'} × ${i.quantity} (${((p?.price || 0) * i.quantity).toLocaleString('en-US', { minimumFractionDigits: 2 })} ر.س)`;
+  })
+  .join('\n')}
+الإجمالي: ${cartTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ر.س
+طريقة الاستلام: ${fulfillment === 'pickup' ? 'استلام من بوتيك الهفوف' : 'توصيل مبرد للأحساء'}`
+      : `Hello Bird Lovers Al Hofuf! I would like to place an order for my shopping bag (${cartCount} items):
+${cart
+  .map((i) => {
+    const p = getProductById(i.productId);
+    return `• ${p?.name?.en || 'Product'} x${i.quantity} (${((p?.price || 0) * i.quantity).toLocaleString('en-US', { minimumFractionDigits: 2 })} SAR)`;
+  })
+  .join('\n')}
+Total: ${cartTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} SAR
+Fulfillment: ${fulfillment === 'pickup' ? 'Al Hofuf Boutique Pickup' : 'Al Ahsa Courier Delivery'}`;
 
   const handlePromoSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -401,16 +422,17 @@ export const ShoppingCartPage: React.FC = () => {
 
           {/* Right: Sticky Summary */}
           <aside className="lg:col-span-4 lg:sticky lg:top-24 space-y-5">
-            <div className="bg-surface-container-lowest rounded-[32px] p-6 sm:p-7 border border-outline-variant/25 shadow-sm space-y-5">
-              <h2 className="font-serif-display text-2xl font-bold text-primary">
+            <div className="bg-surface-container-low rounded-[32px] p-6 sm:p-7 border border-outline-variant/30 shadow-xs space-y-5">
+              <h2 className="font-serif-display text-2xl sm:text-3xl font-bold text-primary">
                 {lang === 'ar' ? 'ملخص الطلب' : 'Order Summary'}
               </h2>
 
               {/* Promo Voucher */}
               <form onSubmit={handlePromoSubmit} className="space-y-2">
-                <label className="text-xs font-bold text-on-surface-variant flex items-center gap-1.5">
-                  <Tag className="w-3.5 h-3.5 text-secondary" />
-                  <span>{lang === 'ar' ? 'كود الخصم (جرب ALAHSA2025)' : 'Promo Code (try ALAHSA2025)'}</span>
+                <label className="text-xs font-semibold text-on-surface-variant block">
+                  {lang === 'ar'
+                    ? 'قسيمة نادي الهواة (جرب ALAHSA2025)'
+                    : 'Avian Club Voucher (Try ALAHSA2025)'}
                 </label>
                 <div className="flex gap-2">
                   <input
@@ -418,7 +440,7 @@ export const ShoppingCartPage: React.FC = () => {
                     value={promoInput}
                     onChange={(e) => setPromoInput(e.target.value)}
                     placeholder="ALAHSA2025"
-                    className="flex-1 min-w-0 px-3.5 py-2 rounded-xl bg-surface-container-low border border-outline-variant/40 text-xs font-bold uppercase text-primary focus:outline-none focus:border-primary"
+                    className="flex-1 min-w-0 px-4 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/60 text-xs sm:text-sm font-semibold uppercase text-primary placeholder:text-on-surface-variant/40 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
                   />
                   {promoApplied ? (
                     <button
@@ -427,14 +449,14 @@ export const ShoppingCartPage: React.FC = () => {
                         clearPromoCode();
                         setPromoInput('');
                       }}
-                      className="px-3.5 py-2 rounded-xl bg-surface-container text-xs font-bold text-error cursor-pointer"
+                      className="px-4 py-2.5 rounded-xl bg-surface-container text-xs font-bold text-error hover:bg-surface-container-high transition-colors cursor-pointer shrink-0"
                     >
                       {lang === 'ar' ? 'إزالة' : 'Clear'}
                     </button>
                   ) : (
                     <button
                       type="submit"
-                      className="px-4 py-2 rounded-xl bg-primary text-on-primary text-xs font-bold cursor-pointer"
+                      className="px-5 py-2.5 rounded-xl bg-primary hover:bg-[#002624] text-on-primary text-xs sm:text-sm font-bold transition-colors cursor-pointer shrink-0"
                     >
                       {lang === 'ar' ? 'تطبيق' : 'Apply'}
                     </button>
@@ -442,63 +464,98 @@ export const ShoppingCartPage: React.FC = () => {
                 </div>
               </form>
 
-              <div className="space-y-3 text-sm pt-2 border-t border-outline-variant/20">
-                <div className="flex justify-between text-on-surface-variant">
+              {/* Breakdown lines */}
+              <div className="space-y-2.5 pt-1 text-sm">
+                <div className="flex justify-between items-center text-on-surface-variant">
                   <span>{lang === 'ar' ? 'المجموع الفرعي' : 'Subtotal'}</span>
-                  <span className="font-bold text-on-surface tabular-nums">
-                    {formatSar(cartSubtotal, lang)}
+                  <span className="font-bold text-primary tabular-nums">
+                    {cartSubtotal.toLocaleString('en-US', {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}{' '}
+                    {lang === 'ar' ? 'ر.س' : 'SAR'}
                   </span>
                 </div>
 
                 {promoApplied && (
-                  <div className="flex justify-between text-secondary font-semibold">
+                  <div className="flex justify-between items-center text-secondary font-semibold">
                     <span>{lang === 'ar' ? 'خصم نادي الهواة (10%)' : 'Club Discount (10%)'}</span>
-                    <span className="tabular-nums">-{formatSar(discountAmount, lang)}</span>
+                    <span className="tabular-nums">
+                      -
+                      {discountAmount.toLocaleString('en-US', {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      })}{' '}
+                      {lang === 'ar' ? 'ر.س' : 'SAR'}
+                    </span>
                   </div>
                 )}
 
-                <div className="flex justify-between text-on-surface-variant">
+                <div className="flex justify-between items-center text-on-surface-variant">
                   <span>{lang === 'ar' ? 'الشحن والتوصيل' : 'Delivery'}</span>
                   <span className="font-bold text-primary tabular-nums">
                     {shippingFee === 0
                       ? lang === 'ar'
                         ? 'مجاني'
-                        : 'Complimentary'
-                      : formatSar(shippingFee, lang)}
+                        : 'Free'
+                      : `${shippingFee.toLocaleString('en-US', {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })} ${lang === 'ar' ? 'ر.س' : 'SAR'}`}
                   </span>
                 </div>
 
-                <div className="flex justify-between text-xs text-on-surface-variant">
-                  <span>{lang === 'ar' ? 'ضريبة القيمة المضافة 15% (مشمولة)' : '15% KSA VAT (Included)'}</span>
-                  <span className="tabular-nums">{formatSar(vatIncludedAmount, lang)}</span>
+                <div className="flex justify-between items-center text-xs text-on-surface-variant">
+                  <span>{lang === 'ar' ? 'ضريبة القيمة المضافة (15% مشمولة)' : 'VAT (15% Included)'}</span>
+                  <span className="tabular-nums">
+                    {Math.round(vatIncludedAmount)} {lang === 'ar' ? 'ر.س' : 'SAR'}
+                  </span>
                 </div>
 
-                <div className="flex justify-between items-baseline pt-3 border-t border-outline-variant/30">
-                  <span className="font-bold text-base text-primary">
-                    {lang === 'ar' ? 'الإجمالي النهائي' : 'Total'}
+                {/* Total Row */}
+                <div className="flex justify-between items-baseline pt-4">
+                  <span className="font-bold text-lg sm:text-xl text-primary font-serif-display">
+                    {lang === 'ar' ? 'الإجمالي' : 'Total'}
                   </span>
                   <div className="text-end">
-                    <span className="font-serif-display text-2xl font-extrabold text-primary tabular-nums block">
-                      {formatSar(cartTotal, lang)}
+                    <span className="font-serif-display text-2xl sm:text-3xl font-bold text-primary tabular-nums tracking-tight block">
+                      {cartTotal.toLocaleString('en-US', {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      })}{' '}
+                      <span className="font-serif-display">{lang === 'ar' ? 'ر.س' : 'SAR'}</span>
                     </span>
-                    <span className="text-[11px] text-on-surface-variant tabular-nums">
-                      ≈ ${Math.round(cartTotal / 3.75)} USD
+                    <span className="text-xs text-on-surface-variant font-medium tabular-nums block mt-0.5">
+                      ≈ $
+                      {(cartTotal / 3.75).toLocaleString('en-US', {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      })}{' '}
+                      USD
                     </span>
                   </div>
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setCheckoutOpen(true)}
-                className="w-full bg-secondary hover:bg-secondary-container text-on-secondary font-bold py-3.5 px-6 rounded-full transition-colors shadow-sm cursor-pointer"
-              >
-                {lang === 'ar' ? 'إتمام الطلب الآمن' : 'Proceed to Secure Checkout'}
-              </button>
+              {/* Action Buttons */}
+              <div className="space-y-3 pt-3">
+                <button
+                  type="button"
+                  onClick={() => setCheckoutOpen(true)}
+                  className="w-full bg-primary hover:bg-[#002624] text-on-primary font-bold py-3.5 px-6 rounded-full text-sm sm:text-base transition-colors shadow-xs cursor-pointer text-center block"
+                >
+                  {lang === 'ar' ? 'متابعة الدفع السريع' : 'Proceed to Express Checkout'}
+                </button>
 
-              <div className="flex items-center justify-center gap-2 text-[11px] font-semibold text-on-surface-variant">
-                <ShieldCheck className="w-4 h-4 text-primary" />
-                <span>MADA · Apple Pay · {lang === 'ar' ? 'الدفع عند الاستلام' : 'Cash on Delivery'}</span>
+                <a
+                  href={buildWhatsAppUrl(whatsAppOrderText)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full bg-surface-container-lowest/80 hover:bg-surface-container-lowest text-primary border border-primary/30 font-semibold py-3.5 px-6 rounded-full text-sm sm:text-base transition-colors flex items-center justify-center gap-2 cursor-pointer text-center"
+                >
+                  <MessageSquareText className="w-4 h-4 text-primary" />
+                  <span>{lang === 'ar' ? 'الطلب عبر واتساب' : 'Order via WhatsApp'}</span>
+                </a>
               </div>
             </div>
           </aside>

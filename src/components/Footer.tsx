@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
-import { ArrowRight, Feather, Instagram, Mail, MapPin, MessageCircle } from 'lucide-react';
+import { Feather } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import { buildWhatsAppUrl } from '../data/catalog';
 
 export const Footer: React.FC = () => {
   const { lang, navigate, showToast } = useStore();
@@ -22,83 +21,55 @@ export const Footer: React.FC = () => {
     setEmail('');
     showToast(
       lang === 'ar'
-        ? 'مرحباً بك في نادي هواة الببغاء! كود الخصم: ALAHSA2025'
-        : 'Welcome to the Bird Lovers Club! Use code ALAHSA2025 for 10% off.'
+        ? 'مرحباً بك في نشرة الطيور! كود الخصم: ALAHSA2025'
+        : 'Welcome to the Avian Journal! Use code ALAHSA2025 for 10% off.'
     );
   };
 
   return (
-    <footer className="bg-primary text-on-primary pt-16 pb-10">
+    <footer className="bg-primary text-on-primary pt-16 pb-8 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-on-primary/15">
-          {/* Brand Column */}
-          <div className="lg:col-span-4 space-y-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 pb-12">
+          {/* Brand Column (Preserving logo and Bird Lovers text) */}
+          <div className="lg:col-span-4 space-y-4">
             <button
               type="button"
               data-path="home"
               onClick={() => navigate('home')}
-              className="flex items-center gap-3 text-start cursor-pointer"
+              className="flex items-center gap-3 text-start cursor-pointer group"
             >
-              <div className="w-10 h-10 rounded-full bg-tertiary-fixed flex items-center justify-center text-primary">
-                <Feather className="w-5 h-5" />
+              <div className="w-10 h-10 rounded-full bg-surface-container-lowest flex items-center justify-center text-primary shadow-xs">
+                <Feather className="w-5 h-5 text-primary" />
               </div>
               <div>
                 <div className="font-serif-display font-bold text-2xl tracking-tight text-on-primary">
                   {lang === 'ar' ? 'هواة الببغاء' : 'Bird Lovers'}
                 </div>
-                <div className="text-[11px] uppercase tracking-[0.18em] text-primary-fixed-dim">
-                  {lang === 'ar' ? 'بوتيك الطيور الاستوائية · الهفوف' : 'Tropical Aviculture · Al Hofuf'}
+                <div className="text-[11px] tracking-[0.16em] text-primary-fixed-dim">
+                  {lang === 'ar' ? 'هواة الببغاء • Al Hofuf' : 'Tropical Aviculture · Al Hofuf'}
                 </div>
               </div>
             </button>
 
-            <p className="text-sm text-primary-fixed-dim/90 leading-relaxed max-w-sm">
+            <p className="text-xs sm:text-sm text-primary-fixed-dim/85 leading-relaxed max-w-sm">
               {lang === 'ar'
-                ? 'الوجهة المتخصصة للطيور الاستوائية الأليفة، التغذية العضوية النقية، والموائل الخشبية المصممة بعناية في قلب الأحساء.'
-                : 'Al Ahsa’s sanctuary for ethical hand-raised exotic parrots, botanical avian nutrition, and heirloom architectural enclosures.'}
+                ? 'الوجهة الأولى في الهفوف للببغاوات النادرة المرباة يدوياً، والموائل الحرفية، والتغذية العضوية المعتمدة بيطرياً.'
+                : "Al Hofuf's premier destination for hand-raised exotic parrots, artisanal aviary habitats, and organic veterinary-approved nutrition."}
             </p>
-
-            <div className="flex items-center gap-3">
-              <a
-                href={buildWhatsAppUrl('Hello Bird Lovers Al Hofuf! I would like to learn more about your sanctuary.')}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-10 h-10 rounded-full bg-on-primary/10 hover:bg-on-primary/20 flex items-center justify-center transition-colors"
-                aria-label="WhatsApp"
-              >
-                <MessageCircle className="w-4 h-4" />
-              </a>
-              <a
-                href="mailto:care@birdlovers.sa"
-                className="w-10 h-10 rounded-full bg-on-primary/10 hover:bg-on-primary/20 flex items-center justify-center transition-colors"
-                aria-label="Email"
-              >
-                <Mail className="w-4 h-4" />
-              </a>
-              <button
-                type="button"
-                data-path="contact-us"
-                onClick={() => navigate('contact-us')}
-                className="w-10 h-10 rounded-full bg-on-primary/10 hover:bg-on-primary/20 flex items-center justify-center transition-colors cursor-pointer"
-                aria-label="Boutique Location"
-              >
-                <Instagram className="w-4 h-4" />
-              </button>
-            </div>
           </div>
 
-          {/* Quick Links */}
-          <div className="lg:col-span-2 space-y-4">
-            <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-tertiary-fixed">
+          {/* Explore Links */}
+          <div className="lg:col-span-2 space-y-3.5">
+            <h3 className="text-sm font-bold text-on-primary">
               {lang === 'ar' ? 'اكتشف' : 'Explore'}
             </h3>
-            <ul className="space-y-2.5 text-sm text-primary-fixed-dim">
+            <ul className="space-y-2 text-xs sm:text-sm text-primary-fixed-dim/80">
               <li>
                 <button
                   type="button"
                   data-path="birds-collection"
                   onClick={() => navigate('birds-collection')}
-                  className="hover:text-on-primary transition-colors cursor-pointer"
+                  className="hover:text-on-primary transition-colors cursor-pointer text-start"
                 >
                   {lang === 'ar' ? 'تشكيلة الطيور' : 'Birds Collection'}
                 </button>
@@ -108,7 +79,7 @@ export const Footer: React.FC = () => {
                   type="button"
                   data-path="shop-all"
                   onClick={() => navigate('shop-all')}
-                  className="hover:text-on-primary transition-colors cursor-pointer"
+                  className="hover:text-on-primary transition-colors cursor-pointer text-start"
                 >
                   {lang === 'ar' ? 'المتجر الشامل' : 'Shop All Supplies'}
                 </button>
@@ -116,21 +87,40 @@ export const Footer: React.FC = () => {
               <li>
                 <button
                   type="button"
-                  data-path="about-us"
-                  onClick={() => navigate('about-us')}
-                  className="hover:text-on-primary transition-colors cursor-pointer"
+                  data-path="wishlist"
+                  onClick={() => navigate('wishlist')}
+                  className="hover:text-on-primary transition-colors cursor-pointer text-start"
                 >
-                  {lang === 'ar' ? 'قصتنا ومعاييرنا' : 'About Our Sanctuary'}
+                  {lang === 'ar' ? 'قائمة المفضلة' : 'Saved Wishlist'}
                 </button>
               </li>
               <li>
                 <button
                   type="button"
-                  data-path="wishlist"
-                  onClick={() => navigate('wishlist')}
-                  className="hover:text-on-primary transition-colors cursor-pointer"
+                  data-path="cart"
+                  onClick={() => navigate('cart')}
+                  className="hover:text-on-primary transition-colors cursor-pointer text-start"
                 >
-                  {lang === 'ar' ? 'قائمة المفضلة' : 'Saved Registry'}
+                  {lang === 'ar' ? 'سلة المشتريات' : 'Shopping Bag'}
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          {/* Al Hofuf Boutique */}
+          <div className="lg:col-span-2 space-y-3.5">
+            <h3 className="text-sm font-bold text-on-primary">
+              {lang === 'ar' ? 'بوتيك الهفوف' : 'Al Hofuf Boutique'}
+            </h3>
+            <ul className="space-y-2 text-xs sm:text-sm text-primary-fixed-dim/80">
+              <li>
+                <button
+                  type="button"
+                  data-path="about-us"
+                  onClick={() => navigate('about-us')}
+                  className="hover:text-on-primary transition-colors cursor-pointer text-start"
+                >
+                  {lang === 'ar' ? 'عن المحمية' : 'About Our Sanctuary'}
                 </button>
               </li>
               <li>
@@ -138,85 +128,98 @@ export const Footer: React.FC = () => {
                   type="button"
                   data-path="contact-us"
                   onClick={() => navigate('contact-us')}
-                  className="hover:text-on-primary transition-colors cursor-pointer"
+                  className="hover:text-on-primary transition-colors cursor-pointer text-start"
                 >
-                  {lang === 'ar' ? 'تواصل معنا' : 'Contact Us'}
+                  {lang === 'ar' ? 'التواصل وساعات العمل' : 'Contact & Hours'}
                 </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => navigate('contact-us')}
+                  className="hover:text-on-primary transition-colors cursor-pointer text-start"
+                >
+                  {lang === 'ar' ? 'طريق الملك عبدالله، الأحساء' : 'King Abdullah Rd, Al Ahsa'}
+                </button>
+              </li>
+              <li>
+                <a
+                  href="tel:+966501234567"
+                  className="hover:text-on-primary transition-colors tabular-nums"
+                >
+                  +966 50 123 4567
+                </a>
               </li>
             </ul>
           </div>
 
-          {/* Boutique Location */}
-          <div className="lg:col-span-3 space-y-4">
-            <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-tertiary-fixed">
-              {lang === 'ar' ? 'بوتيك الهفوف' : 'Al Hofuf Boutique'}
+          {/* Join the Avian Journal */}
+          <div className="lg:col-span-4 space-y-3.5">
+            <h3 className="text-sm font-bold text-on-primary">
+              {lang === 'ar' ? 'انضم لنشرة الطيور' : 'Join the Avian Journal'}
             </h3>
-            <div className="space-y-3 text-sm text-primary-fixed-dim">
-              <div className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-tertiary-fixed shrink-0 mt-0.5" />
-                <span>
-                  {lang === 'ar'
-                    ? 'شارع الظهران، حي السلمانية، الهفوف 36421، الأحساء، المملكة العربية السعودية'
-                    : 'Al Dhahran Street, Al Salmaniyah District, Al Hofuf 36421, Al Ahsa, KSA'}
-                </span>
-              </div>
-              <div className="text-xs leading-relaxed text-primary-fixed-dim/85">
-                {lang === 'ar'
-                  ? 'السبت – الخميس: 10:00 صباحاً – 10:00 مساءً · الجمعة: 4:00 عصراً – 10:30 مساءً'
-                  : 'Sat – Thu: 10:00 AM – 10:00 PM · Fri: 4:00 PM – 10:30 PM'}
-              </div>
-            </div>
-          </div>
-
-          {/* Newsletter */}
-          <div className="lg:col-span-3 space-y-4">
-            <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-tertiary-fixed">
-              {lang === 'ar' ? 'انضم لنادي الهواة' : 'Join the Sanctuary Club'}
-            </h3>
-            <p className="text-sm text-primary-fixed-dim leading-relaxed">
+            <p className="text-xs sm:text-sm text-primary-fixed-dim/80 leading-relaxed max-w-sm">
               {lang === 'ar'
-                ? 'احصل على تنبيهات وصول الطيور النادرة وخصم 10% بكود ALAHSA2025.'
-                : 'Receive private nursery arrival alerts and 10% off supplies with ALAHSA2025.'}
+                ? 'احصل على إرشادات التغذية الموسمية، ودعوات ورش العمل في الأحساء، وتنبيهات وصول الفراخ الجديدة.'
+                : 'Get seasonal diet guides, Al Ahsa workshop invites, and alerts when new hand-raised chicks arrive.'}
             </p>
+
             {subscribed ? (
-              <div className="bg-primary-container/80 border border-primary-fixed-dim/30 rounded-xl px-4 py-3 text-xs text-primary-fixed">
+              <div className="bg-[#002826] border border-on-primary/15 rounded-full px-5 py-2.5 text-xs text-primary-fixed">
                 {lang === 'ar'
-                  ? 'شكراً لانضمامك! يمكنك استخدام الكود ALAHSA2025 في السلة.'
-                  : 'You are subscribed! Apply code ALAHSA2025 in your shopping bag.'}
+                  ? 'شكراً لانضمامك! كود الخصم: ALAHSA2025'
+                  : 'Subscribed successfully! Use code ALAHSA2025.'}
               </div>
             ) : (
-              <form onSubmit={handleSubscribe} className="flex gap-2">
+              <form
+                onSubmit={handleSubscribe}
+                className="flex items-center bg-[#002624] border border-on-primary/15 rounded-full p-1 max-w-md shadow-xs"
+              >
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder={lang === 'ar' ? 'بريدك الإلكتروني' : 'Your email address'}
-                  className="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-primary-container border border-on-primary/15 text-sm text-on-primary placeholder:text-primary-fixed-dim/60 focus:outline-none focus:border-tertiary-fixed"
+                  className="flex-1 min-w-0 bg-transparent px-4 py-2 text-xs sm:text-sm text-on-primary placeholder:text-primary-fixed-dim/50 focus:outline-none"
                 />
                 <button
                   type="submit"
-                  aria-label={lang === 'ar' ? 'اشتراك' : 'Subscribe'}
-                  className="px-3.5 py-2.5 rounded-xl bg-secondary text-on-secondary hover:bg-secondary-container transition-colors cursor-pointer shrink-0"
+                  className="bg-[#fae1b5] hover:bg-[#fde2b4] text-[#003533] font-bold px-5 py-2 rounded-full text-xs sm:text-sm transition-colors cursor-pointer shrink-0"
                 >
-                  <ArrowRight className={`w-4 h-4 ${lang === 'ar' ? 'rotate-180' : ''}`} />
+                  {lang === 'ar' ? 'انضمام' : 'Join'}
                 </button>
               </form>
             )}
           </div>
         </div>
 
-        {/* Bottom Copyright */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-primary-fixed-dim/80">
+        {/* Divider */}
+        <div className="border-t border-on-primary/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-primary-fixed-dim/75">
           <p>
             {lang === 'ar'
-              ? '© 2025 بوتيك هواة الببغاء — الهفوف، الأحساء. جميع الحقوق محفوظة.'
-              : '© 2025 Bird Lovers Boutique — Al Hofuf, Al Ahsa. All rights reserved.'}
+              ? '© 2025 هواة الببغاء (Bird Lovers) — الأحساء، المملكة العربية السعودية. جميع الحقوق محفوظة.'
+              : '© 2025 Bird Lovers (هواة الببغاء) — Al Ahsa, Saudi Arabia. All rights reserved.'}
           </p>
-          <p>
-            {lang === 'ar'
-              ? 'الأسعار شاملة ضريبة القيمة المضافة 15%'
-              : 'Prices include 15% KSA VAT'}
-          </p>
+
+          {/* Payment Badges */}
+          <div className="flex items-center gap-2">
+            <span className="bg-[#002826] border border-on-primary/10 text-primary-fixed-dim text-[11px] font-semibold px-3 py-1 rounded-md">
+              Mada
+            </span>
+            <span className="bg-[#002826] border border-on-primary/10 text-primary-fixed-dim text-[11px] font-semibold px-3 py-1 rounded-md">
+              Apple Pay
+            </span>
+            <span className="bg-[#002826] border border-on-primary/10 text-primary-fixed-dim text-[11px] font-semibold px-3 py-1 rounded-md">
+              Tabby
+            </span>
+          </div>
+        </div>
+
+        {/* Huge Ambient Watermark */}
+        <div className="pt-6 sm:pt-10 pb-2 text-center overflow-hidden select-none pointer-events-none">
+          <div className="font-serif-display text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-black tracking-[0.16em] uppercase text-on-primary/[0.06] leading-none whitespace-nowrap">
+            BIRD LOVERS
+          </div>
         </div>
       </div>
     </footer>

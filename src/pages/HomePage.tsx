@@ -3,6 +3,8 @@ import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Eye,
   Heart,
   MapPin,
@@ -66,10 +68,18 @@ export const HomePage: React.FC = () => {
                 : 'Tropical Aviculture Sanctuary · Al Hofuf'}
             </span>
 
-            <h1 className="font-serif-display text-4xl sm:text-5xl lg:text-6xl font-bold text-primary leading-[1.08] tracking-tight text-balance">
-              {lang === 'ar'
-                ? 'جمال استوائي ورعاية موثوقة لكل طائر'
-                : 'Vibrant Wings, Gentle Care — In the Heart of Al Ahsa'}
+            <h1 className="font-display-lg text-primary">
+              {lang === 'ar' ? (
+                <>
+                  رفقاء بألوان استوائية..{' '}
+                  <span className="text-secondary italic font-normal">عناية تبدأ من الهفوف.</span>
+                </>
+              ) : (
+                <>
+                  Exotic Companions,{' '}
+                  <span className="text-secondary italic font-normal">Curated with Care.</span>
+                </>
+              )}
             </h1>
 
             <p className="text-base sm:text-lg text-on-surface-variant leading-relaxed max-w-xl">
@@ -487,44 +497,31 @@ export const HomePage: React.FC = () => {
 
                   <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
                     <div>
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <h3 className="font-serif-display text-2xl font-bold text-primary">
-                            {bird.name[lang]}
-                          </h3>
-                          <p className="text-xs italic text-on-surface-variant mt-0.5">
-                            {bird.scientificName} · {bird.age[lang]}
-                          </p>
-                        </div>
-                        <span className="text-base font-extrabold text-secondary tabular-nums shrink-0">
-                          {formatSar(bird.price, lang)}
-                        </span>
-                      </div>
+                      <h3 className="font-serif-display text-2xl font-bold text-primary">
+                        {bird.name[lang]}
+                      </h3>
+                      <p className="text-xs text-on-surface-variant mt-0.5">
+                        {bird.scientificName} · {bird.age[lang]}
+                      </p>
 
-                      <p className="text-sm text-on-surface-variant mt-3 leading-relaxed">
+                      <p className="text-sm text-on-surface-variant mt-3 line-clamp-2 leading-relaxed">
                         {bird.shortDesc[lang]}
                       </p>
                     </div>
 
-                    <div className="pt-3 border-t border-outline-variant/20 flex items-center gap-2.5">
+                    <div className="pt-3 border-t border-outline-variant/20 flex items-center justify-between gap-2">
+                      <ProductPriceDisplay
+                        price={bird.price}
+                        lang={lang}
+                      />
                       <button
                         type="button"
                         onClick={() => navigate('bird-details', { birdId: bird.id })}
-                        className="flex-1 bg-primary hover:bg-primary-container text-on-primary text-xs font-bold py-2.5 px-4 rounded-xl transition-colors cursor-pointer"
+                        className="text-xs font-bold text-primary hover:text-secondary inline-flex items-center gap-1 cursor-pointer group"
                       >
-                        {lang === 'ar' ? 'تفاصيل الطائر' : 'View Details'}
+                        <span>{lang === 'ar' ? 'عرض الملف' : 'View Profile'}</span>
+                        <ArrowRight className={`w-3.5 h-3.5 ${lang === 'ar' ? 'rotate-180' : ''} group-hover:translate-x-0.5 transition-transform`} />
                       </button>
-                      <a
-                        href={buildWhatsAppUrl(
-                          `Hello Bird Lovers! I am interested in ${bird.name.en} (Band ID: ${bird.bandId}).`
-                        )}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-3.5 py-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high text-primary text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
-                      >
-                        <MessageCircle className="w-3.5 h-3.5" />
-                        <span>{lang === 'ar' ? 'واتساب' : 'WhatsApp'}</span>
-                      </a>
                     </div>
                   </div>
                 </article>
@@ -649,100 +646,160 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 8. Promo Banner + Interactive Testimonial + Al Hofuf Map Summary */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Promo & Testimonial */}
-        <div className="lg:col-span-7 bg-primary text-on-primary rounded-[32px] p-8 sm:p-10 flex flex-col justify-between space-y-8">
-          <div className="space-y-4">
-            <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-tertiary-fixed">
-              {lang === 'ar' ? 'نادي هواة الببغاء · خصم 10%' : 'Sanctuary Club · 10% Savings'}
+      {/* 8. Promo Banner Card (Exact match to Image 2) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="bg-primary text-on-primary rounded-[32px] overflow-hidden shadow-sm grid grid-cols-1 lg:grid-cols-12 items-center">
+          <div className="lg:col-span-7 p-8 sm:p-12 space-y-5">
+            <span className="inline-block bg-tertiary-fixed/25 text-tertiary-fixed text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-lg">
+              {lang === 'ar' ? 'تجهيز مستلزمات الببغاء والأقفاص' : 'STARTING NEW BIRD & AVIARY ESSENTIALS'}
             </span>
-            <h2 className="font-serif-display text-3xl font-bold leading-snug">
-              {lang === 'ar'
-                ? 'استخدم الكود ALAHSA2025 على جميع مستلزمات الأقفاص والتغذية'
-                : 'Apply Code ALAHSA2025 for 10% Off Habitats & Organic Food'}
+            <h2 className="font-serif-display text-3xl sm:text-4xl font-bold leading-tight">
+              {lang === 'ar' ? 'كل ما يحتاجه رفيقك منذ اليوم الأول' : 'Everything Your Companion Needs from Day One'}
             </h2>
-            <button
-              type="button"
-              onClick={() => navigate('shop-all')}
-              className="bg-secondary hover:bg-secondary-container text-on-secondary font-bold px-6 py-3 rounded-full text-sm transition-colors cursor-pointer inline-flex items-center gap-2"
-            >
-              <span>{lang === 'ar' ? 'تسوق المستلزمات' : 'Shop Supplies'}</span>
-              <ArrowRight className={`w-4 h-4 ${lang === 'ar' ? 'rotate-180' : ''}`} />
-            </button>
-          </div>
-
-          <div className="bg-primary-container/60 rounded-2xl p-6 space-y-4 border border-on-primary/10">
-            <div className="flex items-center gap-1 text-tertiary-fixed">
-              {[0, 1, 2, 3, 4].map((s) => (
-                <Star key={s} className="w-4 h-4 fill-tertiary-fixed" />
-              ))}
-            </div>
-            <p className="text-sm sm:text-base text-primary-fixed leading-relaxed">
-              {activeTestimonial.quote[lang]}
-            </p>
-            <div className="flex items-center justify-between pt-2">
-              <div className="text-xs">
-                <p className="font-bold text-on-primary">{activeTestimonial.author[lang]}</p>
-                <p className="text-primary-fixed-dim">{activeTestimonial.city[lang]}</p>
-              </div>
-              <div className="flex items-center gap-2">
-                {TESTIMONIALS.map((t, idx) => (
-                  <button
-                    key={t.author.en}
-                    type="button"
-                    aria-label={`Testimonial ${idx + 1}`}
-                    onClick={() => setTestimonialIdx(idx)}
-                    className={`h-2 rounded-full transition-all cursor-pointer ${
-                      testimonialIdx === idx ? 'w-6 bg-tertiary-fixed' : 'w-2 bg-on-primary/30'
-                    }`}
-                  />
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Al Hofuf Store Card */}
-        <div className="lg:col-span-5 bg-surface-container-low rounded-[32px] p-8 border border-outline-variant/30 flex flex-col justify-between space-y-6">
-          <div className="space-y-4">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-secondary">
-              <MapPin className="w-4 h-4" />
-              <span>{lang === 'ar' ? 'زوروا معرضنا في الهفوف' : 'Visit Our Flagship Boutique'}</span>
-            </div>
-            <h3 className="font-serif-display text-2xl sm:text-3xl font-bold text-primary">
-              {lang === 'ar' ? 'حي السلمانية، شارع الظهران' : 'Al Dhahran Street, Al Hofuf'}
-            </h3>
-            <p className="text-sm text-on-surface-variant leading-relaxed">
+            <p className="text-xs sm:text-sm text-primary-fixed-dim leading-relaxed max-w-xl">
               {lang === 'ar'
-                ? 'تعرف على الببغاوات عن قرب في صالة التفاعل الهادئة، واحصل على استشارة مجانية لاختيار القفص والتغذية المثالية.'
-                : 'Meet our feathered companions in person, sample fresh Tropican nutrition, and book a quiet bonding session with our avian specialists.'}
+                ? 'استخدم الكود ALAHSA2025 في سلة الشراء للحصول على خصم 10% على الأقفاص، الحبيبات العضوية، والمجاثم الطبيعية.'
+                : 'Apply Avian Club code on ALAHSA2025 in your shopping bag for 10% off our Cages & Teak Aviaries, organic Tropican pellets, and live perches.'}
             </p>
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => navigate('shop-all')}
+                className="bg-surface-container-lowest text-primary hover:bg-surface font-bold px-6 py-3 rounded-full text-xs sm:text-sm transition-colors cursor-pointer shadow-xs"
+              >
+                {lang === 'ar' ? 'تسوق مستلزمات الموئل' : 'Shop Habitat Essentials'}
+              </button>
+              <a
+                href={buildWhatsAppUrl('Hello Bird Lovers Al Hofuf! I would like a consultation on new bird and aviary essentials.')}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="border border-on-primary/30 text-on-primary hover:bg-on-primary/10 font-bold px-6 py-3 rounded-full text-xs sm:text-sm transition-colors inline-flex items-center gap-2"
+              >
+                <MessageCircle className="w-4 h-4 text-tertiary-fixed" />
+                <span>{lang === 'ar' ? 'استشارة عبر واتساب' : 'Consult via WhatsApp'}</span>
+              </a>
+            </div>
           </div>
-
-          <div className="rounded-2xl overflow-hidden aspect-[16/9]">
+          <div className="lg:col-span-5 aspect-[4/3] lg:aspect-auto h-full overflow-hidden bg-primary-container">
             <ResilientImage
-              src={ASSETS.boutiqueInterior}
-              alt={lang === 'ar' ? 'واجهة بوتيك الهفوف' : 'Al Hofuf Boutique'}
+              src={ASSETS.aviaryCage}
+              alt={lang === 'ar' ? 'أقفاص ومستلزمات الطيور' : 'Aviary Cage & Essentials'}
               className="w-full h-full object-cover"
             />
           </div>
+        </div>
+      </section>
 
-          <div className="flex items-center justify-between gap-3 pt-1">
-            <div className="flex items-center gap-2 text-xs font-semibold text-primary">
-              <CheckCircle2 className="w-4 h-4 text-secondary" />
-              <span>
-                {lang === 'ar' ? 'مفتوح اليوم حتى 10 مساءً' : 'Open Today Until 10:00 PM'}
-              </span>
+      {/* 9. Testimonials Interactive Slider */}
+      <section className="py-12 sm:py-16">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
+          <span className="text-xs font-bold uppercase tracking-[0.2em] text-secondary">
+            {lang === 'ar' ? 'آراء ومجتمع هواة الببغاء' : 'COMMUNITY VOICES'}
+          </span>
+          <blockquote className="font-serif-display text-2xl sm:text-3xl lg:text-4xl text-primary font-bold leading-relaxed max-w-3xl mx-auto">
+            {activeTestimonial.quote[lang]}
+          </blockquote>
+          <div className="space-y-0.5">
+            <p className="font-bold text-sm text-primary">
+              {activeTestimonial.author[lang]}
+            </p>
+            <p className="text-xs text-on-surface-variant">
+              {activeTestimonial.city[lang]}
+            </p>
+          </div>
+          <div className="flex items-center justify-center gap-3 pt-2">
+            <button
+              type="button"
+              onClick={() =>
+                setTestimonialIdx((prev) => (prev - 1 + TESTIMONIALS.length) % TESTIMONIALS.length)
+              }
+              aria-label={lang === 'ar' ? 'التقييم السابق' : 'Previous review'}
+              className="w-8 h-8 rounded-full border border-outline-variant/60 flex items-center justify-center text-primary hover:bg-primary hover:text-on-primary transition-colors cursor-pointer"
+            >
+              <ChevronLeft className={`w-4 h-4 ${lang === 'ar' ? 'rotate-180' : ''}`} />
+            </button>
+            <div className="flex items-center gap-2">
+              {TESTIMONIALS.map((t, idx) => (
+                <button
+                  key={t.author.en}
+                  type="button"
+                  aria-label={`Testimonial ${idx + 1}`}
+                  onClick={() => setTestimonialIdx(idx)}
+                  className={`h-2 rounded-full transition-all cursor-pointer ${
+                    testimonialIdx === idx ? 'w-6 bg-primary' : 'w-2 bg-outline-variant/60'
+                  }`}
+                />
+              ))}
             </div>
             <button
               type="button"
-              data-path="contact-us"
-              onClick={() => navigate('contact-us')}
-              className="text-xs font-bold text-secondary hover:underline cursor-pointer"
+              onClick={() =>
+                setTestimonialIdx((prev) => (prev + 1) % TESTIMONIALS.length)
+              }
+              aria-label={lang === 'ar' ? 'التقييم التالي' : 'Next review'}
+              className="w-8 h-8 rounded-full border border-outline-variant/60 flex items-center justify-center text-primary hover:bg-primary hover:text-on-primary transition-colors cursor-pointer"
             >
-              {lang === 'ar' ? 'الاتجاهات والحجز ←' : 'Directions & Hours →'}
+              <ChevronRight className={`w-4 h-4 ${lang === 'ar' ? 'rotate-180' : ''}`} />
             </button>
+          </div>
+        </div>
+      </section>
+
+      {/* 10. Visit Our Flagship Boutique with Map (Above Footer) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="bg-surface-container-low rounded-[32px] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center border border-outline-variant/25 shadow-xs">
+          <div className="lg:col-span-6 p-8 sm:p-12 space-y-5">
+            <span className="text-xs font-bold uppercase tracking-[0.18em] text-secondary">
+              {lang === 'ar' ? 'تفضل بزيارتنا في الهفوف' : 'VISIT OUR FLAGSHIP BOUTIQUE'}
+            </span>
+            <h2 className="font-serif-display text-3xl sm:text-4xl font-bold text-primary leading-tight">
+              {lang === 'ar'
+                ? 'طريق الملك عبدالله، الهفوف، الأحساء'
+                : 'King Abdullah Road, Al Hofuf, Al Ahsa'}
+            </h2>
+            <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed max-w-xl">
+              {lang === 'ar'
+                ? 'استمتع بجلسة تعارف هادئة مع طيورنا المرباة يدوياً، واستشر خبراء التغذية لدينا مباشرة في صالة العرض المبردة.'
+                : 'Meet our hand-reared parrots in person, inspect our handcrafted teak & brass aviaries, and receive tailored nutrition advice.'}
+            </p>
+            <div className="space-y-1 text-xs sm:text-sm text-primary font-medium">
+              <p>
+                {lang === 'ar'
+                  ? 'السبت – الخميس: 9:30 صباحاً – 10:30 مساءً'
+                  : 'Sat – Thu: 9:30 AM – 10:30 PM'}
+              </p>
+              <p>
+                {lang === 'ar'
+                  ? 'الجمعة: 4:00 عصراً – 11:00 مساءً'
+                  : 'Friday: 4:00 PM – 11:00 PM'}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <button
+                type="button"
+                data-path="contact-us"
+                onClick={() => navigate('contact-us')}
+                className="bg-primary hover:bg-primary-container text-on-primary font-bold px-6 py-3 rounded-full text-xs sm:text-sm transition-colors cursor-pointer shadow-xs"
+              >
+                {lang === 'ar' ? 'مواعيد العمل والاتجاهات' : 'Show Hours & Directions'}
+              </button>
+              <a
+                href="https://maps.google.com/?q=King+Abdullah+Road+Al+Hofuf+Al+Ahsa+Saudi+Arabia"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="border border-outline-variant/60 bg-surface-container-lowest hover:bg-surface text-primary font-bold px-6 py-3 rounded-full text-xs sm:text-sm transition-colors inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
+              >
+                <MapPin className="w-4 h-4 text-secondary" />
+                <span>Google Maps</span>
+              </a>
+            </div>
+          </div>
+          <div className="lg:col-span-6 h-72 sm:h-80 lg:h-full min-h-[340px] overflow-hidden relative bg-surface-container">
+            <ResilientImage
+              src={ASSETS.boutiqueMap}
+              alt={lang === 'ar' ? 'خريطة موقع بوتيك الهفوف' : 'Al Hofuf Flagship Boutique Map'}
+              className="w-full h-full object-cover"
+            />
           </div>
         </div>
       </section>
