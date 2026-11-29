@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -41,6 +41,18 @@ export const HomePage: React.FC = () => {
   const [featuredTab, setFeaturedTab] = useState<'all' | 'nutrition' | 'habitats'>('all');
   const [birdOffset, setBirdOffset] = useState(0);
   const [testimonialIdx, setTestimonialIdx] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
+
+  useEffect(() => {
+    if (isHovered) return;
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (mediaQuery.matches) return;
+
+    const interval = setInterval(() => {
+      setTestimonialIdx((prev) => (prev + 1) % TESTIMONIALS.length);
+    }, 4000);
+    return () => clearInterval(interval);
+  }, [isHovered, testimonialIdx]);
 
   const featuredProducts = PRODUCTS_CATALOG.filter((p) => {
     if (featuredTab === 'nutrition') return p.category === 'food' || p.category === 'health';
@@ -691,21 +703,30 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* 9. Testimonials Interactive Slider */}
-      <section className="py-12 sm:py-16">
+      <section
+        className="py-12 sm:py-16 outline-none"
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+        onFocus={() => setIsHovered(true)}
+        onBlur={() => setIsHovered(false)}
+        tabIndex={0}
+      >
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
           <span className="text-xs font-bold uppercase tracking-[0.2em] text-secondary">
             {lang === 'ar' ? 'آراء ومجتمع هواة الببغاء' : 'COMMUNITY VOICES'}
           </span>
-          <blockquote className="font-serif-display text-2xl sm:text-3xl lg:text-4xl text-primary font-bold leading-relaxed max-w-3xl mx-auto">
-            {activeTestimonial.quote[lang]}
-          </blockquote>
-          <div className="space-y-0.5">
-            <p className="font-bold text-sm text-primary">
-              {activeTestimonial.author[lang]}
-            </p>
-            <p className="text-xs text-on-surface-variant">
-              {activeTestimonial.city[lang]}
-            </p>
+          <div key={testimonialIdx} className="space-y-4 animate-fade-slide">
+            <blockquote className="font-serif-display text-2xl sm:text-3xl lg:text-4xl text-primary font-bold leading-relaxed max-w-3xl mx-auto">
+              {activeTestimonial.quote[lang]}
+            </blockquote>
+            <div className="space-y-0.5">
+              <p className="font-bold text-sm text-primary">
+                {activeTestimonial.author[lang]}
+              </p>
+              <p className="text-xs text-on-surface-variant">
+                {activeTestimonial.city[lang]}
+              </p>
+            </div>
           </div>
           <div className="flex items-center justify-center gap-3 pt-2">
             <button
