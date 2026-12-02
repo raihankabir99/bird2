@@ -2,26 +2,28 @@ import React, { useState, useEffect } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
-  CheckCircle2,
+  BookOpen,
   ChevronLeft,
   ChevronRight,
+  Compass,
   Eye,
   Heart,
   MapPin,
   MessageCircle,
   ShieldCheck,
-  ShoppingBag,
   Sparkles,
-  Star,
-  Stethoscope,
+  Sun,
   Truck,
+  Waves,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import {
   ASSETS,
   BIRDS_CATALOG,
+  FISH_CATALOG,
   PRODUCTS_CATALOG,
   TESTIMONIALS,
+  TORTOISE_CATALOG,
   buildWhatsAppUrl,
   formatSar,
 } from '../data/catalog';
@@ -66,6 +68,7 @@ export const HomePage: React.FC = () => {
     BIRDS_CATALOG[(birdOffset + 2) % BIRDS_CATALOG.length],
   ];
 
+  const featuredFish = FISH_CATALOG.slice(0, 3);
   const activeTestimonial = TESTIMONIALS[testimonialIdx % TESTIMONIALS.length];
 
   return (
@@ -76,8 +79,8 @@ export const HomePage: React.FC = () => {
           <div className="lg:col-span-6 space-y-6">
             <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-secondary">
               {lang === 'ar'
-                ? 'بوتيك الطيور الاستوائية · الهفوف، الأحساء'
-                : 'Tropical Aviculture Sanctuary · Al Hofuf'}
+                ? 'الطيور · أسماك الزينة · السلاحف البرية · الهفوف'
+                : 'Birds · Small Fish · Tortoises · Al Hofuf Sanctuary'}
             </span>
 
             <h1 className="font-display-lg text-primary">
@@ -96,18 +99,18 @@ export const HomePage: React.FC = () => {
 
             <p className="text-base sm:text-lg text-on-surface-variant leading-relaxed max-w-xl">
               {lang === 'ar'
-                ? 'اكتشف الببغاوات المرباة يدوياً والأليفة، التغذية العضوية النقية، والأقفاص المعمارية المصممة لرفاهية طيورك في الأحساء.'
-                : 'Discover hand-raised, DNA-sexed exotic parrots, veterinary-formulated organic nutrition, and handcrafted Burmese teak habitats curated in Al Hofuf.'}
+                ? 'متجرك المتخصص في الهفوف للطيور الأليفة، أسماك الزينة الصغيرة، والسلاحف البرية—مع تغذية متوازنة وإرشادات رعاية دقيقة لكل فصيلة.'
+                : 'Al Hofuf’s specialist store for exotic parrots, peaceful freshwater aquarium fish, and terrestrial tortoises—paired with tailored habitats, nutrition, and honest husbandry guidance.'}
             </p>
 
-            <div className="flex flex-wrap items-center gap-3.5 pt-1">
+            <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
                 type="button"
                 data-path="shop-all"
                 onClick={() => navigate('shop-all')}
                 className="bg-secondary hover:bg-secondary-container text-on-secondary font-bold px-7 py-3.5 rounded-full inline-flex items-center gap-2 transition-colors shadow-sm cursor-pointer"
               >
-                <span>{lang === 'ar' ? 'تسوق الآن' : 'Shop Now'}</span>
+                <span>{lang === 'ar' ? 'تسوق المستلزمات' : 'Shop Supplies'}</span>
                 <ArrowRight className={`w-4 h-4 ${lang === 'ar' ? 'rotate-180' : ''}`} />
               </button>
 
@@ -115,35 +118,53 @@ export const HomePage: React.FC = () => {
                 type="button"
                 data-path="birds-collection"
                 onClick={() => navigate('birds-collection')}
-                className="bg-surface-container-lowest hover:bg-surface-container text-primary border border-primary/25 font-bold px-7 py-3.5 rounded-full inline-flex items-center gap-2 transition-colors cursor-pointer"
+                className="bg-surface-container-lowest hover:bg-surface-container text-primary border border-primary/25 font-bold px-5 py-3.5 rounded-full inline-flex items-center gap-2 transition-colors cursor-pointer text-sm"
               >
-                <span>{lang === 'ar' ? 'تصفح تشكيلة الطيور' : 'Explore Birds'}</span>
+                <span>{lang === 'ar' ? 'الطيور' : 'Birds'}</span>
+              </button>
+
+              <button
+                type="button"
+                data-path="small-fish-collection"
+                onClick={() => navigate('small-fish-collection')}
+                className="bg-surface-container-lowest hover:bg-surface-container text-primary border border-primary/25 font-bold px-5 py-3.5 rounded-full inline-flex items-center gap-2 transition-colors cursor-pointer text-sm"
+              >
+                <span>{lang === 'ar' ? 'أسماك الزينة' : 'Small Fish'}</span>
+              </button>
+
+              <button
+                type="button"
+                data-path="tortoise-collection"
+                onClick={() => navigate('tortoise-collection')}
+                className="bg-surface-container-lowest hover:bg-surface-container text-primary border border-primary/25 font-bold px-5 py-3.5 rounded-full inline-flex items-center gap-2 transition-colors cursor-pointer text-sm"
+              >
+                <span>{lang === 'ar' ? 'السلاحف' : 'Tortoises'}</span>
               </button>
             </div>
 
-            <div className="pt-4 border-t border-outline-variant/25 grid grid-cols-3 gap-4 max-w-md">
+            <div className="pt-4 border-t border-outline-variant/25 grid grid-cols-3 gap-4 max-w-lg">
               <div>
-                <p className="text-xl sm:text-2xl font-serif-display font-bold text-primary tabular-nums">
-                  12+
+                <p className="text-lg sm:text-xl font-serif-display font-bold text-primary">
+                  {lang === 'ar' ? '3 فصائل' : '3 Worlds'}
                 </p>
                 <p className="text-xs text-on-surface-variant">
-                  {lang === 'ar' ? 'عاماً في الأحساء' : 'Years in Al Ahsa'}
+                  {lang === 'ar' ? 'طيور · أسماك · سلاحف' : 'Birds · Fish · Tortoises'}
                 </p>
               </div>
               <div>
-                <p className="text-xl sm:text-2xl font-serif-display font-bold text-primary tabular-nums">
-                  100%
+                <p className="text-lg sm:text-xl font-serif-display font-bold text-primary">
+                  {lang === 'ar' ? 'رعاية دقيقة' : 'Care First'}
                 </p>
                 <p className="text-xs text-on-surface-variant">
-                  {lang === 'ar' ? 'فحص بيطري وDNA' : 'Vet & DNA Checked'}
+                  {lang === 'ar' ? 'توافق ومعايير حقيقية' : 'Verified species specs'}
                 </p>
               </div>
               <div>
-                <p className="text-xl sm:text-2xl font-serif-display font-bold text-primary tabular-nums">
-                  24h
+                <p className="text-lg sm:text-xl font-serif-display font-bold text-primary">
+                  {lang === 'ar' ? 'الهفوف' : 'Al Hofuf'}
                 </p>
                 <p className="text-xs text-on-surface-variant">
-                  {lang === 'ar' ? 'توصيل في الأحساء' : 'Al Ahsa Delivery'}
+                  {lang === 'ar' ? 'استلام بالفرع وتوصيل محلي' : 'Pickup & local courier'}
                 </p>
               </div>
             </div>
@@ -187,19 +208,19 @@ export const HomePage: React.FC = () => {
           {[0, 1].map((loop) => (
             <div key={loop} className="flex items-center gap-8 px-4">
               <span>
-                {lang === 'ar' ? 'ببغاوات مرباة يدوياً وأليفة 100%' : '100% Hand-Raised Exotic Parrots'}
+                {lang === 'ar' ? 'ببغاوات وطيور زينة مرباة بعناية' : 'Hand-Raised Exotic Parrots'}
               </span>
               <span className="text-tertiary-fixed">·</span>
               <span>
-                {lang === 'ar' ? 'تغذية عضوية خالية من الألوان الصناعية' : 'Certified Organic Botanical Pellets'}
+                {lang === 'ar' ? 'أسماك أحواض عذبة وإرشادات التوافق' : 'Peaceful Freshwater Fish & Compatibility Guides'}
               </span>
               <span className="text-tertiary-fixed">·</span>
               <span>
-                {lang === 'ar' ? 'أقفاص تيك بورمي ونحاس آمن للطيور' : 'Heirloom Teak & Lead-Free Brass Aviaries'}
+                {lang === 'ar' ? 'سلاحف هيرمان وسولكاتا بمتطلبات UVB' : 'Hermann’s & Sulcata Tortoise Husbandry'}
               </span>
               <span className="text-tertiary-fixed">·</span>
               <span>
-                {lang === 'ar' ? 'توصيل في نفس اليوم في الهفوف والمبرز' : 'Same-Day Delivery Across Al Hofuf & Al Ahsa'}
+                {lang === 'ar' ? 'مستلزمات وموائل وأغذية في الهفوف والأحساء' : 'Curated Habitats & Nutrition in Al Hofuf, Al Ahsa'}
               </span>
               <span className="text-tertiary-fixed">·</span>
             </div>
@@ -207,15 +228,15 @@ export const HomePage: React.FC = () => {
         </div>
       </div>
 
-      {/* 3. Bento Shop by Category */}
+      {/* 3. Bento Shop by Category (Accurate Animal Images!) */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-secondary mb-2">
-              {lang === 'ar' ? 'تصفح حسب القسم' : 'Curated Sanctuaries'}
+              {lang === 'ar' ? 'تصفح حسب الفصيلة' : 'Specialist Worlds'}
             </p>
             <h2 className="font-serif-display text-3xl sm:text-4xl font-bold text-primary">
-              {lang === 'ar' ? 'تسوق حسب الفئة' : 'Shop by Category'}
+              {lang === 'ar' ? 'الأقسام الرئيسية الثلاثة' : 'Shop by Companion Category'}
             </h2>
           </div>
           <button
@@ -224,13 +245,13 @@ export const HomePage: React.FC = () => {
             onClick={() => navigate('shop-all')}
             className="text-sm font-bold text-primary hover:text-secondary inline-flex items-center gap-1.5 cursor-pointer"
           >
-            <span>{lang === 'ar' ? 'عرض جميع الأقسام' : 'Browse Full Store'}</span>
+            <span>{lang === 'ar' ? 'تصفح جميع المستلزمات' : 'Shop All Supplies'}</span>
             <ArrowRight className={`w-4 h-4 ${lang === 'ar' ? 'rotate-180' : ''}`} />
           </button>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-          {/* Exotic Birds large tile */}
+          {/* Birds tile */}
           <button
             type="button"
             onClick={() => navigate('birds-collection')}
@@ -238,7 +259,7 @@ export const HomePage: React.FC = () => {
           >
             <ResilientImage
               src={ASSETS.africanGrey}
-              alt={lang === 'ar' ? 'الببغاوات والطيور النادرة' : 'Exotic Parrots'}
+              alt={lang === 'ar' ? 'الببغاوات والطيور النادرة' : 'Exotic Parrots & Birds'}
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-primary/90 via-primary/25 to-transparent p-7 flex flex-col justify-end text-on-primary">
@@ -246,12 +267,12 @@ export const HomePage: React.FC = () => {
                 {lang === 'ar' ? '8 فصائل مرباة يدوياً' : '8 Hand-Raised Species'}
               </span>
               <h3 className="font-serif-display text-2xl sm:text-3xl font-bold mt-1">
-                {lang === 'ar' ? 'الببغاوات والطيور النادرة' : 'Exotic Parrots & Companions'}
+                {lang === 'ar' ? 'الببغاوات والطيور الاستوائية' : 'Birds & Exotic Parrots'}
               </h3>
             </div>
           </button>
 
-          {/* Right column 2 stacked / bento tiles */}
+          {/* Right column: Small Aquarium Fish + Terrestrial Tortoises + Accessories/Nutrition */}
           <div className="md:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
             <button
               type="button"
@@ -259,16 +280,19 @@ export const HomePage: React.FC = () => {
               className="group relative rounded-3xl overflow-hidden aspect-[4/3] sm:aspect-auto bg-surface-container-low text-start cursor-pointer shadow-sm"
             >
               <ResilientImage
-                src={ASSETS.sunConure}
+                src={ASSETS.fishNeonTetra}
                 alt={lang === 'ar' ? 'أسماك الزينة الصغيرة' : 'Small Aquarium Fish'}
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-on-surface/80 via-transparent to-transparent p-5 flex flex-col justify-end text-on-primary">
-                <h3 className="font-serif-display text-xl font-bold">
-                  {lang === 'ar' ? 'أسماك الزينة' : 'Small Aquarium Fish'}
+              <div className="absolute inset-0 bg-gradient-to-t from-on-surface/85 via-on-surface/20 to-transparent p-5 flex flex-col justify-end text-on-primary">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-tertiary-fixed">
+                  {lang === 'ar' ? '6 أنواع عذبة' : '6 Freshwater Species'}
+                </span>
+                <h3 className="font-serif-display text-xl font-bold mt-0.5">
+                  {lang === 'ar' ? 'أسماك الزينة الصغيرة' : 'Small Aquarium Fish'}
                 </h3>
-                <p className="text-xs text-surface-container-low/90 mt-1">
-                  {lang === 'ar' ? 'جوبي، تترا، مولي وبيتا' : 'Guppies, tetras, bettas'}
+                <p className="text-xs text-surface-container-low/90 mt-0.5">
+                  {lang === 'ar' ? 'جوبي، تترا، بلاتي، مولي وبيتا' : 'Guppies, Tetras, Platies, Bettas'}
                 </p>
               </div>
             </button>
@@ -279,31 +303,36 @@ export const HomePage: React.FC = () => {
               className="group relative rounded-3xl overflow-hidden aspect-[4/3] sm:aspect-auto bg-surface-container-low text-start cursor-pointer shadow-sm"
             >
               <ResilientImage
-                src={ASSETS.organicPellets}
+                src={ASSETS.tortoiseHermanns}
                 alt={lang === 'ar' ? 'السلاحف البرية' : 'Terrestrial Tortoises'}
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-on-surface/80 via-transparent to-transparent p-5 flex flex-col justify-end text-on-primary">
-                <h3 className="font-serif-display text-xl font-bold">
+              <div className="absolute inset-0 bg-gradient-to-t from-on-surface/85 via-on-surface/20 to-transparent p-5 flex flex-col justify-end text-on-primary">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-tertiary-fixed">
+                  {lang === 'ar' ? 'هيرمان وسولكاتا' : 'Specialist Care'}
+                </span>
+                <h3 className="font-serif-display text-xl font-bold mt-0.5">
                   {lang === 'ar' ? 'السلاحف البرية' : 'Terrestrial Tortoises'}
                 </h3>
-                <p className="text-xs text-surface-container-low/90 mt-1">
-                  {lang === 'ar' ? 'هيرمان وسولكاتا مع إضاءة UVB' : 'Hermann’s & Sulcata'}
+                <p className="text-xs text-surface-container-low/90 mt-0.5">
+                  {lang === 'ar' ? 'إرشادات UVB، التدفئة والغذاء' : 'Hermann’s & Sulcata'}
                 </p>
               </div>
             </button>
 
             <button
               type="button"
-              onClick={() => navigate('shop-all', { shopCategory: 'toys' })}
+              onClick={() => navigate('accessories')}
               className="sm:col-span-2 bg-tertiary-fixed/45 hover:bg-tertiary-fixed/65 transition-colors rounded-3xl p-6 flex items-center justify-between gap-4 text-start cursor-pointer border border-tertiary-fixed-dim/30"
             >
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-tertiary">
-                  {lang === 'ar' ? 'الرفاهية والذكاء' : 'Cognitive Enrichment'}
+                  {lang === 'ar' ? 'التغذية والموائل والمعدات' : 'Food, Habitats & Equipment'}
                 </p>
                 <h3 className="font-serif-display text-xl sm:text-2xl font-bold text-primary mt-1">
-                  {lang === 'ar' ? 'المجاثم الطبيعية وألعاب المضغ الآمنة' : 'Java Perches, Swings & Foraging Towers'}
+                  {lang === 'ar'
+                    ? 'الأقفاص، الحبيبات العضوية، وتجهيزات الأحواض والسلاحف'
+                    : 'Aviaries, Organic Diets & Species Gear Guides'}
                 </h3>
               </div>
               <div className="w-11 h-11 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0">
@@ -319,10 +348,10 @@ export const HomePage: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-secondary mb-2">
-              {lang === 'ar' ? 'مختارات العناية اليومية' : 'Boutique Essentials'}
+              {lang === 'ar' ? 'مختارات متوفرة للطلب المباشر' : 'Stocked Essentials'}
             </p>
             <h2 className="font-serif-display text-3xl sm:text-4xl font-bold text-primary">
-              {lang === 'ar' ? 'الأكثر طلباً في المتجر' : 'Featured Supplies'}
+              {lang === 'ar' ? 'المستلزمات والتغذية المميزة' : 'Featured Supplies & Nutrition'}
             </h2>
           </div>
 
@@ -330,8 +359,8 @@ export const HomePage: React.FC = () => {
             {(
               [
                 { id: 'all', en: 'All', ar: 'الكل' },
-                { id: 'nutrition', en: 'Nutrition', ar: 'التغذية' },
-                { id: 'habitats', en: 'Habitats & Toys', ar: 'الموائل والألعاب' },
+                { id: 'nutrition', en: 'Food & Care', ar: 'التغذية والعناية' },
+                { id: 'habitats', en: 'Cages & Toys', ar: 'الأقفاص والألعاب' },
               ] as const
             ).map((tab) => (
               <button
@@ -445,7 +474,7 @@ export const HomePage: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-secondary mb-2">
-                {lang === 'ar' ? 'بإشراف بيطري كامل' : 'Al Hofuf Nursery'}
+                {lang === 'ar' ? 'حضانة الهفوف للطيور' : 'Al Hofuf Avian Nursery'}
               </p>
               <h2 className="font-serif-display text-3xl sm:text-4xl font-bold text-primary">
                 {lang === 'ar' ? 'تعرف على طيورنا الأليفة' : 'Meet Our Hand-Raised Parrots'}
@@ -543,6 +572,174 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
+      {/* 5b. Featured Small Fish & Terrestrial Tortoises Showcase */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+        {/* Small Aquarium Fish Row */}
+        <div className="space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.18em] text-secondary mb-1.5">
+                <Waves className="w-3.5 h-3.5" />
+                <span>{lang === 'ar' ? 'أحواض المياه العذبة' : 'Freshwater Aquatics'}</span>
+              </span>
+              <h2 className="font-serif-display text-3xl sm:text-4xl font-bold text-primary">
+                {lang === 'ar' ? 'أسماك الزينة الصغيرة' : 'Small Aquarium Fish'}
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('small-fish-collection')}
+              className="text-sm font-bold text-primary hover:text-secondary inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <span>{lang === 'ar' ? 'عرض جميع الأنواع' : 'Explore All 6 Fish Species'}</span>
+              <ArrowRight className={`w-4 h-4 ${lang === 'ar' ? 'rotate-180' : ''}`} />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {featuredFish.map((fish) => {
+              const saved = isWishlisted('fish', fish.id);
+              return (
+                <article
+                  key={fish.id}
+                  className="bg-surface-container-lowest rounded-3xl overflow-hidden border border-outline-variant/25 shadow-sm flex flex-col group hover:shadow-md transition-shadow"
+                >
+                  <div className="relative aspect-[4/3] bg-surface-container overflow-hidden">
+                    <button
+                      type="button"
+                      onClick={() => navigate('fish-details', { fishId: fish.id })}
+                      className="w-full h-full block cursor-pointer"
+                    >
+                      <ResilientImage
+                        src={fish.image}
+                        alt={fish.name[lang]}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => toggleWishlist('fish', fish.id)}
+                      aria-label={lang === 'ar' ? 'حفظ السمكة' : 'Save Fish'}
+                      className="absolute top-3.5 end-3.5 w-9 h-9 rounded-full bg-surface-container-lowest/95 flex items-center justify-center cursor-pointer shadow-xs"
+                    >
+                      <Heart
+                        className={`w-4 h-4 ${
+                          saved ? 'fill-secondary text-secondary' : 'text-on-surface-variant'
+                        }`}
+                      />
+                    </button>
+                  </div>
+                  <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
+                    <div>
+                      <p className="text-[11px] font-semibold italic text-on-surface-variant">
+                        {fish.scientificName} · {fish.minTankSize[lang]}
+                      </p>
+                      <h3 className="font-serif-display text-xl font-bold text-primary mt-0.5">
+                        {fish.name[lang]}
+                      </h3>
+                      <p className="text-xs text-on-surface-variant mt-1.5 line-clamp-2 leading-relaxed">
+                        {fish.shortDesc[lang]}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => navigate('fish-details', { fishId: fish.id })}
+                      className="text-xs font-bold text-secondary hover:underline inline-flex items-center gap-1 cursor-pointer pt-2 border-t border-outline-variant/20"
+                    >
+                      <span>{lang === 'ar' ? 'معايير المياه والتوافق' : 'Water Specs & Compatibility'}</span>
+                      <ArrowRight className={`w-3.5 h-3.5 ${lang === 'ar' ? 'rotate-180' : ''}`} />
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Terrestrial Tortoises Row */}
+        <div className="space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.18em] text-secondary mb-1.5">
+                <Sun className="w-3.5 h-3.5" />
+                <span>{lang === 'ar' ? 'موائل السلاحف البرية' : 'Terrestrial Husbandry'}</span>
+              </span>
+              <h2 className="font-serif-display text-3xl sm:text-4xl font-bold text-primary">
+                {lang === 'ar' ? 'السلاحف البرية' : 'Terrestrial Tortoises'}
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('tortoise-collection')}
+              className="text-sm font-bold text-primary hover:text-secondary inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <span>{lang === 'ar' ? 'دليل السلاحف الكامل' : 'View Tortoise Care Guides'}</span>
+              <ArrowRight className={`w-4 h-4 ${lang === 'ar' ? 'rotate-180' : ''}`} />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {TORTOISE_CATALOG.map((tortoise) => {
+              const saved = isWishlisted('tortoise', tortoise.id);
+              return (
+                <article
+                  key={tortoise.id}
+                  className="bg-surface-container-lowest rounded-3xl overflow-hidden border border-outline-variant/25 shadow-sm flex flex-col sm:flex-row group hover:shadow-md transition-shadow"
+                >
+                  <div className="relative sm:w-5/12 aspect-[4/3] sm:aspect-auto bg-surface-container overflow-hidden">
+                    <button
+                      type="button"
+                      onClick={() => navigate('tortoise-details', { tortoiseId: tortoise.id })}
+                      className="w-full h-full block cursor-pointer"
+                    >
+                      <ResilientImage
+                        src={tortoise.image}
+                        alt={tortoise.name[lang]}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => toggleWishlist('tortoise', tortoise.id)}
+                      aria-label={lang === 'ar' ? 'حفظ السلحفاة' : 'Save Tortoise'}
+                      className="absolute top-3 end-3 w-8 h-8 rounded-full bg-surface-container-lowest/95 flex items-center justify-center cursor-pointer shadow-xs"
+                    >
+                      <Heart
+                        className={`w-4 h-4 ${
+                          saved ? 'fill-secondary text-secondary' : 'text-on-surface-variant'
+                        }`}
+                      />
+                    </button>
+                  </div>
+
+                  <div className="sm:w-7/12 p-6 flex flex-col justify-between space-y-4">
+                    <div>
+                      <p className="text-[11px] font-semibold italic text-on-surface-variant">
+                        {tortoise.scientificName} · {tortoise.adultSize[lang]}
+                      </p>
+                      <h3 className="font-serif-display text-xl sm:text-2xl font-bold text-primary mt-0.5">
+                        {tortoise.name[lang]}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-on-surface-variant mt-2 line-clamp-2 leading-relaxed">
+                        {tortoise.shortDesc[lang]}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => navigate('tortoise-details', { tortoiseId: tortoise.id })}
+                      className="text-xs font-bold text-secondary hover:underline inline-flex items-center gap-1 cursor-pointer pt-2 border-t border-outline-variant/20"
+                    >
+                      <span>{lang === 'ar' ? 'UVB ودرجات الحرارة والغذاء' : 'UVB, Basking & Diet Specs'}</span>
+                      <ArrowRight className={`w-3.5 h-3.5 ${lang === 'ar' ? 'rotate-180' : ''}`} />
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
       {/* 6. Brand Story Section */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
@@ -550,7 +747,7 @@ export const HomePage: React.FC = () => {
             <div className="col-span-7 rounded-3xl overflow-hidden aspect-[3/4] shadow-md">
               <ResilientImage
                 src={ASSETS.boutiqueInterior}
-                alt={lang === 'ar' ? 'داخل بوتيك هواة الببغاء بالهفوف' : 'Al Hofuf Aviculture Boutique'}
+                alt={lang === 'ar' ? 'داخل بوتيك هواة الببغاء بالهفوف' : 'Bird Lovers Boutique Al Hofuf'}
                 className="w-full h-full object-cover"
               />
             </div>
@@ -563,13 +760,13 @@ export const HomePage: React.FC = () => {
                 />
               </div>
               <div className="bg-primary text-on-primary rounded-2xl p-5">
-                <p className="font-serif-display text-2xl font-bold tabular-nums text-tertiary-fixed">
-                  12+ {lang === 'ar' ? 'سنة' : 'Yrs'}
+                <p className="font-serif-display text-lg font-bold text-tertiary-fixed">
+                  {lang === 'ar' ? 'بوتيك الأحساء' : 'Al Hofuf Oasis'}
                 </p>
                 <p className="text-xs text-primary-fixed-dim mt-1">
                   {lang === 'ar'
-                    ? 'خبرة في رعاية وتربية الطيور الأليفة بالأحساء'
-                    : 'Serving Al Ahsa aviculture enthusiasts'}
+                    ? 'رعاية متخصصة للطيور، أسماك الزينة، والسلاحف البرية'
+                    : 'Dedicated care for birds, small aquarium fish, and tortoises'}
                 </p>
               </div>
             </div>
@@ -581,15 +778,15 @@ export const HomePage: React.FC = () => {
             </span>
             <h2 className="font-serif-display text-3xl sm:text-4xl font-bold text-primary leading-tight">
               {lang === 'ar'
-                ? 'لأن كل طائر يستحق بيئة محبة وتغذية علمية متكاملة'
-                : 'Aviculture Rooted in Patience, Warmth, and Ethical Sourcing'}
+                ? 'رعاية واعية تبدأ بفهم احتياجات كل كائن حي'
+                : 'Thoughtful Husbandry Rooted in Patience & Transparency'}
             </h2>
             <p className="text-base text-on-surface-variant leading-relaxed">
               {lang === 'ar'
-                ? 'في قلب واحة الأحساء، نربي طيورنا يدوياً بالصبر والحنان، مع الالتزام الكامل بفحوصات الـ DNA والفطام على التغذية العضوية النقية ليكون طائرك رفيقاً مدى الحياة.'
-                : 'Nestled in Al Hofuf, every parrot in our care is hand-weaned onto organic pellets, fresh oasis greens, and calm family socialization—never rushed, always vet-verified.'}
+                ? 'في قلب الهفوف، نركز حصرياً على ثلاث فصائل نعرف متطلباتها بدقة: الطيور الأليفة، أسماك الزينة الصغيرة، والسلاحف البرية—مع تقديم معلومات توافق صريحة حول حجم الحوض، إضاءة UVB، والتغذية السليمة.'
+                : 'In Al Hofuf, we specialize exclusively in three companion worlds we know deeply—birds, small ornamental fish, and terrestrial tortoises—offering transparent guidance on tank compatibility, UVB requirements, and species-specific nutrition.'}
             </p>
-            <div className="pt-2">
+            <div className="pt-2 flex flex-wrap gap-3">
               <button
                 type="button"
                 data-path="about-us"
@@ -598,6 +795,15 @@ export const HomePage: React.FC = () => {
               >
                 <span>{lang === 'ar' ? 'اقرأ قصتنا' : 'Read Our Story'}</span>
                 <ArrowRight className={`w-4 h-4 ${lang === 'ar' ? 'rotate-180' : ''}`} />
+              </button>
+              <button
+                type="button"
+                data-path="pet-care"
+                onClick={() => navigate('pet-care')}
+                className="bg-surface-container-low hover:bg-surface-container text-primary border border-outline-variant/40 font-bold px-6 py-3 rounded-full inline-flex items-center gap-2 transition-colors cursor-pointer"
+              >
+                <BookOpen className="w-4 h-4 text-secondary" />
+                <span>{lang === 'ar' ? 'مركز الرعاية' : 'Pet Care Center'}</span>
               </button>
             </div>
           </div>
@@ -609,32 +815,32 @@ export const HomePage: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {[
             {
-              icon: Stethoscope,
-              enTitle: 'Certified Vet & DNA Check',
-              arTitle: 'فحص بيطري وDNA معتمد',
-              enDesc: 'Every bird includes health clearance and closed leg-band documentation.',
-              arDesc: 'شهادة صحية موثقة وفحص تحديد الجنس لكل طائر.',
+              icon: Compass,
+              enTitle: 'Three Focused Specialties',
+              arTitle: 'تخصص دقيق في 3 فئات',
+              enDesc: 'Dedicated exclusively to exotic birds, small freshwater fish, and terrestrial tortoises.',
+              arDesc: 'نركز حصرياً على الطيور الأليفة، أسماك الزينة الصغيرة، والسلاحف البرية.',
             },
             {
               icon: ShieldCheck,
-              enTitle: 'Hand-Raised Socialization',
-              arTitle: 'تربية يدوية وألفة عالية',
-              enDesc: 'Weaned calmly in small family-oriented Al Hofuf nursery groups.',
-              arDesc: 'مفطومة بصبر وعناية في مجموعات صغيرة لتكون أليفة.',
+              enTitle: 'Honest Compatibility Notes',
+              arTitle: 'إرشادات توافق صريحة',
+              enDesc: 'Clear tank sizing, schooling minimums, Betta solo care, and Sulcata outdoor space needs.',
+              arDesc: 'ملاحظات دقيقة حول أحجام الأحواض، الأسراب، عزل البيتا، ومساحة السولكاتا.',
             },
             {
               icon: Sparkles,
-              enTitle: 'Botanical Nutrition First',
-              arTitle: 'تغذية عضوية خالصة',
-              enDesc: 'Zero artificial dyes; rich whole grains, raw nuts, and organic pellets.',
-              arDesc: 'خالية من الألوان الصناعية وغنية بالحبوب الكاملة.',
+              enTitle: 'Clean Diets & Safe Gear',
+              arTitle: 'تغذية نقية وخامات آمنة',
+              enDesc: 'Dye-free organic avian pellets, natural Java wood perches, and lead-free hardware.',
+              arDesc: 'حبيبات عضوية خالية من الألوان الصناعية وأخشاب ومعادن آمنة.',
             },
             {
               icon: Truck,
-              enTitle: 'Same-Day Al Ahsa Delivery',
-              arTitle: 'توصيل في نفس اليوم بالأحساء',
-              enDesc: 'Climate-controlled courier across Al Hofuf, Al Mubarraz & Eastern Province.',
-              arDesc: 'توصيل مبرد وآمن للهفوف والمبرز والمنطقة الشرقية.',
+              enTitle: 'Al Hofuf Pickup & Courier',
+              arTitle: 'استلام وتوصيل في الأحساء',
+              enDesc: 'In-person companion pickup in Al Hofuf plus local courier on stocked supplies.',
+              arDesc: 'معاينة واستلام الكائنات الحية في الهفوف مع توصيل محلي للمستلزمات.',
             },
           ].map((item) => {
             const Icon = item.icon;
@@ -658,20 +864,20 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 8. Promo Banner Card (Exact match to Image 2) */}
+      {/* 8. Promo Banner Card */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="bg-primary text-on-primary rounded-[32px] overflow-hidden shadow-sm grid grid-cols-1 lg:grid-cols-12 items-center">
           <div className="lg:col-span-7 p-8 sm:p-12 space-y-5">
             <span className="inline-block bg-tertiary-fixed/25 text-tertiary-fixed text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-lg">
-              {lang === 'ar' ? 'تجهيز مستلزمات الببغاء والأقفاص' : 'STARTING NEW BIRD & AVIARY ESSENTIALS'}
+              {lang === 'ar' ? 'تجهيز الموائل والغذاء' : 'HABITAT & NUTRITION ESSENTIALS'}
             </span>
             <h2 className="font-serif-display text-3xl sm:text-4xl font-bold leading-tight">
-              {lang === 'ar' ? 'كل ما يحتاجه رفيقك منذ اليوم الأول' : 'Everything Your Companion Needs from Day One'}
+              {lang === 'ar' ? 'كل ما يحتاجه رفيقك منذ اليوم الأول' : 'Prepare the Right Environment from Day One'}
             </h2>
             <p className="text-xs sm:text-sm text-primary-fixed-dim leading-relaxed max-w-xl">
               {lang === 'ar'
-                ? 'استخدم الكود ALAHSA2025 في سلة الشراء للحصول على خصم 10% على الأقفاص، الحبيبات العضوية، والمجاثم الطبيعية.'
-                : 'Apply Avian Club code on ALAHSA2025 in your shopping bag for 10% off our Cages & Teak Aviaries, organic Tropican pellets, and live perches.'}
+                ? 'استخدم الكود ALAHSA2025 في سلة الشراء لخصم 10% على مستلزمات الطيور المتوفرة، أو تواصل معنا لاستشارة تجهيز حوض الأسماك وموئل السلحفاة.'
+                : 'Use code ALAHSA2025 in your shopping bag for 10% off stocked aviaries and pellets, or consult our Al Hofuf team on aquarium and tortoise enclosure setups.'}
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <button
@@ -679,10 +885,10 @@ export const HomePage: React.FC = () => {
                 onClick={() => navigate('shop-all')}
                 className="bg-surface-container-lowest text-primary hover:bg-surface font-bold px-6 py-3 rounded-full text-xs sm:text-sm transition-colors cursor-pointer shadow-xs"
               >
-                {lang === 'ar' ? 'تسوق مستلزمات الموئل' : 'Shop Habitat Essentials'}
+                {lang === 'ar' ? 'تسوق مستلزمات الموئل' : 'Shop Stocked Supplies'}
               </button>
               <a
-                href={buildWhatsAppUrl('Hello Bird Lovers Al Hofuf! I would like a consultation on new bird and aviary essentials.')}
+                href={buildWhatsAppUrl('Hello Bird Lovers Al Hofuf! I would like guidance on setting up a habitat for my companion.')}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="border border-on-primary/30 text-on-primary hover:bg-on-primary/10 font-bold px-6 py-3 rounded-full text-xs sm:text-sm transition-colors inline-flex items-center gap-2"
@@ -695,14 +901,14 @@ export const HomePage: React.FC = () => {
           <div className="lg:col-span-5 aspect-[4/3] lg:aspect-auto h-full overflow-hidden bg-primary-container">
             <ResilientImage
               src={ASSETS.aviaryCage}
-              alt={lang === 'ar' ? 'أقفاص ومستلزمات الطيور' : 'Aviary Cage & Essentials'}
+              alt={lang === 'ar' ? 'أقفاص ومستلزمات الموائل' : 'Habitat & Aviary Essentials'}
               className="w-full h-full object-cover"
             />
           </div>
         </div>
       </section>
 
-      {/* 9. Testimonials Interactive Slider */}
+      {/* 9. Testimonials Interactive Slider (Preserving 4s auto-rotation + smooth slide animation) */}
       <section
         className="py-12 sm:py-16 outline-none"
         onMouseEnter={() => setIsHovered(true)}
@@ -713,7 +919,7 @@ export const HomePage: React.FC = () => {
       >
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
           <span className="text-xs font-bold uppercase tracking-[0.2em] text-secondary">
-            {lang === 'ar' ? 'آراء ومجتمع هواة الببغاء' : 'COMMUNITY VOICES'}
+            {lang === 'ar' ? 'آراء مجتمع الهفوف والأحساء' : 'COMMUNITY VOICES'}
           </span>
           <div key={testimonialIdx} className="space-y-4 animate-fade-slide">
             <blockquote className="font-serif-display text-2xl sm:text-3xl lg:text-4xl text-primary font-bold leading-relaxed max-w-3xl mx-auto">
@@ -780,8 +986,8 @@ export const HomePage: React.FC = () => {
             </h2>
             <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed max-w-xl">
               {lang === 'ar'
-                ? 'استمتع بجلسة تعارف هادئة مع طيورنا المرباة يدوياً، واستشر خبراء التغذية لدينا مباشرة في صالة العرض المبردة.'
-                : 'Meet our hand-reared parrots in person, inspect our handcrafted teak & brass aviaries, and receive tailored nutrition advice.'}
+                ? 'تفضل بزيارة متجرنا في الهفوف للاطلاع على طيورنا، وأسماك الزينة، والسلاحف البرية، والحصول على استشارة تغذية وموئل مناسبة.'
+                : 'Visit our Al Hofuf store in person to inspect our birds, aquarium fish setups, and tortoise habitats alongside practical nutrition and equipment guidance.'}
             </p>
             <div className="space-y-1 text-xs sm:text-sm text-primary font-medium">
               <p>

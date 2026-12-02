@@ -75,9 +75,9 @@ interface StoreContextValue {
 
   // Wishlist
   wishlist: WishlistEntry[];
-  isWishlisted: (kind: 'bird' | 'product', id: string) => boolean;
-  toggleWishlist: (kind: 'bird' | 'product', id: string, silent?: boolean) => void;
-  removeWishlistEntry: (kind: 'bird' | 'product', id: string) => void;
+  isWishlisted: (kind: WishlistEntry['kind'], id: string) => boolean;
+  toggleWishlist: (kind: WishlistEntry['kind'], id: string, silent?: boolean) => void;
+  removeWishlistEntry: (kind: WishlistEntry['kind'], id: string) => void;
   moveAllWishlistSuppliesToCart: () => number;
 
   // QuickView & Search & Toast
@@ -140,6 +140,43 @@ function readJson<T>(key: string, fallback: T): T {
   }
 }
 
+function normalizeWishlistEntries(entries: unknown): WishlistEntry[] {
+  if (!Array.isArray(entries)) return DEFAULT_WISHLIST;
+  const birdIds = new Set(BIRDS_CATALOG.map((b) => b.id));
+  const fishIds = new Set(FISH_CATALOG.map((f) => f.id));
+  const tortoiseIds = new Set(TORTOISE_CATALOG.map((t) => t.id));
+  const productIds = new Set(PRODUCTS_CATALOG.map((p) => p.id));
+
+  const seen = new Set<string>();
+  const normalized: WishlistEntry[] = [];
+
+  for (const item of entries) {
+    if (!item || typeof item !== 'object') continue;
+    const rawId = typeof (item as WishlistEntry).id === 'string' ? (item as WishlistEntry).id : '';
+    const rawKind = (item as WishlistEntry).kind;
+    if (!rawId) continue;
+
+    let resolvedKind: WishlistEntry['kind'] | null = null;
+    if (fishIds.has(rawId) && (rawKind === 'fish' || rawKind === 'bird')) {
+      resolvedKind = 'fish';
+    } else if (tortoiseIds.has(rawId) && (rawKind === 'tortoise' || rawKind === 'bird')) {
+      resolvedKind = 'tortoise';
+    } else if (birdIds.has(rawId) && rawKind === 'bird') {
+      resolvedKind = 'bird';
+    } else if (productIds.has(rawId) && rawKind === 'product') {
+      resolvedKind = 'product';
+    }
+
+    if (!resolvedKind) continue;
+    const key = `${resolvedKind}:${rawId}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    normalized.push({ kind: resolvedKind, id: rawId });
+  }
+
+  return normalized;
+}
+
 const StoreContext = createContext<StoreContextValue | null>(null);
 
 export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -161,7 +198,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const [cart, setCart] = useState<CartItem[]>(() => readJson(STORAGE_KEYS.cart, DEFAULT_CART));
   const [wishlist, setWishlist] = useState<WishlistEntry[]>(() =>
-    readJson(STORAGE_KEYS.wishlist, DEFAULT_WISHLIST)
+    normalizeWishlistEntries(readJson(STORAGE_KEYS.wishlist, DEFAULT_WISHLIST))
   );
   const [fulfillment, setFulfillmentState] = useState<FulfillmentMethod>(() =>
     readJson(STORAGE_KEYS.fulfillment, 'courier')
@@ -268,7 +305,6 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     if (options?.shopCategory !== undefined) {
       setShopCategoryFilter(options.shopCategory);
     } else if (nextRoute === 'shop-all' && route !== 'shop-all') {
-      // preserve if navigating directly with category, reset if coming from another page without category
       setShopCategoryFilter('all');
     }
     setRoute(nextRoute);
@@ -329,7 +365,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const clearCart = () => {
     setCart([]);
-    showToast(lang === 'ar' ? 'تم إفراغ السلة' : 'Sanctuary bag cleared');
+    showToast(lang === 'ar' ? 'تم إفراغ السلة' : 'Shopping bag cleared');
   };
 
   const promoApplied = promoCode.trim().toUpperCase() === 'ALAHSA2025';
@@ -341,14 +377,14 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       showToast(
         lang === 'ar'
           ? 'تم تطبيق كود الخصم ALAHSA2025 (خصم 10%)'
-          : 'Promo code ALAHSA2025 applied (10% Sanctuary Club savings)'
+          : 'Promo code ALAHSA2025 applied (10% off)'
       );
       return true;
     }
     showToast(
       lang === 'ar'
-        ? 'كود الخصم غير صالح. جرب ALAHSA2025'
-        : 'Code not recognized. Try ALAHSA2025 for 10% off.'
+        ? 'كود الخصم غير صالح'
+        : 'Promo code not recognized.'
     );
     return false;
   };
@@ -385,29 +421,31 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, [cartSubtotal, discountAmount, shippingFee]);
 
   const vatIncludedAmount = useMemo(() => {
-    // Saudi 15% VAT already included in sticker price -> VAT portion = total * (15 / 115)
     return Math.round((cartTotal * 15) / 115);
   }, [cartTotal]);
 
-  const isWishlisted = (kind: 'bird' | 'product', id: string) =>
+  const isWishlisted = (kind: WishlistEntry['kind'], id: string) =>
     wishlist.some((entry) => entry.kind === kind && entry.id === id);
 
-  const toggleWishlist = (kind: 'bird' | 'product', id: string, silent = false) => {
+  const toggleWishlist = (kind: WishlistEntry['kind'], id: string, silent = false) => {
     const exists = isWishlisted(kind, id);
     if (exists) {
       setWishlist((prev) => prev.filter((e) => !(e.kind === kind && e.id === id)));
       if (!silent) {
-        showToast(lang === 'ar' ? 'تمت الإزالة من المفضلة' : 'Removed from Sanctuary Registry');
+        showToast(lang === 'ar' ? 'تمت الإزالة من المفضلة' : 'Removed from Wishlist');
       }
     } else {
-      setWishlist((prev) => [...prev, { kind, id }]);
+      setWishlist((prev) => {
+        if (prev.some((e) => e.kind === kind && e.id === id)) return prev;
+        return [...prev, { kind, id }];
+      });
       if (!silent) {
-        showToast(lang === 'ar' ? 'تم الحفظ في المفضلة' : 'Saved to Sanctuary Registry');
+        showToast(lang === 'ar' ? 'تم الحفظ في المفضلة' : 'Saved to Wishlist');
       }
     }
   };
 
-  const removeWishlistEntry = (kind: 'bird' | 'product', id: string) => {
+  const removeWishlistEntry = (kind: WishlistEntry['kind'], id: string) => {
     setWishlist((prev) => prev.filter((e) => !(e.kind === kind && e.id === id)));
   };
 

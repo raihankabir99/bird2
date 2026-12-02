@@ -17,14 +17,14 @@ export const ContactUsPage: React.FC = () => {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [message, setMessage] = useState('');
-  const [selectedTopic, setSelectedTopic] = useState('African Grey');
+  const [selectedTopic, setSelectedTopic] = useState('Birds');
   const [submitted, setSubmitted] = useState(false);
 
   const speciesOptions = [
-    { id: 'African Grey', en: 'African Grey', ar: 'كاسكو أفريقي' },
-    { id: 'Macaw', en: 'Macaw', ar: 'ماكاو' },
-    { id: 'Sun Conure', en: 'Sun Conure', ar: 'صن كونور' },
-    { id: 'Aviary & Diet', en: 'Aviary & Diet', ar: 'أقفاص وتغذية' },
+    { id: 'Birds', en: 'Birds & Parrots', ar: 'الطيور والببغاوات' },
+    { id: 'Small Fish', en: 'Small Aquarium Fish', ar: 'أسماك الزينة الصغيرة' },
+    { id: 'Tortoises', en: 'Terrestrial Tortoises', ar: 'السلاحف البرية' },
+    { id: 'Food & Accessories', en: 'Food & Accessories', ar: 'التغذية والمستلزمات' },
   ];
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -55,12 +55,12 @@ export const ContactUsPage: React.FC = () => {
         <h1 className="font-serif-display text-4xl sm:text-5xl font-bold text-primary leading-tight">
           {lang === 'ar'
             ? 'يسعدنا استقبالكم واستشاراتكم'
-            : 'Visit Our Sanctuary or Message an Avian Specialist'}
+            : 'Visit Our Store or Message a Care Specialist'}
         </h1>
         <p className="text-base text-on-surface-variant leading-relaxed">
           {lang === 'ar'
-            ? 'سواء كنت تبحث عن أول طائر أليف أو تحتاج توصية لقفص وتغذية مخصصة، فريقنا في حي السلمانية جاهز لمساعدتك.'
-            : 'Whether you are welcoming your first feathered companion or designing an indoor aviary, our Al Salmaniyah team responds promptly.'}
+            ? 'سواء كنت تستفسر عن طائر أليف، توافق أسماك الزينة، تجهيز موئل سلحفاة، أو التغذية المتخصصة، فريقنا في الهفوف جاهز لمساعدتك.'
+            : 'Whether you are inquiring about hand-raised parrots, aquarium fish compatibility, tortoise UVB setups, or nutrition, our Al Hofuf team is glad to assist.'}
         </p>
       </div>
 
@@ -109,27 +109,29 @@ export const ContactUsPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Direct WhatsApp & Phone */}
+            {/* Direct WhatsApp Concierge */}
             <div className="flex items-start gap-4">
               <div className="w-11 h-11 rounded-full bg-[#fae1b5] text-primary flex items-center justify-center shrink-0">
                 <Phone className="w-5 h-5" />
               </div>
               <div>
                 <h3 className="font-bold text-base text-primary">
-                  {lang === 'ar' ? 'واتساب وهاتف مباشر' : 'Direct WhatsApp & Phone'}
+                  {lang === 'ar' ? 'الاستفسار المباشر عبر واتساب' : 'Direct WhatsApp Concierge'}
                 </h3>
-                <p className="font-bold text-sm text-primary tabular-nums mt-0.5">
-                  +966 50 123 4567
+                <p className="text-xs text-on-surface-variant mt-0.5 leading-relaxed">
+                  {lang === 'ar'
+                    ? 'تأكد من التوفر الحالي للطيور، أسماك الزينة، السلاحف والمستلزمات مباشرة.'
+                    : 'Confirm live stock availability for birds, fish, tortoises, and gear directly.'}
                 </p>
                 <a
                   href={buildWhatsAppUrl(
-                    'Hello Bird Lovers Al Hofuf! I would like to inquire about parrot care and boutique visits.'
+                    'Hello Bird Lovers Al Hofuf! I would like to inquire about companion availability and store visits.'
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-xs font-bold text-secondary hover:underline inline-flex items-center gap-1 mt-1"
+                  className="text-xs font-bold text-secondary hover:underline inline-flex items-center gap-1 mt-1.5"
                 >
-                  <span>{lang === 'ar' ? 'بدء محادثة واتساب فورية' : 'Start Instant WhatsApp Chat'}</span>
+                  <span>{lang === 'ar' ? 'بدء محادثة واتساب فورية' : 'Start WhatsApp Inquiry'}</span>
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
               </div>
@@ -185,12 +187,12 @@ export const ContactUsPage: React.FC = () => {
             <form onSubmit={handleSubmit} className="space-y-6">
               <div>
                 <h2 className="font-serif-display text-3xl sm:text-4xl font-bold text-primary">
-                  {lang === 'ar' ? 'نموذج الاستفسار والحجز' : 'Avian Inquiry Form'}
+                  {lang === 'ar' ? 'نموذج الاستفسار والحجز' : 'Companion & Gear Inquiry Form'}
                 </h2>
                 <p className="text-xs sm:text-sm text-on-surface-variant mt-1.5">
                   {lang === 'ar'
-                    ? 'حدد مجال اهتمامك وسيقوم خبراؤنا في الأحساء بإعداد توصيات مخصصة لك.'
-                    : 'Select your area of interest and our Al Ahsa experts will prepare tailored recommendations.'}
+                    ? 'حدد مجال اهتمامك وسيقوم فريقنا في الهفوف بتقديم الإرشاد والتوفر المناسب.'
+                    : 'Select your companion category or supply interest and our Al Hofuf team will reply with availability and care guidance.'}
                 </p>
               </div>
 

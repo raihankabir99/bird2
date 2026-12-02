@@ -1,69 +1,113 @@
-import React from 'react';
-import { ArrowRight, Heart, ShieldAlert, Sparkles, Sun, Thermometer } from 'lucide-react';
+import React, { useState } from 'react';
+import { ArrowRight, Heart, ShieldAlert, Sun } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { TORTOISE_CATALOG } from '../data/catalog';
 import { ResilientImage } from '../components/ResilientImage';
 
+type TortoiseFilter = 'all' | 'compact' | 'large';
+
 export const TortoiseCollectionPage: React.FC = () => {
   const { lang, navigate, isWishlisted, toggleWishlist } = useStore();
+  const [filter, setFilter] = useState<TortoiseFilter>('all');
+
+  const filteredTortoises = TORTOISE_CATALOG.filter((t) => {
+    if (filter === 'compact') return t.id === 'hermanns-tortoise';
+    if (filter === 'large') return t.id === 'sulcata-tortoise';
+    return true;
+  });
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-12">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-10">
       {/* Header Banner */}
       <div className="bg-surface-container-low rounded-[32px] p-8 sm:p-12 border border-outline-variant/25 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <div className="lg:col-span-8 space-y-4">
           <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-secondary">
-            <Sun className="w-4 h-4 text-tertiary-fixed" />
+            <Sun className="w-4 h-4 text-tertiary-fixed-dim" />
             <span>{lang === 'ar' ? 'محمية السلاحف البرية' : 'Specialist Tortoise Sanctuary'}</span>
           </span>
           <h1 className="font-serif-display text-3xl sm:text-4xl lg:text-5xl font-bold text-primary leading-tight">
-            {lang === 'ar' ? 'السلاحف البرية ومهد الرعاية المتخصصة' : 'Magnificent Terrestrial Tortoises & Habitats'}
+            {lang === 'ar' ? 'السلاحف البرية ومهد الرعاية المتخصصة' : 'Terrestrial Tortoises & Specialist Care Guides'}
           </h1>
           <p className="text-sm sm:text-base text-on-surface-variant leading-relaxed max-w-2xl">
             {lang === 'ar'
-              ? 'مجموعة مختارة بعناية من سلاحف هيرمان الأوروبية وسلاحف السولكاتا الإفريقية مع توثيق قانوني كامل وإرشادات إضاءة UVB والحرارة.'
-              : 'Dedicated specialist care for Hermann’s and African Sulcata tortoises. Captive-bred with CITES documentation, proper UVB specifications, and fibrous diets.'}
+              ? 'إرشادات متخصصة لسلاحف هيرمان المتوسطية وسلاحف السولكاتا الإفريقية تشمل إضاءة UVB ودرجات التشمس والنظام الغذائي العشبي عالي الألياف.'
+              : 'Dedicated husbandry profiles for Hermann’s and African Sulcata tortoises—covering proper UVB requirements, basking thermal gradients, and high-fiber herbal diets.'}
           </p>
         </div>
         <div className="lg:col-span-4 bg-primary/5 rounded-2xl p-6 border border-primary/10 space-y-3">
           <div className="flex items-center gap-2 text-primary font-bold text-sm">
             <ShieldAlert className="w-4 h-4 text-secondary shrink-0" />
-            <span>{lang === 'ar' ? 'مسؤولية التربية الطويلة' : 'Responsible Ownership'}</span>
+            <span>{lang === 'ar' ? 'مسؤولية التربية الطويلة' : 'Responsible Long-Term Care'}</span>
           </div>
           <p className="text-xs text-on-surface-variant leading-relaxed">
             {lang === 'ar'
-              ? 'تتطلب السلاحف البرية مساحات مناسبة للتشمس، إضاءة UVB متخصصة، ونظاماً غذائياً غنياً بالألياف والأعشاب البرية.'
-              : 'Terrestrial tortoises require dedicated basking areas, high-output UVB lighting, and fibrous weed diets for lifelong health.'}
+              ? 'تعيش السلاحف البرية عقوداً طويلة وتحتاج لمساحات مناسبة، إضاءة UVB صحيحة، وألياف نباتية. تأكد من التوفر والوثائق عبر الاستفسار المباشر.'
+              : 'Terrestrial tortoises can live 50–100+ years and require dedicated enclosures, high-output UVB lighting, and weed/hay diets. Availability is confirmed upon inquiry.'}
           </p>
         </div>
       </div>
 
+      {/* Filter Pills */}
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-3 border-b border-outline-variant/20">
+        <div className="flex flex-wrap items-center gap-2.5">
+          {[
+            { key: 'all', en: 'All Tortoise Species', ar: 'جميع السلاحف' },
+            { key: 'compact', en: "Hermann's (15–20 cm)", ar: 'هيرمان (حجم متوسط 15–20 سم)' },
+            { key: 'large', en: 'Sulcata (45–75+ cm Outdoor)', ar: 'سولكاتا (حجم كبير للمساحات المفتوحة)' },
+          ].map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => setFilter(tab.key as TortoiseFilter)}
+              className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                filter === tab.key
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'bg-surface-container hover:bg-surface-container-high text-on-surface-variant'
+              }`}
+            >
+              {lang === 'ar' ? tab.ar : tab.en}
+            </button>
+          ))}
+        </div>
+        <span className="text-xs font-semibold text-on-surface-variant tabular-nums">
+          {lang === 'ar'
+            ? `عرض ${filteredTortoises.length} من ${TORTOISE_CATALOG.length} فصائل`
+            : `Showing ${filteredTortoises.length} of ${TORTOISE_CATALOG.length} species`}
+        </span>
+      </div>
+
       {/* Tortoises Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {TORTOISE_CATALOG.map((tortoise) => {
-          const wishlisted = isWishlisted('bird', tortoise.id);
+        {filteredTortoises.map((tortoise) => {
+          const wishlisted = isWishlisted('tortoise', tortoise.id);
           return (
             <div
               key={tortoise.id}
               className="bg-surface-container-lowest rounded-[32px] overflow-hidden border border-outline-variant/30 shadow-xs flex flex-col sm:flex-row group hover:shadow-md transition-all"
             >
               <div className="relative sm:w-1/2 aspect-[4/3] sm:aspect-auto bg-surface-container overflow-hidden">
-                <ResilientImage
-                  src={tortoise.image}
-                  alt={tortoise.name[lang]}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
+                <button
+                  type="button"
+                  onClick={() => navigate('tortoise-details', { tortoiseId: tortoise.id })}
+                  className="w-full h-full block cursor-pointer"
+                >
+                  <ResilientImage
+                    src={tortoise.image}
+                    alt={tortoise.name[lang]}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                </button>
                 <button
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
-                    toggleWishlist('bird', tortoise.id);
+                    toggleWishlist('tortoise', tortoise.id);
                   }}
-                  aria-label="Wishlist"
-                  className={`absolute top-4 end-4 w-9 h-9 rounded-full flex items-center justify-center backdrop-md transition-colors cursor-pointer ${
+                  aria-label={lang === 'ar' ? 'حفظ في المفضلة' : 'Save to Wishlist'}
+                  className={`absolute top-4 end-4 w-9 h-9 rounded-full flex items-center justify-center backdrop-blur-sm transition-colors cursor-pointer shadow-xs ${
                     wishlisted
                       ? 'bg-secondary text-on-secondary'
-                      : 'bg-surface-container-lowest/80 text-primary hover:bg-surface-container-lowest'
+                      : 'bg-surface-container-lowest/90 text-primary hover:bg-surface-container-lowest'
                   }`}
                 >
                   <Heart className={`w-4 h-4 ${wishlisted ? 'fill-current' : ''}`} />
@@ -72,7 +116,7 @@ export const TortoiseCollectionPage: React.FC = () => {
 
               <div className="sm:w-1/2 p-6 sm:p-8 flex flex-col justify-between space-y-4">
                 <div className="space-y-2">
-                  <span className="text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider">
+                  <span className="text-[11px] font-semibold text-on-surface-variant italic">
                     {tortoise.scientificName}
                   </span>
                   <h3 className="font-serif-display text-2xl font-bold text-primary">
@@ -84,17 +128,17 @@ export const TortoiseCollectionPage: React.FC = () => {
                 </div>
 
                 <div className="space-y-2 text-xs bg-surface-container-low rounded-2xl p-4 border border-outline-variant/20">
-                  <div className="flex justify-between">
-                    <span className="text-on-surface-variant">{lang === 'ar' ? 'متوسط العمر' : 'Lifespan'}</span>
-                    <span className="font-bold text-primary">{tortoise.lifespan[lang]}</span>
+                  <div className="flex justify-between gap-2">
+                    <span className="text-on-surface-variant shrink-0">{lang === 'ar' ? 'متوسط العمر' : 'Lifespan'}</span>
+                    <span className="font-bold text-primary text-end">{tortoise.lifespan[lang]}</span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-on-surface-variant">{lang === 'ar' ? 'الحجم البالغ' : 'Adult Size'}</span>
-                    <span className="font-bold text-primary">{tortoise.adultSize[lang]}</span>
+                  <div className="flex justify-between gap-2">
+                    <span className="text-on-surface-variant shrink-0">{lang === 'ar' ? 'الحجم البالغ' : 'Adult Size'}</span>
+                    <span className="font-bold text-primary text-end">{tortoise.adultSize[lang]}</span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-on-surface-variant">{lang === 'ar' ? 'الاحتياج للحرارة' : 'Basking Temp'}</span>
-                    <span className="font-bold text-primary">{tortoise.temperature[lang]}</span>
+                  <div className="flex justify-between gap-2">
+                    <span className="text-on-surface-variant shrink-0">{lang === 'ar' ? 'التشمس' : 'Basking Temp'}</span>
+                    <span className="font-bold text-primary text-end">{tortoise.temperature[lang]}</span>
                   </div>
                 </div>
 

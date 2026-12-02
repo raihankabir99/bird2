@@ -4,12 +4,11 @@ import {
   Heart,
   MessageCircle,
   RotateCcw,
-  ShoppingBag,
   SlidersHorizontal,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { PRODUCTS_CATALOG, buildWhatsAppUrl, formatSar } from '../data/catalog';
-import { ProductCategory } from '../types';
+import { AnimalKind, ProductCategory } from '../types';
 import { ResilientImage } from '../components/ResilientImage';
 import { ProductPriceDisplay, AddProductButton } from '../components/ProductPriceDisplay';
 
@@ -27,11 +26,12 @@ export const ShopAllPage: React.FC = () => {
     setQuickViewProductId,
   } = useStore();
 
+  const [selectedAnimal, setSelectedAnimal] = useState<'all' | AnimalKind>('all');
   const [selectedCategories, setSelectedCategories] = useState<ProductCategory[]>(() =>
     shopCategoryFilter === 'all' ? [] : [shopCategoryFilter]
   );
   const [maxPrice, setMaxPrice] = useState<number>(1500);
-  const [sameDayOnly, setSameDayOnly] = useState<boolean>(false);
+  const [expressOnly, setExpressOnly] = useState<boolean>(false);
   const [quickTab, setQuickTab] = useState<QuickTab>('all');
   const [sortBy, setSortBy] = useState<SortOption>('featured');
 
@@ -58,20 +58,22 @@ export const ShopAllPage: React.FC = () => {
   };
 
   const resetFilters = () => {
+    setSelectedAnimal('all');
     setSelectedCategories([]);
     setMaxPrice(1500);
-    setSameDayOnly(false);
+    setExpressOnly(false);
     setQuickTab('all');
     setSortBy('featured');
   };
 
   const filteredProducts = useMemo(() => {
     const list = PRODUCTS_CATALOG.filter((p) => {
+      if (selectedAnimal !== 'all' && p.animalType !== selectedAnimal) return false;
       if (selectedCategories.length > 0 && !selectedCategories.includes(p.category)) {
         return false;
       }
       if (p.price > maxPrice) return false;
-      if (sameDayOnly && !p.sameDayDelivery) return false;
+      if (expressOnly && !p.sameDayDelivery) return false;
       if (quickTab === 'best-seller' && p.badge !== 'best-seller') return false;
       if (quickTab === 'new' && p.badge !== 'new') return false;
       return true;
@@ -82,7 +84,7 @@ export const ShopAllPage: React.FC = () => {
     else if (sortBy === 'price-desc') sorted.sort((a, b) => b.price - a.price);
     else if (sortBy === 'rating') sorted.sort((a, b) => b.rating - a.rating);
     return sorted;
-  }, [selectedCategories, maxPrice, sameDayOnly, quickTab, sortBy]);
+  }, [selectedAnimal, selectedCategories, maxPrice, expressOnly, quickTab, sortBy]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-10">
@@ -91,14 +93,19 @@ export const ShopAllPage: React.FC = () => {
         <div className="space-y-3">
           <span className="text-xs font-bold uppercase tracking-[0.2em] text-secondary">
             {lang === 'ar'
-              ? 'مستلزمات العناية الفاخرة بالطيور'
-              : 'Curated Habitats, Nutrition & Care'}
+              ? 'المستلزمات والتغذية والموائل المتوفرة للطلب'
+              : 'Stocked Supplies, Habitats & Nutrition'}
           </span>
           <h1 className="font-serif-display text-4xl sm:text-5xl font-bold text-primary">
-            {lang === 'ar' ? 'تصفح المتجر الشامل' : 'Shop All Avian Supplies'}
+            {lang === 'ar' ? 'تصفح مستلزمات المتجر' : 'Shop All Supplies'}
           </h1>
+          <p className="text-xs sm:text-sm text-on-surface-variant max-w-2xl">
+            {lang === 'ar'
+              ? 'المنتجات المعروضة هنا هي مستلزمات وموائل متوفرة للسلة. لاستعراض الحيوانات الحية (الطيور، الأسماك، السلاحف) تصفح أقسام الفصائل المخصصة.'
+              : 'Physical supplies and nutrition eligible for shopping bag orders. For live companions (Birds, Small Fish, Tortoises), visit our dedicated species collections.'}
+          </p>
         </div>
-        <p className="text-sm font-semibold text-on-surface-variant tabular-nums">
+        <p className="text-sm font-semibold text-on-surface-variant tabular-nums shrink-0">
           {lang === 'ar'
             ? `عرض ${filteredProducts.length} من ${PRODUCTS_CATALOG.length} منتج`
             : `Showing ${filteredProducts.length} of ${PRODUCTS_CATALOG.length} essentials`}
@@ -124,10 +131,40 @@ export const ShopAllPage: React.FC = () => {
               </button>
             </div>
 
-            {/* Category checkboxes */}
+            {/* Companion Type */}
             <div className="space-y-2.5">
               <p className="text-xs font-bold uppercase tracking-wider text-on-surface-variant">
-                {lang === 'ar' ? 'الأقسام' : 'Categories'}
+                {lang === 'ar' ? 'الفصيلة' : 'Animal Category'}
+              </p>
+              <div className="grid grid-cols-2 gap-1.5">
+                {(
+                  [
+                    { id: 'all', en: 'All', ar: 'الكل' },
+                    { id: 'bird', en: 'Birds', ar: 'الطيور' },
+                    { id: 'fish', en: 'Fish', ar: 'الأسماك' },
+                    { id: 'tortoise', en: 'Tortoises', ar: 'السلاحف' },
+                  ] as const
+                ).map((a) => (
+                  <button
+                    key={a.id}
+                    type="button"
+                    onClick={() => setSelectedAnimal(a.id)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                      selectedAnimal === a.id
+                        ? 'bg-primary text-on-primary border-primary'
+                        : 'bg-surface-container-lowest text-on-surface border-outline-variant/40 hover:border-primary'
+                    }`}
+                  >
+                    {lang === 'ar' ? a.ar : a.en}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Category checkboxes */}
+            <div className="space-y-2.5 pt-2 border-t border-outline-variant/20">
+              <p className="text-xs font-bold uppercase tracking-wider text-on-surface-variant">
+                {lang === 'ar' ? 'الأقسام' : 'Supply Type'}
               </p>
               <div className="space-y-2">
                 {categories.map((cat) => {
@@ -171,40 +208,40 @@ export const ShopAllPage: React.FC = () => {
               />
             </div>
 
-            {/* Same-day toggle */}
+            {/* Al Hofuf Express toggle */}
             <div className="pt-2 border-t border-outline-variant/20">
               <label className="flex items-center justify-between text-sm font-medium text-on-surface cursor-pointer">
-                <span>{lang === 'ar' ? 'توصيل نفس اليوم بالأحساء' : 'Same-Day Al Ahsa'}</span>
+                <span>{lang === 'ar' ? 'جاهز للاستلام والتوصيل السريع' : 'Al Ahsa Ready Dispatch'}</span>
                 <input
                   type="checkbox"
-                  checked={sameDayOnly}
-                  onChange={(e) => setSameDayOnly(e.target.checked)}
+                  checked={expressOnly}
+                  onChange={(e) => setExpressOnly(e.target.checked)}
                   className="w-4 h-4 accent-primary cursor-pointer"
                 />
               </label>
             </div>
           </div>
 
-          {/* Avian Nutritionist Consultation Card */}
+          {/* Specialist Consultation Card */}
           <div className="bg-primary text-on-primary rounded-3xl p-6 space-y-3">
             <h3 className="font-serif-display text-xl font-bold">
-              {lang === 'ar' ? 'تحتاج توصية تغذية أو قفص؟' : 'Need Habitat or Diet Advice?'}
+              {lang === 'ar' ? 'تحتاج توصية تغذية أو موئل؟' : 'Need Habitat or Diet Advice?'}
             </h3>
             <p className="text-xs text-primary-fixed-dim leading-relaxed">
               {lang === 'ar'
-                ? 'أرسل نوع طائرك لخبرائنا في الهفوف وسنقترح لك المقاس والغذاء الأنسب.'
-                : 'Message our Al Hofuf specialists with your bird’s species for tailored cage & pellet recommendations.'}
+                ? 'أرسل نوع طائرك أو أسماكك أو سلحفاتك لفريق الهفوف وسنقترح التجهيز الأنسب.'
+                : 'Message our Al Hofuf team with your bird, aquarium, or tortoise setup for tailored guidance.'}
             </p>
             <a
               href={buildWhatsAppUrl(
-                'Hello Bird Lovers! Could you recommend the best cage size and organic food for my parrot?'
+                'Hello Bird Lovers! Could you advise on the right habitat equipment and nutrition?'
               )}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 bg-secondary hover:bg-secondary-container text-on-secondary text-xs font-bold px-4 py-2.5 rounded-xl transition-colors"
             >
               <MessageCircle className="w-4 h-4" />
-              <span>{lang === 'ar' ? 'استشر خبيرنا عبر واتساب' : 'Ask an Avian Specialist'}</span>
+              <span>{lang === 'ar' ? 'استشر فريقنا عبر واتساب' : 'Ask Our Store Team'}</span>
             </a>
           </div>
         </aside>
@@ -256,15 +293,45 @@ export const ShopAllPage: React.FC = () => {
           {filteredProducts.length === 0 ? (
             <div className="bg-surface-container-low rounded-3xl p-12 text-center space-y-4">
               <p className="font-serif-display text-2xl font-bold text-primary">
-                {lang === 'ar' ? 'لا توجد منتجات تطابق التصفية الحالية' : 'No supplies match your active filters'}
+                {selectedAnimal === 'fish' || selectedAnimal === 'tortoise'
+                  ? lang === 'ar'
+                    ? 'مستلزمات الأسماك والسلاحف تُؤكد عبر الاستفسار المباشر'
+                    : 'Aquarium & Tortoise supplies are confirmed via boutique inquiry'
+                  : lang === 'ar'
+                  ? 'لا توجد منتجات تطابق التصفية الحالية'
+                  : 'No supplies match your active filters'}
               </p>
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="bg-primary text-on-primary px-6 py-2.5 rounded-full text-xs font-bold cursor-pointer"
-              >
-                {lang === 'ar' ? 'عرض جميع المنتجات' : 'Show All Supplies'}
-              </button>
+              <p className="text-xs sm:text-sm text-on-surface-variant max-w-md mx-auto">
+                {selectedAnimal === 'fish'
+                  ? lang === 'ar'
+                    ? 'يمكنك استعراض دليل تجهيزات الأحواض في صفحة المستلزمات أو التواصل عبر واتساب لمعرفة المخزون المتوفر.'
+                    : 'View our aquarium setup guide in Accessories or message us on WhatsApp for current filter, heater, and food availability.'
+                  : selectedAnimal === 'tortoise'
+                  ? lang === 'ar'
+                    ? 'يمكنك استعراض دليل تجهيزات السلاحف في صفحة المستلزمات أو التواصل عبر واتساب لمعرفة المخزون المتوفر.'
+                    : 'View our tortoise enclosure guide in Accessories or message us on WhatsApp for current UVB lamp, substrate, and hay stock.'
+                  : lang === 'ar'
+                  ? 'جرب توسيع نطاق التصفية أو عرض جميع المستلزمات المتوفرة.'
+                  : 'Try broadening your filters or viewing all currently stocked supplies.'}
+              </p>
+              <div className="flex flex-wrap justify-center gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="bg-primary text-on-primary px-6 py-2.5 rounded-full text-xs font-bold cursor-pointer"
+                >
+                  {lang === 'ar' ? 'عرض جميع المستلزمات' : 'Show All Supplies'}
+                </button>
+                {(selectedAnimal === 'fish' || selectedAnimal === 'tortoise') && (
+                  <button
+                    type="button"
+                    onClick={() => navigate('accessories')}
+                    className="bg-surface-container text-primary px-6 py-2.5 rounded-full text-xs font-bold cursor-pointer"
+                  >
+                    {lang === 'ar' ? 'دليل المعدات والتجهيزات' : 'View Equipment Guide'}
+                  </button>
+                )}
+              </div>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">

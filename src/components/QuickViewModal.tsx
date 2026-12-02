@@ -158,13 +158,9 @@ export const QuickViewModal: React.FC = () => {
             <div className="flex items-center gap-2 text-xs text-primary font-medium pt-1">
               <Check className="w-4 h-4 text-secondary" />
               <span>
-                {product.sameDayDelivery
-                  ? lang === 'ar'
-                    ? 'متوفر للتوصيل في نفس اليوم بالأحساء'
-                    : 'In stock · Same-day delivery in Al Ahsa'
-                  : lang === 'ar'
-                  ? 'متوفر للشحن خلال 24 ساعة'
-                  : 'In stock · Ships within 24 hours'}
+                {lang === 'ar'
+                  ? 'متوفر للتوصيل بالأحساء أو الاستلام من فرع الهفوف'
+                  : 'In stock · Al Ahsa courier or Al Hofuf pickup'}
               </span>
             </div>
           </div>

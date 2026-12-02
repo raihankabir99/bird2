@@ -28,7 +28,7 @@ export const Header: React.FC = () => {
     { route: 'birds-collection', labelEn: 'Birds', labelAr: 'الطيور' },
     { route: 'small-fish-collection', labelEn: 'Small Fish', labelAr: 'أسماك الزينة' },
     { route: 'tortoise-collection', labelEn: 'Tortoises', labelAr: 'السلاحف' },
-    { route: 'food-nutrition', labelEn: 'Nutrition', labelAr: 'التغذية' },
+    { route: 'food-nutrition', labelEn: 'Food & Nutrition', labelAr: 'التغذية' },
     { route: 'accessories', labelEn: 'Accessories', labelAr: 'المستلزمات' },
     { route: 'pet-care', labelEn: 'Pet Care', labelAr: 'رعاية الحيوان' },
     { route: 'about-us', labelEn: 'About Us', labelAr: 'من نحن' },
@@ -42,17 +42,17 @@ export const Header: React.FC = () => {
 
   return (
     <header className="sticky top-0 z-50 bg-surface/95 backdrop-blur-md border-b border-outline-variant/30">
-      {/* Slim desktop-only delivery reassurance bar */}
+      {/* Slim desktop-only store announcement bar */}
       <div className="hidden md:block bg-primary text-on-primary text-[11px] font-medium py-1.5 px-6 text-center tracking-wide">
         {lang === 'ar'
-          ? 'توصيل سريع في نفس اليوم بالهفوف والأحساء · شحن مجاني لمستلزمات الطيور فوق 250 ر.س · استشارة رعاية مجانية'
-          : 'Same-day delivery in Al Hofuf & Al Ahsa · Free shipping on supplies over 250 SAR · Certified Avian Care'}
+          ? 'متجر متخصص للطيور، أسماك الزينة الصغيرة، والسلاحف · طريق الملك عبدالله، الهفوف · توصيل مجاني للمستلزمات فوق 250 ر.س'
+          : 'Specialist Sanctuary for Birds, Small Aquarium Fish & Tortoises · Al Hofuf · Free Supply Delivery Over 250 SAR'}
       </div>
 
       {/* Main single-row 3-zone header */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[68px] flex items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[68px] flex items-center justify-between gap-3">
         {/* Left: Brand identity */}
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-2.5 shrink-0">
           <button
             type="button"
             onClick={() => setMobileMenuOpen((v) => !v)}
@@ -85,13 +85,15 @@ export const Header: React.FC = () => {
         {/* Center: Navigation Links */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden lg:flex items-center gap-7 text-sm font-medium"
+          className="hidden lg:flex items-center gap-4 xl:gap-6 text-[13px] xl:text-sm font-medium"
         >
           {navItems.map((item) => {
             const isActive =
               route === item.route ||
               (item.route === 'birds-collection' && route === 'bird-details') ||
-              (item.route === 'shop-all' && route === 'product-details');
+              (item.route === 'small-fish-collection' && route === 'fish-details') ||
+              (item.route === 'tortoise-collection' && route === 'tortoise-details') ||
+              (item.route === 'accessories' && (route === 'shop-all' || route === 'product-details'));
             return (
               <button
                 key={item.route}
@@ -184,8 +186,20 @@ export const Header: React.FC = () => {
               </button>
             );
           })}
+          <button
+            type="button"
+            data-path="shop-all"
+            onClick={() => handleNav('shop-all')}
+            className={`w-full text-start px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer flex items-center justify-between ${
+              route === 'shop-all'
+                ? 'bg-primary text-on-primary'
+                : 'text-on-surface hover:bg-surface-container'
+            }`}
+          >
+            <span>{lang === 'ar' ? 'تسوق جميع المستلزمات' : 'Shop All Supplies'}</span>
+          </button>
           <div className="pt-2 border-t border-outline-variant/25 flex items-center justify-between px-4 py-1 text-xs text-on-surface-variant">
-            <span>{lang === 'ar' ? 'شارع الظهران، الهفوف' : 'Al Dhahran St, Al Hofuf'}</span>
+            <span>{lang === 'ar' ? 'طريق الملك عبدالله، الهفوف' : 'King Abdullah Rd, Al Hofuf'}</span>
             <button
               type="button"
               data-path="wishlist"

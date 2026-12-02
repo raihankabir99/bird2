@@ -241,13 +241,13 @@ export const ProductDetailsPage: React.FC = () => {
               },
               {
                 icon: Truck,
-                en: 'Al Ahsa Same-Day',
-                ar: 'توصيل نفس اليوم',
+                en: 'Al Ahsa Courier',
+                ar: 'توصيل في الأحساء',
               },
               {
                 icon: Check,
-                en: 'Vet Endorsed',
-                ar: 'موصى به بيطرياً',
+                en: 'Curated Quality',
+                ar: 'جودة مختارة بعناية',
               },
             ].map((feat) => {
               const Icon = feat.icon;
@@ -321,8 +321,8 @@ export const ProductDetailsPage: React.FC = () => {
         {activeTab === 'delivery' && (
           <p className="text-sm sm:text-base text-on-surface-variant leading-relaxed max-w-3xl">
             {lang === 'ar'
-              ? 'توصيل مجاني لجميع الطلبات فوق 250 ر.س في الهفوف والمبرز خلال نفس اليوم للطلبات قبل الساعة 5 مساءً، أو استلام فوري من شارع الظهران.'
-              : 'Complimentary same-day courier across Al Hofuf and Al Mubarraz on orders above 250 SAR, or immediate collection from our Al Dhahran Street flagship.'}
+              ? 'توصيل مجاني داخل الأحساء للطلبات فوق 250 ر.س، أو الاستلام المباشر من فرعنا في طريق الملك عبدالله بالهفوف.'
+              : 'Complimentary local courier across Al Hofuf and Al Mubarraz on orders above 250 SAR, or direct pickup from our King Abdullah Road boutique.'}
           </p>
         )}
       </section>

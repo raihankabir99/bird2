@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="aquascapeBg" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0%" stop-color="#113c34"/>
+      <stop offset="55%" stop-color="#092923"/>
+      <stop offset="100%" stop-color="#061b17"/>
+    </linearGradient>
+    <radialGradient id="topRays" cx="0.35" cy="0.1" r="0.7">
+      <stop offset="0%" stop-color="#ffdea6" stop-opacity="0.22"/>
+      <stop offset="50%" stop-color="#85bdb8" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#061b17" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rasboraBody" x1="0" y1="0" x2="1" y2="0.7">
+      <stop offset="0%" stop-color="#e89a78"/>
+      <stop offset="45%" stop-color="#f3b28e"/>
+      <stop offset="100%" stop-color="#d87556"/>
+    </linearGradient>
+    <linearGradient id="wedgeGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#151920"/>
+      <stop offset="100%" stop-color="#2c3340"/>
+    </linearGradient>
+    <linearGradient id="finTint" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff8362" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#f8cbb0" stop-opacity="0.5"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Planted Tank Water Backdrop -->
+  <rect width="800" height="600" fill="url(#aquascapeBg)"/>
+  <rect width="800" height="600" fill="url(#topRays)"/>
+
+  <!-- Background Cryptocoryne Plants -->
+  <g opacity="0.65">
+    <path d="M85 600 C 70 480, 120 350, 95 230 C 128 340, 108 480, 130 600 Z" fill="#1e593d"/>
+    <path d="M135 600 C 140 460, 195 360, 185 250 C 215 370, 175 470, 180 600 Z" fill="#2c6f4d"/>
+    <path d="M620 600 C 600 450, 660 330, 635 200 C 675 330, 650 450, 670 600 Z" fill="#256243"/>
+    <path d="M675 600 C 685 470, 745 360, 735 250 C 760 370, 718 470, 725 600 Z" fill="#1b4d34"/>
+  </g>
+
+  <!-- Dark Volcanic Gravel Substrate -->
+  <g fill="#222526" stroke="#363b3d" stroke-width="1.2">
+    <ellipse cx="105" cy="578" rx="64" ry="18" fill="#2a2d2e"/>
+    <ellipse cx="255" cy="582" rx="82" ry="19" fill="#212425"/>
+    <ellipse cx="425" cy="580" rx="88" ry="20" fill="#2c2f30"/>
+    <ellipse cx="595" cy="581" rx="78" ry="19" fill="#232627"/>
+    <ellipse cx="730" cy="579" rx="62" ry="18" fill="#2b2e2f"/>
+  </g>
+
+  <!-- Reusable Schooling Rasbora Group (3 Fish in Harmonious Shoal) -->
+  <!-- Secondary Background Rasbora (Top Left) -->
+  <g transform="translate(215, 195) scale(0.56)">
+    <path d="M -8 -28 L 28 -78 L 42 -24 Z" fill="url(#finTint)"/>
+    <path d="M -98 -8 L -158 -42 L -140 0 L -158 42 L -98 8 Z" fill="url(#finTint)"/>
+    <path d="M -104 0 C -72 -32, 16 -42, 92 -12 C 110 -5, 114 4, 96 14 C 24 42, -68 34, -104 0 Z" fill="url(#rasboraBody)"/>
+    <path d="M 10 -22 L -102 2 L 6 24 C 14 8, 16 -8, 10 -22 Z" fill="url(#wedgeGrad)"/>
+    <circle cx="70" cy="-4" r="9" fill="#f7e6c9"/>
+    <circle cx="71" cy="-4" r="5.5" fill="#111"/>
+    <circle cx="73" cy="-6" r="2" fill="#fff"/>
+  </g>
+
+  <!-- Secondary Background Rasbora (Bottom Right) -->
+  <g transform="translate(595, 395) scale(0.62)">
+    <path d="M -8 -28 L 28 -78 L 42 -24 Z" fill="url(#finTint)"/>
+    <path d="M -98 -8 L -158 -42 L -140 0 L -158 42 L -98 8 Z" fill="url(#finTint)"/>
+    <path d="M -104 0 C -72 -32, 16 -42, 92 -12 C 110 -5, 114 4, 96 14 C 24 42, -68 34, -104 0 Z" fill="url(#rasboraBody)"/>
+    <path d="M 10 -22 L -102 2 L 6 24 C 14 8, 16 -8, 10 -22 Z" fill="url(#wedgeGrad)"/>
+    <circle cx="70" cy="-4" r="9" fill="#f7e6c9"/>
+    <circle cx="71" cy="-4" r="5.5" fill="#111"/>
+    <circle cx="73" cy="-6" r="2" fill="#fff"/>
+  </g>
+
+  <!-- Lead Foreground Harlequin Rasbora -->
+  <g transform="translate(405, 290) scale(1.22)">
+    <!-- Soft shadow -->
+    <ellipse cx="-12" cy="14" rx="142" ry="68" fill="#03120f" fill-opacity="0.28"/>
+
+    <!-- Dorsal Fin -->
+    <path d="M -8 -34 L 22 -86 C 34 -74, 44 -52, 42 -30 Z"
+          fill="url(#finTint)" stroke="#f5a587" stroke-width="1"/>
+    <!-- Forked Caudal Fin -->
+    <path d="M -98 -10 L -162 -46 C -152 -24, -142 -8, -138 0 C -142 8, -152 24, -162 46 L -98 10 Z"
+          fill="url(#finTint)" stroke="#f5a587" stroke-width="1"/>
+    <!-- Anal & Pelvic Fins -->
+    <path d="M -38 28 L -55 58 L -12 32 Z" fill="url(#finTint)"/>
+    <path d="M 22 30 L 6 54 L 36 28 Z" fill="url(#finTint)"/>
+
+    <!-- Copper-Rose Oval Body -->
+    <path d="M -106 0 C -76 -36, 16 -46, 98 -13 C 118 -5, 118 6, 98 15 C 24 46, -72 38, -106 0 Z"
+          fill="url(#rasboraBody)" stroke="#f6c7b0" stroke-width="1.2"/>
+
+    <!-- Silvery-Pink Upper Shimmer -->
+    <path d="M -70 -14 C -20 -32, 42 -28, 86 -10 C 48 -18, -20 -18, -70 -14 Z"
+          fill="#ffe4d6" fill-opacity="0.45"/>
+
+    <!-- Signature Midnight Triangle Wedge -->
+    <path d="M 10 -24 C 15 -8, 14 10, 6 24 L -98 2 Z"
+          fill="url(#wedgeGrad)" stroke="#11161d" stroke-width="1"/>
+
+    <!-- Pectoral Fin -->
+    <path d="M 48 6 C 28 12, 22 25, 32 30 C 42 32, 56 20, 58 10 Z"
+          fill="#ffd6c2" fill-opacity="0.55"/>
+
+    <!-- Eye & Gill Line -->
+    <path d="M 58 -18 C 49 -4, 49 12, 58 22" fill="none" stroke="#c56549" stroke-width="1.5"/>
+    <circle cx="78" cy="-4" r="9.5" fill="#fae6c4"/>
+    <circle cx="79" cy="-4" r="6" fill="#0e1217"/>
+    <circle cx="81.5" cy="-6.5" r="2.2" fill="#ffffff"/>
+  </g>
+</svg>

@@ -72,8 +72,8 @@ ${cart
   })
   .join('\n')}
 الإجمالي: ${cartTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ر.س
-طريقة الاستلام: ${fulfillment === 'pickup' ? 'استلام من بوتيك الهفوف' : 'توصيل مبرد للأحساء'}`
-      : `Hello Bird Lovers Al Hofuf! I would like to place an order for my shopping bag (${cartCount} items):
+طريقة الاستلام: ${fulfillment === 'pickup' ? 'استلام من فرع الهفوف' : 'توصيل في الأحساء'}`
+      : `Hello Bird Lovers Al Hofuf! I would like to place a request for my shopping bag (${cartCount} items):
 ${cart
   .map((i) => {
     const p = getProductById(i.productId);
@@ -114,15 +114,15 @@ Fulfillment: ${fulfillment === 'pickup' ? 'Al Hofuf Boutique Pickup' : 'Al Ahsa 
           </div>
           <div className="space-y-2">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-secondary">
-              {lang === 'ar' ? 'تم تأكيد طلبك بنجاح' : 'Sanctuary Order Confirmed'}
+              {lang === 'ar' ? 'تم تسجيل طلبك المبدئي' : 'Order Request Recorded'}
             </p>
             <h1 className="font-serif-display text-3xl sm:text-4xl font-bold text-primary">
               {lang === 'ar' ? `شكراً لك، ${lastOrder.customerName}` : `Thank You, ${lastOrder.customerName}`}
             </h1>
             <p className="text-sm text-on-surface-variant">
               {lang === 'ar'
-                ? `رقم الطلب #${lastOrder.orderNumber} · تم التجهيز في فرع الهفوف`
-                : `Order #${lastOrder.orderNumber} · Preparing at our Al Hofuf Boutique`}
+                ? `مرجع الطلب #${lastOrder.orderNumber} · سيتواصل فريق الهفوف لتأكيد التوصيل والدفع`
+                : `Reference #${lastOrder.orderNumber} · Our Al Hofuf team will confirm scheduling & payment`}
             </p>
           </div>
 
@@ -135,12 +135,12 @@ Fulfillment: ${fulfillment === 'pickup' ? 'Al Hofuf Boutique Pickup' : 'Al Ahsa 
                     ? 'استلام من الهفوف'
                     : 'Al Hofuf Boutique Pickup'
                   : lang === 'ar'
-                  ? 'توصيل مبرد للأحساء'
-                  : 'Climate-Controlled Courier'}
+                  ? 'توصيل في الأحساء'
+                  : 'Al Ahsa Local Courier'}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-on-surface-variant">{lang === 'ar' ? 'وسيلة الدفع' : 'Payment'}</span>
+              <span className="text-on-surface-variant">{lang === 'ar' ? 'خيار الدفع المختار' : 'Preferred Payment'}</span>
               <span className="font-bold text-primary">{lastOrder.paymentMethod}</span>
             </div>
             <div className="flex justify-between">
@@ -148,7 +148,7 @@ Fulfillment: ${fulfillment === 'pickup' ? 'Al Hofuf Boutique Pickup' : 'Al Ahsa 
               <span className="font-bold text-primary">{lastOrder.city}</span>
             </div>
             <div className="flex justify-between pt-2 border-t border-outline-variant/20">
-              <span className="font-bold text-primary">{lang === 'ar' ? 'الإجمالي المدفوع' : 'Total Confirmed'}</span>
+              <span className="font-bold text-primary">{lang === 'ar' ? 'الإجمالي المقدر' : 'Estimated Total'}</span>
               <span className="font-extrabold text-secondary tabular-nums">
                 {formatSar(lastOrder.totalSar, lang)}
               </span>
@@ -204,8 +204,8 @@ Fulfillment: ${fulfillment === 'pickup' ? 'Al Hofuf Boutique Pickup' : 'Al Ahsa 
               <Truck className="w-4 h-4 text-secondary" />
               {remainingForFree === 0
                 ? lang === 'ar'
-                  ? 'مبروك! تأهلت للتوصيل المجاني في الأحساء'
-                  : 'Unlocked Free Same-Day Al Ahsa Delivery!'
+                  ? 'تأهلت للتوصيل المجاني في الأحساء'
+                  : 'Qualified for Free Al Ahsa Delivery'
                 : lang === 'ar'
                 ? `أضف ${formatSar(remainingForFree, 'ar')} للتوصيل المجاني`
                 : `Add ${formatSar(remainingForFree, 'en')} for Free Delivery`}
@@ -372,12 +372,12 @@ Fulfillment: ${fulfillment === 'pickup' ? 'Al Hofuf Boutique Pickup' : 'Al Ahsa 
                   }`}
                 >
                   <p className="font-bold text-sm">
-                    {lang === 'ar' ? 'توصيل سريع بالأحساء والشرقية' : 'Al Ahsa Courier Delivery'}
+                    {lang === 'ar' ? 'توصيل في الأحساء والشرقية' : 'Al Ahsa Courier Delivery'}
                   </p>
                   <p className="text-xs opacity-80 mt-1">
                     {lang === 'ar'
-                      ? 'توصيل في نفس اليوم للطلبات فوق 250 ر.س مجاناً'
-                      : 'Same-day dispatch · Free over 250 SAR'}
+                      ? 'توصيل مجاني للطلبات فوق 250 ر.س'
+                      : 'Free local delivery over 250 SAR'}
                   </p>
                 </button>
 
@@ -391,19 +391,19 @@ Fulfillment: ${fulfillment === 'pickup' ? 'Al Hofuf Boutique Pickup' : 'Al Ahsa 
                   }`}
                 >
                   <p className="font-bold text-sm">
-                    {lang === 'ar' ? 'استلام من بوتيك الهفوف' : 'Al Hofuf Boutique Pickup'}
+                    {lang === 'ar' ? 'استلام من فرع الهفوف' : 'Al Hofuf Boutique Pickup'}
                   </p>
                   <p className="text-xs opacity-80 mt-1">
                     {lang === 'ar'
-                      ? 'جاهز خلال ساعتين · شارع الظهران، حي السلمانية'
-                      : 'Ready in 2h · Al Dhahran St, Al Salmaniyah'}
+                      ? 'طريق الملك عبدالله، الهفوف، الأحساء'
+                      : 'King Abdullah Road, Al Hofuf'}
                   </p>
                 </button>
               </div>
 
               <div className="space-y-1.5">
                 <label className="block text-xs font-bold text-primary">
-                  {lang === 'ar' ? 'ملاحظات رعاية خاصة بطائرك (اختياري)' : 'Avian Care Notes (Optional)'}
+                  {lang === 'ar' ? 'ملاحظات خاصة بطلبك (اختياري)' : 'Companion Care Notes (Optional)'}
                 </label>
                 <input
                   type="text"
@@ -411,8 +411,8 @@ Fulfillment: ${fulfillment === 'pickup' ? 'Al Hofuf Boutique Pickup' : 'Al Ahsa 
                   onChange={(e) => setCareNotes(e.target.value)}
                   placeholder={
                     lang === 'ar'
-                      ? 'مثال: يرجى تجهيز مجثم إضافي لطائر الكاسكو...'
-                      : 'e.g. Include pellet transition card for our Sun Conure...'
+                      ? 'مثال: يرجى إرفاق إرشادات التغذية أو الموئل...'
+                      : 'e.g. Include feeding guide or habitat dimension check...'
                   }
                   className="w-full px-4 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-sm text-on-surface focus:outline-none focus:border-primary"
                 />
@@ -655,7 +655,7 @@ Fulfillment: ${fulfillment === 'pickup' ? 'Al Hofuf Boutique Pickup' : 'Al Ahsa 
                     type="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    placeholder="050 123 4567"
+                    placeholder="05X XXX XXXX"
                     className="w-full px-4 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/40 text-sm tabular-nums focus:outline-none focus:border-primary"
                   />
                 </div>
@@ -677,7 +677,7 @@ Fulfillment: ${fulfillment === 'pickup' ? 'Al Hofuf Boutique Pickup' : 'Al Ahsa 
                   {lang === 'ar' ? 'وسيلة الدفع' : 'Payment Method'}
                 </label>
                 <div className="grid grid-cols-3 gap-2">
-                  {['MADA', 'Apple Pay', 'Cash on Delivery'].map((method) => (
+                  {['Cash on Delivery', 'Pay on Pickup', 'Card on Delivery'].map((method) => (
                     <button
                       key={method}
                       type="button"
@@ -688,7 +688,13 @@ Fulfillment: ${fulfillment === 'pickup' ? 'Al Hofuf Boutique Pickup' : 'Al Ahsa 
                           : 'bg-surface-container-low text-on-surface border-outline-variant/40'
                       }`}
                     >
-                      {method === 'Cash on Delivery' && lang === 'ar' ? 'عند الاستلام' : method}
+                      {lang === 'ar'
+                        ? method === 'Cash on Delivery'
+                          ? 'نقداً عند الاستلام'
+                          : method === 'Pay on Pickup'
+                          ? 'الدفع بالفرع'
+                          : 'شبكة عند التسليم'
+                        : method}
                     </button>
                   ))}
                 </div>

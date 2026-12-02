@@ -17,26 +17,30 @@ export const AboutUsPage: React.FC = () => {
           </span>
           <h1 className="font-serif-display text-4xl sm:text-5xl font-bold text-primary leading-tight text-balance">
             {lang === 'ar'
-              ? 'بوتيك متخصص لرفاهية الببغاوات منذ أكثر من 12 عاماً'
-              : 'Twelve Years of Gentle Aviculture in Al Hofuf'}
+              ? 'بوتيك متخصص لرفاهية الطيور، أسماك الزينة، والسلاحف البرية'
+              : 'Gentle Specialist Care for Birds, Fish & Tortoises in Al Hofuf'}
           </h1>
           <p className="text-base sm:text-lg text-on-surface-variant leading-relaxed">
             {lang === 'ar'
-              ? 'بدأت رحلة هواة الببغاء من شغف حقيقي في واحة الأحساء لإنشاء ملاذ دافئ يجمع بين التربية الأخلاقية الهادئة، والتغذية النباتية المتوازنة، والاستشارات الموثوقة لكل عائلة.'
-              : 'Bird Lovers began in Al Hofuf with a clear purpose: to replace noisy bird markets with a calm, sunlit boutique grounded in ethical breeding, organic nutrition, and lifelong support for parrot families.'}
+              ? 'بدأت رحلة هواة الببغاء من شغف حقيقي في الهفوف لإنشاء وجهة هادئة تركز على التربية المسؤولة للطيور، وأحواض أسماك الزينة الصغيرة، وموائل السلاحف البرية بالتغذية العلمية والمعلومات الصريحة.'
+              : 'Bird Lovers began in Al Hofuf with a clear purpose: to create a calm, transparent specialist boutique focused exclusively on exotic birds, small freshwater aquarium fish, and terrestrial tortoises.'}
           </p>
 
           <div className="grid grid-cols-2 gap-4 pt-2">
             <div className="bg-surface-container-low rounded-2xl p-5 border border-outline-variant/25">
-              <p className="font-serif-display text-3xl font-bold text-primary tabular-nums">12+</p>
+              <p className="font-serif-display text-2xl sm:text-3xl font-bold text-primary">
+                {lang === 'ar' ? '3 فئات' : '3 Worlds'}
+              </p>
               <p className="text-xs text-on-surface-variant mt-1">
-                {lang === 'ar' ? 'سنة خبرة في الأحساء' : 'Years in Al Ahsa'}
+                {lang === 'ar' ? 'طيور · أسماك صغيرة · سلاحف' : 'Birds · Small Fish · Tortoises'}
               </p>
             </div>
             <div className="bg-surface-container-low rounded-2xl p-5 border border-outline-variant/25">
-              <p className="font-serif-display text-3xl font-bold text-secondary tabular-nums">1,400+</p>
+              <p className="font-serif-display text-2xl sm:text-3xl font-bold text-secondary">
+                {lang === 'ar' ? 'الهفوف' : 'Al Hofuf'}
+              </p>
               <p className="text-xs text-on-surface-variant mt-1">
-                {lang === 'ar' ? 'عائلة ومربٍ سعيد' : 'Happy Bird Homes'}
+                {lang === 'ar' ? 'معاينة واستشارة مباشرة' : 'In-store care & guidance'}
               </p>
             </div>
           </div>
@@ -241,13 +245,13 @@ export const AboutUsPage: React.FC = () => {
           </div>
           <h2 className="font-serif-display text-3xl sm:text-4xl font-bold">
             {lang === 'ar'
-              ? 'تعال لتلتقي برفيقك القادم في الهفوف'
-              : 'Meet Our Parrots in Our Sunlit Al Hofuf Boutique'}
+              ? 'تفضل بزيارة متجرنا في الهفوف'
+              : 'Visit Our Sunlit Al Hofuf Sanctuary'}
           </h2>
           <p className="text-sm sm:text-base text-primary-fixed-dim leading-relaxed">
             {lang === 'ar'
-              ? 'تصفح الطيور المتوفرة حالياً أو احجز موعد زيارة في شارع الظهران.'
-              : 'Browse currently weaned companions or schedule an afternoon visit on Al Dhahran Street.'}
+              ? 'استكشف تشكيلة الطيور وأسماك الزينة والسلاحف البرية، أو تواصل معنا لتحديد موعد زيارة على طريق الملك عبدالله.'
+              : 'Browse our Birds, Small Aquarium Fish, and Tortoises or schedule an afternoon visit on King Abdullah Road.'}
           </p>
         </div>
 
@@ -256,10 +260,18 @@ export const AboutUsPage: React.FC = () => {
             type="button"
             data-path="birds-collection"
             onClick={() => navigate('birds-collection')}
-            className="bg-secondary hover:bg-secondary-container text-on-secondary font-bold px-7 py-3.5 rounded-full text-sm inline-flex items-center gap-2 transition-colors cursor-pointer"
+            className="bg-secondary hover:bg-secondary-container text-on-secondary font-bold px-6 py-3.5 rounded-full text-sm inline-flex items-center gap-2 transition-colors cursor-pointer"
           >
-            <span>{lang === 'ar' ? 'تصفح الطيور المتاحة' : 'View Available Parrots'}</span>
+            <span>{lang === 'ar' ? 'تصفح الطيور' : 'Browse Birds'}</span>
             <ArrowRight className={`w-4 h-4 ${lang === 'ar' ? 'rotate-180' : ''}`} />
+          </button>
+          <button
+            type="button"
+            data-path="pet-care"
+            onClick={() => navigate('pet-care')}
+            className="bg-surface-container-lowest/15 hover:bg-surface-container-lowest/25 text-on-primary font-bold px-6 py-3.5 rounded-full text-sm inline-flex items-center gap-2 transition-colors cursor-pointer"
+          >
+            <span>{lang === 'ar' ? 'دليل الرعاية' : 'Care Guides'}</span>
           </button>
         </div>
       </section>

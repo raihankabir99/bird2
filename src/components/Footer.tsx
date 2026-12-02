@@ -1,36 +1,16 @@
-import React, { useState } from 'react';
-import { Feather } from 'lucide-react';
+import React from 'react';
+import { Feather, MessageCircle, ShieldCheck } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { buildWhatsAppUrl } from '../data/catalog';
 
 export const Footer: React.FC = () => {
-  const { lang, navigate, showToast } = useStore();
-  const [email, setEmail] = useState('');
-  const [subscribed, setSubscribed] = useState(false);
-
-  const handleSubscribe = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email.trim() || !email.includes('@')) {
-      showToast(
-        lang === 'ar'
-          ? 'يرجى إدخال بريد إلكتروني صحيح'
-          : 'Please enter a valid email address.'
-      );
-      return;
-    }
-    setSubscribed(true);
-    setEmail('');
-    showToast(
-      lang === 'ar'
-        ? 'مرحباً بك في نشرة الطيور! كود الخصم: ALAHSA2025'
-        : 'Welcome to the Avian Journal! Use code ALAHSA2025 for 10% off.'
-    );
-  };
+  const { lang, navigate } = useStore();
 
   return (
     <footer className="bg-primary text-on-primary pt-16 pb-8 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 pb-12">
-          {/* Brand Column (Preserving logo and Bird Lovers text) */}
+          {/* Brand Column (Strictly preserving logo and Bird Lovers Tropical Aviculture · Al Hofuf identity) */}
           <div className="lg:col-span-4 space-y-4">
             <button
               type="button"
@@ -53,15 +33,15 @@ export const Footer: React.FC = () => {
 
             <p className="text-xs sm:text-sm text-primary-fixed-dim/85 leading-relaxed max-w-sm">
               {lang === 'ar'
-                ? 'الوجهة الأولى في الهفوف للببغاوات النادرة المرباة يدوياً، والموائل الحرفية، والتغذية العضوية المعتمدة بيطرياً.'
-                : "Al Hofuf's premier destination for hand-raised exotic parrots, artisanal aviary habitats, and organic veterinary-approved nutrition."}
+                ? 'الوجهة المتخصصة في الهفوف للطيور الاستوائية، أسماك الزينة الصغيرة، السلاحف البرية، ومستلزمات الرعاية الموثوقة.'
+                : 'Al Hofuf’s specialist store for exotic birds, small freshwater aquarium fish, terrestrial tortoises, nutrition, and habitat care.'}
             </p>
           </div>
 
-          {/* Explore Links */}
+          {/* Explore Categories */}
           <div className="lg:col-span-2 space-y-3.5">
             <h3 className="text-sm font-bold text-on-primary">
-              {lang === 'ar' ? 'اكتشف' : 'Explore'}
+              {lang === 'ar' ? 'الأقسام' : 'Categories'}
             </h3>
             <ul className="space-y-2 text-xs sm:text-sm text-primary-fixed-dim/80">
               <li>
@@ -70,7 +50,7 @@ export const Footer: React.FC = () => {
                   onClick={() => navigate('birds-collection')}
                   className="hover:text-on-primary transition-colors cursor-pointer text-start"
                 >
-                  {lang === 'ar' ? 'الطيور الاستوائية' : 'Birds Collection'}
+                  {lang === 'ar' ? 'الطيور الاستوائية' : 'Birds'}
                 </button>
               </li>
               <li>
@@ -88,7 +68,7 @@ export const Footer: React.FC = () => {
                   onClick={() => navigate('tortoise-collection')}
                   className="hover:text-on-primary transition-colors cursor-pointer text-start"
                 >
-                  {lang === 'ar' ? 'السلاحف البرية' : 'Terrestrial Tortoises'}
+                  {lang === 'ar' ? 'السلاحف البرية' : 'Tortoises'}
                 </button>
               </li>
               <li>
@@ -106,27 +86,36 @@ export const Footer: React.FC = () => {
                   onClick={() => navigate('accessories')}
                   className="hover:text-on-primary transition-colors cursor-pointer text-start"
                 >
-                  {lang === 'ar' ? 'المستلزمات والموائل' : 'Habitats & Accessories'}
+                  {lang === 'ar' ? 'المستلزمات والموائل' : 'Accessories'}
                 </button>
               </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => navigate('shop-all')}
+                  className="hover:text-on-primary transition-colors cursor-pointer text-start"
+                >
+                  {lang === 'ar' ? 'المتجر الشامل' : 'Shop All Supplies'}
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          {/* Care, Boutique & Policies */}
+          <div className="lg:col-span-3 space-y-3.5">
+            <h3 className="text-sm font-bold text-on-primary">
+              {lang === 'ar' ? 'الرعاية والبوتيك' : 'Boutique & Care'}
+            </h3>
+            <ul className="space-y-2 text-xs sm:text-sm text-primary-fixed-dim/80">
               <li>
                 <button
                   type="button"
                   onClick={() => navigate('pet-care')}
                   className="hover:text-on-primary transition-colors cursor-pointer text-start"
                 >
-                  {lang === 'ar' ? 'مركز الرعاية' : 'Pet Care Knowledge'}
+                  {lang === 'ar' ? 'دليل رعاية الحيوانات' : 'Pet Care Guides'}
                 </button>
               </li>
-            </ul>
-          </div>
-
-          {/* Al Hofuf Boutique */}
-          <div className="lg:col-span-2 space-y-3.5">
-            <h3 className="text-sm font-bold text-on-primary">
-              {lang === 'ar' ? 'بوتيك الهفوف' : 'Al Hofuf Boutique'}
-            </h3>
-            <ul className="space-y-2 text-xs sm:text-sm text-primary-fixed-dim/80">
               <li>
                 <button
                   type="button"
@@ -134,7 +123,7 @@ export const Footer: React.FC = () => {
                   onClick={() => navigate('about-us')}
                   className="hover:text-on-primary transition-colors cursor-pointer text-start"
                 >
-                  {lang === 'ar' ? 'عن المحمية' : 'About Our Sanctuary'}
+                  {lang === 'ar' ? 'من نحن' : 'About Us'}
                 </button>
               </li>
               <li>
@@ -144,7 +133,16 @@ export const Footer: React.FC = () => {
                   onClick={() => navigate('contact-us')}
                   className="hover:text-on-primary transition-colors cursor-pointer text-start"
                 >
-                  {lang === 'ar' ? 'التواصل وساعات العمل' : 'Contact & Hours'}
+                  {lang === 'ar' ? 'تواصل معنا وساعات العمل' : 'Contact & Hours'}
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => navigate('wishlist')}
+                  className="hover:text-on-primary transition-colors cursor-pointer text-start"
+                >
+                  {lang === 'ar' ? 'المفضلة المحفوظة' : 'Saved Wishlist'}
                 </button>
               </li>
               <li>
@@ -153,57 +151,43 @@ export const Footer: React.FC = () => {
                   onClick={() => navigate('contact-us')}
                   className="hover:text-on-primary transition-colors cursor-pointer text-start"
                 >
-                  {lang === 'ar' ? 'طريق الملك عبدالله، الأحساء' : 'King Abdullah Rd, Al Ahsa'}
+                  {lang === 'ar' ? 'طريق الملك عبدالله، الهفوف، الأحساء' : 'King Abdullah Rd, Al Hofuf, Al Ahsa'}
                 </button>
-              </li>
-              <li>
-                <a
-                  href="tel:+966501234567"
-                  className="hover:text-on-primary transition-colors tabular-nums"
-                >
-                  +966 50 123 4567
-                </a>
               </li>
             </ul>
           </div>
 
-          {/* Join the Avian Journal */}
-          <div className="lg:col-span-4 space-y-3.5">
+          {/* Ethical Policies & Direct Inquiry */}
+          <div className="lg:col-span-3 space-y-3.5">
             <h3 className="text-sm font-bold text-on-primary">
-              {lang === 'ar' ? 'انضم لنشرة الطيور' : 'Join the Avian Journal'}
+              {lang === 'ar' ? 'سياسات الرعاية والاستفسار' : 'Store Policies & Inquiry'}
             </h3>
-            <p className="text-xs sm:text-sm text-primary-fixed-dim/80 leading-relaxed max-w-sm">
-              {lang === 'ar'
-                ? 'احصل على إرشادات التغذية الموسمية، ودعوات ورش العمل في الأحساء، وتنبيهات وصول الفراخ الجديدة.'
-                : 'Get seasonal diet guides, Al Ahsa workshop invites, and alerts when new hand-raised chicks arrive.'}
-            </p>
-
-            {subscribed ? (
-              <div className="bg-[#002826] border border-on-primary/15 rounded-full px-5 py-2.5 text-xs text-primary-fixed">
-                {lang === 'ar'
-                  ? 'شكراً لانضمامك! كود الخصم: ALAHSA2025'
-                  : 'Subscribed successfully! Use code ALAHSA2025.'}
+            <div className="bg-[#002826] border border-on-primary/15 rounded-2xl p-4 space-y-2.5 text-xs text-primary-fixed-dim/90 leading-relaxed">
+              <div className="flex items-start gap-2">
+                <ShieldCheck className="w-4 h-4 text-tertiary-fixed shrink-0 mt-0.5" />
+                <span>
+                  {lang === 'ar'
+                    ? 'الكائنات الحية متوفرة للاستلام الشخصي والمعاينة في الهفوف فقط (لا تُشحن عبر الطرود).'
+                    : 'Live birds, fish, and tortoises are confirmed on inquiry for Al Hofuf pickup—never parcel-posted.'}
+                </span>
               </div>
-            ) : (
-              <form
-                onSubmit={handleSubscribe}
-                className="flex items-center bg-[#002624] border border-on-primary/15 rounded-full p-1 max-w-md shadow-xs"
+              <p className="text-[11px] text-primary-fixed-dim/75">
+                {lang === 'ar'
+                  ? 'التوصيل داخل الأحساء متاح للمستلزمات والأغذية (مجاني للطلبات فوق 250 ر.س).'
+                  : 'Local Al Ahsa courier applies to physical supplies & nutrition (free over 250 SAR).'}
+              </p>
+              <a
+                href={buildWhatsAppUrl(
+                  'Hello Bird Lovers Al Hofuf! I would like to inquire about availability or visit hours.'
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-tertiary-fixed hover:underline font-bold pt-1"
               >
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder={lang === 'ar' ? 'بريدك الإلكتروني' : 'Your email address'}
-                  className="flex-1 min-w-0 bg-transparent px-4 py-2 text-xs sm:text-sm text-on-primary placeholder:text-primary-fixed-dim/50 focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  className="bg-[#fae1b5] hover:bg-[#fde2b4] text-[#003533] font-bold px-5 py-2 rounded-full text-xs sm:text-sm transition-colors cursor-pointer shrink-0"
-                >
-                  {lang === 'ar' ? 'انضمام' : 'Join'}
-                </button>
-              </form>
-            )}
+                <MessageCircle className="w-3.5 h-3.5" />
+                <span>{lang === 'ar' ? 'استفسار مباشر عبر واتساب' : 'Direct WhatsApp Inquiry'}</span>
+              </a>
+            </div>
           </div>
         </div>
 
@@ -211,22 +195,15 @@ export const Footer: React.FC = () => {
         <div className="border-t border-on-primary/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-primary-fixed-dim/75">
           <p>
             {lang === 'ar'
-              ? '© 2025 هواة الببغاء (Bird Lovers) — الأحساء، المملكة العربية السعودية. جميع الحقوق محفوظة.'
-              : '© 2025 Bird Lovers (هواة الببغاء) — Al Ahsa, Saudi Arabia. All rights reserved.'}
+              ? '© 2025 هواة الببغاء (Bird Lovers) — الهفوف، الأحساء، المملكة العربية السعودية.'
+              : '© 2025 Bird Lovers (هواة الببغاء) — Al Hofuf, Al Ahsa, Saudi Arabia.'}
           </p>
 
-          {/* Payment Badges */}
-          <div className="flex items-center gap-2">
-            <span className="bg-[#002826] border border-on-primary/10 text-primary-fixed-dim text-[11px] font-semibold px-3 py-1 rounded-md">
-              Mada
-            </span>
-            <span className="bg-[#002826] border border-on-primary/10 text-primary-fixed-dim text-[11px] font-semibold px-3 py-1 rounded-md">
-              Apple Pay
-            </span>
-            <span className="bg-[#002826] border border-on-primary/10 text-primary-fixed-dim text-[11px] font-semibold px-3 py-1 rounded-md">
-              Tabby
-            </span>
-          </div>
+          <p className="text-[11px] text-primary-fixed-dim/70">
+            {lang === 'ar'
+              ? 'الطيور · أسماك الزينة الصغيرة · السلاحف البرية'
+              : 'Birds · Small Aquarium Fish · Terrestrial Tortoises'}
+          </p>
         </div>
 
         {/* Huge Ambient Watermark */}

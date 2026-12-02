@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="waterBg" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#0d3b38"/>
+      <stop offset="55%" stop-color="#072826"/>
+      <stop offset="100%" stop-color="#041918"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="0.72" cy="0.18" r="0.65">
+      <stop offset="0%" stop-color="#b4ede9" stop-opacity="0.28"/>
+      <stop offset="55%" stop-color="#2f6764" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#041918" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mollyBody" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2c3336"/>
+      <stop offset="40%" stop-color="#14181a"/>
+      <stop offset="100%" stop-color="#080a0b"/>
+    </linearGradient>
+    <linearGradient id="mollyBelly" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#252c2f"/>
+      <stop offset="100%" stop-color="#48595b"/>
+    </linearGradient>
+    <linearGradient id="sailFin" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#3c4b4e" stop-opacity="0.92"/>
+      <stop offset="45%" stop-color="#171d1f" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#090c0d"/>
+    </linearGradient>
+    <linearGradient id="leafGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5d9460"/>
+      <stop offset="100%" stop-color="#204a2b"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Aquarium Water Backdrop -->
+  <rect width="800" height="600" fill="url(#waterBg)"/>
+  <rect width="800" height="600" fill="url(#sunGlow)"/>
+
+  <!-- Water surface shimmer -->
+  <path d="M0 32 Q 160 16, 320 34 T 640 28 T 800 34 L 800 0 L 0 0 Z" fill="#98d1cc" fill-opacity="0.16"/>
+
+  <!-- Soft background plants -->
+  <g opacity="0.55">
+    <path d="M110 600 C 90 460, 140 340, 115 210 C 138 340, 115 470, 145 600 Z" fill="#1e4930"/>
+    <path d="M150 600 C 145 450, 195 310, 175 160 C 205 310, 175 450, 185 600 Z" fill="#295d3e"/>
+    <path d="M645 600 C 625 460, 670 330, 650 180 C 678 330, 658 460, 682 600 Z" fill="#235437"/>
+    <path d="M690 600 C 685 470, 740 360, 725 230 C 755 360, 718 470, 728 600 Z" fill="#1b432b"/>
+  </g>
+
+  <!-- Substrate river pebbles -->
+  <g fill="#2b2620" stroke="#474036" stroke-width="1.5">
+    <ellipse cx="95" cy="575" rx="52" ry="18" fill="#3a332b"/>
+    <ellipse cx="215" cy="580" rx="68" ry="20" fill="#2f2922"/>
+    <ellipse cx="355" cy="582" rx="75" ry="19" fill="#3e362d"/>
+    <ellipse cx="515" cy="578" rx="80" ry="21" fill="#312b24"/>
+    <ellipse cx="660" cy="576" rx="65" ry="19" fill="#3c352d"/>
+    <ellipse cx="755" cy="584" rx="55" ry="16" fill="#2c2721"/>
+  </g>
+
+  <!-- Foreground Vallisneria blades -->
+  <g>
+    <path d="M72 600 C 50 470, 88 330, 66 205 C 98 330, 82 470, 108 600 Z" fill="url(#leafGrad)" opacity="0.88"/>
+    <path d="M608 600 C 590 485, 622 385, 602 275 C 632 385, 622 485, 642 600 Z" fill="url(#leafGrad)" opacity="0.82"/>
+  </g>
+
+  <!-- Subtle bubbles -->
+  <g fill="#d5f3f0" fill-opacity="0.35">
+    <circle cx="568" cy="235" r="3.5"/>
+    <circle cx="585" cy="195" r="2.2"/>
+    <circle cx="552" cy="160" r="4"/>
+    <circle cx="240" cy="215" r="2.5"/>
+    <circle cx="255" cy="172" r="3.2"/>
+  </g>
+
+  <!-- Black Sailfin Molly (Hero Subject facing right) -->
+  <g transform="translate(405, 305)">
+    <!-- Soft water shadow behind fish -->
+    <ellipse cx="-10" cy="10" rx="195" ry="95" fill="#001615" fill-opacity="0.32"/>
+
+    <!-- Majestic Tall Dorsal Sailfin -->
+    <path d="M -98 -28 C -106 -112, -55 -134, 18 -118 C 52 -110, 65 -78, 52 -42 L -20 -34 Z"
+          fill="url(#sailFin)" stroke="#5b6f72" stroke-width="1.5"/>
+    <!-- Dorsal fin rays & pearl speckles -->
+    <g stroke="#4f6467" stroke-width="1.2" opacity="0.65">
+      <line x1="-80" y1="-34" x2="-82" y2="-104"/>
+      <line x1="-58" y1="-35" x2="-55" y2="-116"/>
+      <line x1="-35" y1="-36" x2="-28" y2="-119"/>
+      <line x1="-12" y1="-37" x2="0" y2="-116"/>
+      <line x1="12" y1="-38" x2="26" y2="-106"/>
+      <line x1="34" y1="-40" x2="45" y2="-86"/>
+    </g>
+    <g fill="#98d1cc" fill-opacity="0.55">
+      <circle cx="-68" cy="-78" r="2.3"/>
+      <circle cx="-42" cy="-94" r="2.5"/>
+      <circle cx="-16" cy="-72" r="2.2"/>
+      <circle cx="8" cy="-92" r="2.6"/>
+      <circle cx="26" cy="-68" r="2"/>
+      <circle cx="-52" cy="-58" r="2"/>
+    </g>
+
+    <!-- Broad Caudal (Tail) Fin -->
+    <path d="M -135 -18 C -192 -52, -238 -62, -252 -48 C -234 -16, -234 16, -252 48 C -238 62, -192 52, -135 18 Z"
+          fill="url(#sailFin)" stroke="#5b6f72" stroke-width="1.5"/>
+    <g stroke="#4e6164" stroke-width="1.2" opacity="0.6">
+      <line x1="-145" y1="-10" x2="-238" y2="-38"/>
+      <line x1="-145" y1="-3" x2="-242" y2="-15"/>
+      <line x1="-145" y1="3" x2="-242" y2="15"/>
+      <line x1="-145" y1="10" x2="-238" y2="38"/>
+    </g>
+
+    <!-- Anal & Pelvic Fins -->
+    <path d="M -68 38 C -75 74, -46 82, -26 62 L -25 36 Z" fill="#171e20" stroke="#4f6164" stroke-width="1.2"/>
+    <path d="M 10 42 C 2 68, 25 74, 38 56 L 34 38 Z" fill="#171e20" stroke="#4f6164" stroke-width="1.2"/>
+
+    <!-- Sleek Velvet Black Body -->
+    <path d="M -146 -12 C -115 -34, -55 -48, 22 -48 C 82 -48, 138 -25, 168 -4 C 175 1, 175 7, 166 13 C 135 35, 82 48, 18 48 C -56 48, -112 34, -146 12 Z"
+          fill="url(#mollyBody)" stroke="#4c5c5f" stroke-width="1.5"/>
+
+    <!-- Iridescent subtle belly sheen -->
+    <path d="M -115 16 C -60 40, 28 44, 132 16 C 85 36, -30 44, -115 16 Z" fill="url(#mollyBelly)" opacity="0.5"/>
+
+    <!-- Subtle scale shimmer spots -->
+    <g fill="#85bdb8" fill-opacity="0.28">
+      <circle cx="-35" cy="-12" r="2.2"/>
+      <circle cx="-12" cy="-18" r="2.2"/>
+      <circle cx="14" cy="-14" r="2.2"/>
+      <circle cx="38" cy="-18" r="2.2"/>
+      <circle cx="62" cy="-12" r="2"/>
+      <circle cx="-22" cy="4" r="2"/>
+      <circle cx="6" cy="2" r="2.2"/>
+      <circle cx="32" cy="5" r="2"/>
+    </g>
+
+    <!-- Pectoral Fin -->
+    <path d="M 72 6 C 44 12, 32 32, 44 42 C 58 46, 82 32, 86 14 Z"
+          fill="#2a3538" fill-opacity="0.8" stroke="#62787b" stroke-width="1.1"/>
+
+    <!-- Eye & Gill Curve -->
+    <path d="M 96 -28 C 82 -10, 82 14, 96 28" fill="none" stroke="#3c4b4e" stroke-width="2"/>
+    <circle cx="128" cy="-8" r="12" fill="#d9e6e4"/>
+    <circle cx="130" cy="-8" r="7.5" fill="#060809"/>
+    <circle cx="133" cy="-11" r="2.6" fill="#ffffff"/>
+  </g>
+</svg>

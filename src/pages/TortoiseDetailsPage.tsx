@@ -1,12 +1,20 @@
 import React from 'react';
-import { ArrowLeft, MessageCircle, ShieldAlert, Sun, Thermometer, Waves } from 'lucide-react';
+import { ArrowLeft, Heart, MessageCircle, ShieldAlert, Sun } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { buildWhatsAppUrl } from '../data/catalog';
 import { ResilientImage } from '../components/ResilientImage';
 
 export const TortoiseDetailsPage: React.FC = () => {
-  const { lang, selectedTortoiseId, getTortoiseById, navigate } = useStore();
+  const {
+    lang,
+    selectedTortoiseId,
+    getTortoiseById,
+    navigate,
+    isWishlisted,
+    toggleWishlist,
+  } = useStore();
   const tortoise = getTortoiseById(selectedTortoiseId);
+  const saved = isWishlisted('tortoise', tortoise.id);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-12">
@@ -30,6 +38,18 @@ export const TortoiseDetailsPage: React.FC = () => {
               alt={tortoise.name[lang]}
               className="w-full h-full object-cover"
             />
+          </div>
+          <div className="bg-surface-container-low rounded-2xl p-4 border border-outline-variant/20 flex items-center justify-between gap-4 text-xs">
+            <span className="font-semibold text-on-surface-variant">
+              {lang === 'ar' ? 'التربية والتجهيزات البرية تبدأ بالإضاءة والحرارة السليمة' : 'Proper UVB & thermal gradients are essential before adoption'}
+            </span>
+            <button
+              type="button"
+              onClick={() => navigate('accessories')}
+              className="font-bold text-secondary hover:underline shrink-0 cursor-pointer"
+            >
+              {lang === 'ar' ? 'مستلزمات السلاحف' : 'Tortoise Gear →'}
+            </button>
           </div>
         </div>
 
@@ -91,10 +111,12 @@ export const TortoiseDetailsPage: React.FC = () => {
             </p>
           </div>
 
-          {/* Inquiry CTA */}
-          <div className="flex flex-wrap items-center gap-4 pt-2">
+          {/* Inquiry CTA + Wishlist Toggle */}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
             <a
-              href={buildWhatsAppUrl(`Hello Bird Lovers Al Hofuf! I would like to inquire about availability and habitat setup for ${tortoise.name.en} (${tortoise.scientificName}).`)}
+              href={buildWhatsAppUrl(
+                `Hello Bird Lovers Al Hofuf! I would like to inquire about availability and habitat setup for ${tortoise.name.en} (${tortoise.scientificName}).`
+              )}
               target="_blank"
               rel="noopener noreferrer"
               className="flex-1 bg-secondary hover:bg-secondary-container text-on-secondary font-bold py-4 px-8 rounded-full text-sm transition-colors shadow-sm inline-flex items-center justify-center gap-2"
@@ -102,6 +124,27 @@ export const TortoiseDetailsPage: React.FC = () => {
               <MessageCircle className="w-5 h-5" />
               <span>{lang === 'ar' ? 'استفسار عن التوفر عبر واتساب' : 'Inquire Availability via WhatsApp'}</span>
             </a>
+
+            <button
+              type="button"
+              onClick={() => toggleWishlist('tortoise', tortoise.id)}
+              className={`px-6 py-4 rounded-full font-bold border text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+                saved
+                  ? 'bg-secondary-fixed text-secondary border-secondary/35'
+                  : 'bg-surface-container-low text-primary border-outline-variant/50 hover:border-secondary'
+              }`}
+            >
+              <Heart className={`w-4 h-4 ${saved ? 'fill-secondary' : ''}`} />
+              <span>
+                {saved
+                  ? lang === 'ar'
+                    ? 'محفوظ بالمفضلة'
+                    : 'Saved'
+                  : lang === 'ar'
+                  ? 'أضف للمفضلة'
+                  : 'Save to Wishlist'}
+              </span>
+            </button>
           </div>
         </div>
       </div>

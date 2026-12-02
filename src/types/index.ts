@@ -1,5 +1,7 @@
 export type Language = 'en' | 'ar';
 
+export type AnimalKind = 'bird' | 'fish' | 'tortoise';
+
 export type PageRoute =
   | 'home'
   | 'shop-all'
@@ -121,6 +123,7 @@ export interface ProductItem {
   id: string;
   slug: string;
   name: BilingualText;
+  animalType: AnimalKind;
   category: ProductCategory;
   categoryLabel: BilingualText;
   price: number;
@@ -156,7 +159,7 @@ export interface CartItem {
 }
 
 export interface WishlistEntry {
-  kind: 'bird' | 'product';
+  kind: AnimalKind | 'product';
   id: string;
 }
 
