@@ -2,10 +2,14 @@ import React, { createContext, useContext, useEffect, useMemo, useState } from '
 import {
   BIRDS_CATALOG,
   PRODUCTS_CATALOG,
+  FISH_CATALOG,
+  TORTOISE_CATALOG,
   formatSar,
 } from '../data/catalog';
 import {
   BirdItem,
+  FishItem,
+  TortoiseItem,
   CartItem,
   FulfillmentMethod,
   Language,
@@ -28,6 +32,8 @@ interface StoreContextValue {
     nextRoute: PageRoute,
     options?: {
       birdId?: string;
+      fishId?: string;
+      tortoiseId?: string;
       productId?: string;
       shopCategory?: ProductCategory | 'all';
     }
@@ -84,7 +90,11 @@ interface StoreContextValue {
 
   // Helpers
   getBirdById: (id: string) => BirdItem;
+  getFishById: (id: string) => FishItem;
+  getTortoiseById: (id: string) => TortoiseItem;
   getProductById: (id: string) => ProductItem;
+  selectedFishId: string;
+  selectedTortoiseId: string;
 }
 
 const STORAGE_KEYS = {
@@ -144,6 +154,8 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const [route, setRoute] = useState<PageRoute>('home');
   const [selectedBirdId, setSelectedBirdId] = useState<string>('scarlet-macaw');
+  const [selectedFishId, setSelectedFishId] = useState<string>('guppy-fancy');
+  const [selectedTortoiseId, setSelectedTortoiseId] = useState<string>('hermanns-tortoise');
   const [selectedProductId, setSelectedProductId] = useState<string>('brass-dome-aviary-cage');
   const [shopCategoryFilter, setShopCategoryFilter] = useState<ProductCategory | 'all'>('all');
 
@@ -231,12 +243,24 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const getBirdById = (id: string): BirdItem =>
     BIRDS_CATALOG.find((b) => b.id === id) ?? BIRDS_CATALOG[0];
 
+  const getFishById = (id: string): FishItem =>
+    FISH_CATALOG.find((f) => f.id === id) ?? FISH_CATALOG[0];
+
+  const getTortoiseById = (id: string): TortoiseItem =>
+    TORTOISE_CATALOG.find((t) => t.id === id) ?? TORTOISE_CATALOG[0];
+
   const getProductById = (id: string): ProductItem =>
     PRODUCTS_CATALOG.find((p) => p.id === id) ?? PRODUCTS_CATALOG[0];
 
   const navigate: StoreContextValue['navigate'] = (nextRoute, options) => {
     if (options?.birdId) {
       setSelectedBirdId(options.birdId);
+    }
+    if (options?.fishId) {
+      setSelectedFishId(options.fishId);
+    }
+    if (options?.tortoiseId) {
+      setSelectedTortoiseId(options.tortoiseId);
     }
     if (options?.productId) {
       setSelectedProductId(options.productId);
@@ -491,7 +515,11 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     toastMessage,
     showToast,
     getBirdById,
+    getFishById,
+    getTortoiseById,
     getProductById,
+    selectedFishId,
+    selectedTortoiseId,
   };
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

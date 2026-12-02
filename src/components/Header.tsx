@@ -25,10 +25,14 @@ export const Header: React.FC = () => {
 
   const navItems: { route: PageRoute; labelEn: string; labelAr: string }[] = [
     { route: 'home', labelEn: 'Home', labelAr: 'الرئيسية' },
-    { route: 'shop-all', labelEn: 'Shop All', labelAr: 'تصفح المتجر' },
-    { route: 'birds-collection', labelEn: 'Birds Collection', labelAr: 'تشكيلة الطيور' },
+    { route: 'birds-collection', labelEn: 'Birds', labelAr: 'الطيور' },
+    { route: 'small-fish-collection', labelEn: 'Small Fish', labelAr: 'أسماك الزينة' },
+    { route: 'tortoise-collection', labelEn: 'Tortoises', labelAr: 'السلاحف' },
+    { route: 'food-nutrition', labelEn: 'Nutrition', labelAr: 'التغذية' },
+    { route: 'accessories', labelEn: 'Accessories', labelAr: 'المستلزمات' },
+    { route: 'pet-care', labelEn: 'Pet Care', labelAr: 'رعاية الحيوان' },
     { route: 'about-us', labelEn: 'About Us', labelAr: 'من نحن' },
-    { route: 'contact-us', labelEn: 'Contact Us', labelAr: 'تواصل معنا' },
+    { route: 'contact-us', labelEn: 'Contact', labelAr: 'تواصل معنا' },
   ];
 
   const handleNav = (target: PageRoute) => {

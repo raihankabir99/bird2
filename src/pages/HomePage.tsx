@@ -255,40 +255,40 @@ export const HomePage: React.FC = () => {
           <div className="md:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
             <button
               type="button"
-              onClick={() => navigate('shop-all', { shopCategory: 'cages' })}
+              onClick={() => navigate('small-fish-collection')}
               className="group relative rounded-3xl overflow-hidden aspect-[4/3] sm:aspect-auto bg-surface-container-low text-start cursor-pointer shadow-sm"
             >
               <ResilientImage
-                src={ASSETS.aviaryCage}
-                alt={lang === 'ar' ? 'الأقفاص الفاخرة' : 'Aviaries & Cages'}
+                src={ASSETS.sunConure}
+                alt={lang === 'ar' ? 'أسماك الزينة الصغيرة' : 'Small Aquarium Fish'}
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-on-surface/80 via-transparent to-transparent p-5 flex flex-col justify-end text-on-primary">
                 <h3 className="font-serif-display text-xl font-bold">
-                  {lang === 'ar' ? 'الأقفاص والموائل' : 'Teak & Brass Aviaries'}
+                  {lang === 'ar' ? 'أسماك الزينة' : 'Small Aquarium Fish'}
                 </h3>
                 <p className="text-xs text-surface-container-low/90 mt-1">
-                  {lang === 'ar' ? 'أقفاص ومناضد وحقائب تنقل' : 'Sanctuaries & travel carriers'}
+                  {lang === 'ar' ? 'جوبي، تترا، مولي وبيتا' : 'Guppies, tetras, bettas'}
                 </p>
               </div>
             </button>
 
             <button
               type="button"
-              onClick={() => navigate('shop-all', { shopCategory: 'food' })}
+              onClick={() => navigate('tortoise-collection')}
               className="group relative rounded-3xl overflow-hidden aspect-[4/3] sm:aspect-auto bg-surface-container-low text-start cursor-pointer shadow-sm"
             >
               <ResilientImage
                 src={ASSETS.organicPellets}
-                alt={lang === 'ar' ? 'التغذية العضوية' : 'Organic Food & Treats'}
+                alt={lang === 'ar' ? 'السلاحف البرية' : 'Terrestrial Tortoises'}
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-on-surface/80 via-transparent to-transparent p-5 flex flex-col justify-end text-on-primary">
                 <h3 className="font-serif-display text-xl font-bold">
-                  {lang === 'ar' ? 'التغذية والمكافآت' : 'Botanical Nutrition'}
+                  {lang === 'ar' ? 'السلاحف البرية' : 'Terrestrial Tortoises'}
                 </h3>
                 <p className="text-xs text-surface-container-low/90 mt-1">
-                  {lang === 'ar' ? 'حبوب تروبيكان وبذور عضوية' : 'Organic pellets & raw nuts'}
+                  {lang === 'ar' ? 'هيرمان وسولكاتا مع إضاءة UVB' : 'Hermann’s & Sulcata'}
                 </p>
               </div>
             </button>

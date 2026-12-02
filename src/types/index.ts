@@ -5,6 +5,13 @@ export type PageRoute =
   | 'shop-all'
   | 'birds-collection'
   | 'bird-details'
+  | 'small-fish-collection'
+  | 'fish-details'
+  | 'tortoise-collection'
+  | 'tortoise-details'
+  | 'food-nutrition'
+  | 'accessories'
+  | 'pet-care'
   | 'product-details'
   | 'about-us'
   | 'contact-us'
@@ -60,6 +67,54 @@ export interface BirdItem {
     caution: BilingualText;
   };
   enrichmentReq: BilingualText;
+}
+
+export interface FishItem {
+  id: string;
+  slug: string;
+  name: BilingualText;
+  scientificName: string;
+  commonName: BilingualText;
+  category: 'livebearer' | 'tetra' | 'labyrinth';
+  adultSize: BilingualText;
+  temperament: BilingualText;
+  careLevel: BilingualText;
+  waterTemp: BilingualText;
+  phRange: string;
+  minTankSize: BilingualText;
+  schooling: BilingualText;
+  diet: BilingualText;
+  compatibilityNotes: BilingualText;
+  shortDesc: BilingualText;
+  fullDesc: BilingualText;
+  image: string;
+  gallery: {
+    image: string;
+    caption: BilingualText;
+  }[];
+}
+
+export interface TortoiseItem {
+  id: string;
+  slug: string;
+  name: BilingualText;
+  scientificName: string;
+  adultSize: BilingualText;
+  lifespan: BilingualText;
+  temperament: BilingualText;
+  diet: BilingualText;
+  temperature: BilingualText;
+  uvbRequirement: BilingualText;
+  humidity: BilingualText;
+  habitatReq: BilingualText;
+  legalNotice: BilingualText;
+  shortDesc: BilingualText;
+  fullDesc: BilingualText;
+  image: string;
+  gallery: {
+    image: string;
+    caption: BilingualText;
+  }[];
 }
 
 export interface ProductItem {

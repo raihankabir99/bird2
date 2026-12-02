@@ -67,41 +67,55 @@ export const Footer: React.FC = () => {
               <li>
                 <button
                   type="button"
-                  data-path="birds-collection"
                   onClick={() => navigate('birds-collection')}
                   className="hover:text-on-primary transition-colors cursor-pointer text-start"
                 >
-                  {lang === 'ar' ? 'تشكيلة الطيور' : 'Birds Collection'}
+                  {lang === 'ar' ? 'الطيور الاستوائية' : 'Birds Collection'}
                 </button>
               </li>
               <li>
                 <button
                   type="button"
-                  data-path="shop-all"
-                  onClick={() => navigate('shop-all')}
+                  onClick={() => navigate('small-fish-collection')}
                   className="hover:text-on-primary transition-colors cursor-pointer text-start"
                 >
-                  {lang === 'ar' ? 'المتجر الشامل' : 'Shop All Supplies'}
+                  {lang === 'ar' ? 'أسماك الزينة' : 'Small Aquarium Fish'}
                 </button>
               </li>
               <li>
                 <button
                   type="button"
-                  data-path="wishlist"
-                  onClick={() => navigate('wishlist')}
+                  onClick={() => navigate('tortoise-collection')}
                   className="hover:text-on-primary transition-colors cursor-pointer text-start"
                 >
-                  {lang === 'ar' ? 'قائمة المفضلة' : 'Saved Wishlist'}
+                  {lang === 'ar' ? 'السلاحف البرية' : 'Terrestrial Tortoises'}
                 </button>
               </li>
               <li>
                 <button
                   type="button"
-                  data-path="cart"
-                  onClick={() => navigate('cart')}
+                  onClick={() => navigate('food-nutrition')}
                   className="hover:text-on-primary transition-colors cursor-pointer text-start"
                 >
-                  {lang === 'ar' ? 'سلة المشتريات' : 'Shopping Bag'}
+                  {lang === 'ar' ? 'التغذية والعلف' : 'Food & Nutrition'}
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => navigate('accessories')}
+                  className="hover:text-on-primary transition-colors cursor-pointer text-start"
+                >
+                  {lang === 'ar' ? 'المستلزمات والموائل' : 'Habitats & Accessories'}
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => navigate('pet-care')}
+                  className="hover:text-on-primary transition-colors cursor-pointer text-start"
+                >
+                  {lang === 'ar' ? 'مركز الرعاية' : 'Pet Care Knowledge'}
                 </button>
               </li>
             </ul>

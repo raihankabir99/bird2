@@ -9,6 +9,13 @@ import { SearchModal } from './components/SearchModal';
 import { HomePage } from './pages/HomePage';
 import { BirdsCollectionPage } from './pages/BirdsCollectionPage';
 import { BirdDetailsPage } from './pages/BirdDetailsPage';
+import { SmallFishCollectionPage } from './pages/SmallFishCollectionPage';
+import { FishDetailsPage } from './pages/FishDetailsPage';
+import { TortoiseCollectionPage } from './pages/TortoiseCollectionPage';
+import { TortoiseDetailsPage } from './pages/TortoiseDetailsPage';
+import { FoodNutritionPage } from './pages/FoodNutritionPage';
+import { AccessoriesPage } from './pages/AccessoriesPage';
+import { PetCarePage } from './pages/PetCarePage';
 import { ShopAllPage } from './pages/ShopAllPage';
 import { ProductDetailsPage } from './pages/ProductDetailsPage';
 import { AboutUsPage } from './pages/AboutUsPage';
@@ -27,6 +34,20 @@ const AppShell: React.FC = () => {
         return <BirdsCollectionPage />;
       case 'bird-details':
         return <BirdDetailsPage />;
+      case 'small-fish-collection':
+        return <SmallFishCollectionPage />;
+      case 'fish-details':
+        return <FishDetailsPage />;
+      case 'tortoise-collection':
+        return <TortoiseCollectionPage />;
+      case 'tortoise-details':
+        return <TortoiseDetailsPage />;
+      case 'food-nutrition':
+        return <FoodNutritionPage />;
+      case 'accessories':
+        return <AccessoriesPage />;
+      case 'pet-care':
+        return <PetCarePage />;
       case 'shop-all':
         return <ShopAllPage />;
       case 'product-details':
@@ -55,7 +76,7 @@ const AppShell: React.FC = () => {
       {/* Floating WhatsApp Concierge Pill */}
       <a
         href={buildWhatsAppUrl(
-          'Hello Bird Lovers Al Hofuf! I would like quick assistance with a bird or supply order.'
+          'Hello Bird Lovers Al Hofuf! I would like quick assistance with a bird, fish, or tortoise order.'
         )}
         target="_blank"
         rel="noopener noreferrer"

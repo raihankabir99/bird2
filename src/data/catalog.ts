@@ -1,4 +1,4 @@
-import { BirdItem, ProductItem } from '../types';
+import { BirdItem, FishItem, TortoiseItem, ProductItem } from '../types';
 
 export const ASSETS = {
   scarletMacaw: '/src/assets/images/hero_scarlet_macaw_1795861701782.jpg',
@@ -981,6 +981,294 @@ export const PRODUCTS_CATALOG: ProductItem[] = [
       {
         label: { en: 'Color', ar: 'اللون' },
         value: { en: 'Signature Al Ahsa Deep Teal', ar: 'تيل الأحساء الداكن' },
+      },
+    ],
+  },
+];
+
+export const FISH_CATALOG: FishItem[] = [
+  {
+    id: 'guppy-fancy',
+    slug: 'fancy-guppy',
+    name: { en: 'Fancy Guppy', ar: 'جوبي فانسيز' },
+    scientificName: 'Poecilia reticulata',
+    commonName: { en: 'Rainbow Guppy', ar: 'سمكة الجوبي الملونة' },
+    category: 'livebearer',
+    adultSize: { en: '4 – 6 cm', ar: '4 – 6 سم' },
+    temperament: { en: 'Peaceful & Active', ar: 'مسالم ونشيط' },
+    careLevel: { en: 'Easy (Beginner Friendly)', ar: 'سهل (مناسب للمبتدئين)' },
+    waterTemp: { en: '22°C – 28°C', ar: '22°م – 28°م' },
+    phRange: '7.0 – 8.0',
+    minTankSize: { en: '40 Liters', ar: '40 لتر' },
+    schooling: { en: 'Keep in groups (1 male to 2 females)', ar: 'تفضل في مجموعات (ذكر لكل أنثيين)' },
+    diet: { en: 'Flakes, Micro Pellets & Artemia', ar: 'رقائق، حبيبات دقيقة وبربايا' },
+    compatibilityNotes: {
+      en: 'Extremely peaceful community fish. Avoid fin-nipping tankmates like aggressive tetras or barbs.',
+      ar: 'سمكة مجتمع سلمية للغاية. تجنب الأسماك التي تقرض الزعانف.',
+    },
+    shortDesc: {
+      en: 'Vibrant, flowing tails with endless iridescent color variations.',
+      ar: 'ذيل منسدل بألوان براقة ومتنوعة، نشيط ومبهج في الحوض.',
+    },
+    fullDesc: {
+      en: 'Bred in pristine conditions, our fancy guppies bring sparkling energy and stunning color displays to planted freshwater aquariums.',
+      ar: 'مُرباة بعناية في مياه نقية، تضفي أسماك الجوبي بهجة وحيوية وألواناً خلابة على أحواض الأسماك المزروعة.',
+    },
+    image: ASSETS.scarletMacaw,
+    gallery: [
+      {
+        image: ASSETS.scarletMacaw,
+        caption: { en: 'Vibrant Flowing Tail', ar: 'ذيل منسدل ملون' },
+      },
+    ],
+  },
+  {
+    id: 'neon-tetra',
+    slug: 'neon-tetra',
+    name: { en: 'Neon Tetra', ar: 'نيون تترا' },
+    scientificName: 'Paracheirodon innesi',
+    commonName: { en: 'Blue & Red Neon Tetra', ar: 'النيون تترا الأزرق والأحمر' },
+    category: 'tetra',
+    adultSize: { en: '3 – 4 cm', ar: '3 – 4 سم' },
+    temperament: { en: 'Peaceful Schooling', ar: 'مسالم وسابح في أسراب' },
+    careLevel: { en: 'Easy', ar: 'سهل' },
+    waterTemp: { en: '20°C – 26°C', ar: '20°م – 26°م' },
+    phRange: '6.0 – 7.0',
+    minTankSize: { en: '60 Liters', ar: '60 لتر' },
+    schooling: { en: 'Schooling fish (minimum 6+ individuals)', ar: 'أسماك أسراب (حد أدنى 6 سمكات)' },
+    diet: { en: 'Micro flakes, daphnia & crushed spirulina', ar: 'رقائق دقيقة، دافنيا وسبيرولينا مطحونة' },
+    compatibilityNotes: {
+      en: 'Must be kept in schools of 6 or more. Peaceful with all small community fish and dwarf shrimp.',
+      ar: 'يجب تربيتها في أسراب من 6 سمكات أو أكثر. مسالمة تماماً مع الأسماك الصغيرة.',
+    },
+    shortDesc: {
+      en: 'Electric blue stripe with luminous red belly, glowing in planted setups.',
+      ar: 'خط أزرق كهربائي وبطن أحمر مضيء، تتألق في الأحواض المزروعة.',
+    },
+    fullDesc: {
+      en: 'Famous for their glowing neon stripes, these schooling freshwater jewels create breathtaking synchronized movements in planted aquariums.',
+      ar: 'تتميز بخطوطها النيونية المضيئة وتتحرك بتناغم ساحر داخل أحواض النباتات الطبيعية.',
+    },
+    image: ASSETS.africanGrey,
+    gallery: [
+      {
+        image: ASSETS.africanGrey,
+        caption: { en: 'Glowing Schooling Behavior', ar: 'سلوك الأسراب المضيئة' },
+      },
+    ],
+  },
+  {
+    id: 'platy-sunburst',
+    slug: 'sunburst-platy',
+    name: { en: 'Sunburst Platy', ar: 'سمكة بلاتي صن برست' },
+    scientificName: 'Xiphophorus maculatus',
+    commonName: { en: 'Sunset Platy', ar: 'بلاتي الغروب' },
+    category: 'livebearer',
+    adultSize: { en: '5 – 7 cm', ar: '5 – 7 سم' },
+    temperament: { en: 'Hardy & Peaceful', ar: 'قوي ومسالم' },
+    careLevel: { en: 'Easy (Beginner Friendly)', ar: 'سهل (ممتاز للمبتدئين)' },
+    waterTemp: { en: '21°C – 26°C', ar: '21°م – 26°م' },
+    phRange: '7.0 – 8.2',
+    minTankSize: { en: '50 Liters', ar: '50 لتر' },
+    schooling: { en: 'Social, keep in groups', ar: 'اجتماعية، تفضل في مجموعات' },
+    diet: { en: 'Omnivorous flakes, algae wafers & vegetables', ar: 'رقائق نباتية وحيوانية، رقائق الطحالب وخضروات' },
+    compatibilityNotes: {
+      en: 'Very adaptable and peaceful community resident. Great with live plants.',
+      ar: 'متكيفة جداً ومسالمة مع كافة أسماك المجتمع. ممتازة مع النباتات الحية.',
+    },
+    shortDesc: {
+      en: 'Warm golden-orange gradients bringing perpetual sunshine to your tank.',
+      ar: 'تدرجات برتقالية وذهبية دافئة تضفي بهجة على حوض الأسماك.',
+    },
+    fullDesc: {
+      en: 'Active, robust, and peaceful, platies graze happily on algae and readily accept a balanced flake diet.',
+      ar: 'نشيطة وقوية ومسالمة، تتغذى بنشاط وتضفي حيوية مستمرة على الحوض.',
+    },
+    image: ASSETS.sunConure,
+    gallery: [
+      {
+        image: ASSETS.sunConure,
+        caption: { en: 'Golden Sunset Scales', ar: 'قشور ذهبية براقة' },
+      },
+    ],
+  },
+  {
+    id: 'common-molly',
+    slug: 'black-sailfin-molly',
+    name: { en: 'Black Sailfin Molly', ar: 'سمكة مولي السوداء الشراعية' },
+    scientificName: 'Poecilia sphenops',
+    commonName: { en: 'Obsidian Molly', ar: 'مولي أسود فاحم' },
+    category: 'livebearer',
+    adultSize: { en: '6 – 10 cm', ar: '6 – 10 سم' },
+    temperament: { en: 'Active & Social', ar: 'نشيط واجتماعي' },
+    careLevel: { en: 'Easy', ar: 'سهل' },
+    waterTemp: { en: '24°C – 28°C', ar: '24°م – 28°م' },
+    phRange: '7.5 – 8.5',
+    minTankSize: { en: '75 Liters', ar: '75 لتر' },
+    schooling: { en: 'Best in small groups', ar: 'أفضل في مجموعات صغيرة' },
+    diet: { en: 'Algae flakes, spirulina & blanched veggies', ar: 'رقائق الطحالب، سبيرولينا وخضروات مسلوقة' },
+    compatibilityNotes: {
+      en: 'Enjoys slightly hard water and vegetable matter in diet. Peaceful community fish.',
+      ar: 'تحب المياه الصلبة قليلاً والخضروات في طعامها. سمكة مجتمع سلمية.',
+    },
+    shortDesc: {
+      en: 'Sleek velvet black body with graceful dorsal fin sweeps.',
+      ar: 'جسم أسود مخملي أنيق مع زعنفة ظهرية شراعية رائعة.',
+    },
+    fullDesc: {
+      en: 'A striking contrast in any aquarium, our black mollies thrive in clean, well-filtered water with algae grazing opportunities.',
+      ar: 'تضفي تميزاً بصرياً رائعاً في الحوض، وتزدهر في المياه النقية والمفلترة جيداً.',
+    },
+    image: ASSETS.aviaryCage,
+    gallery: [
+      {
+        image: ASSETS.aviaryCage,
+        caption: { en: 'Velvet Black Fins', ar: 'زعانف سوداء مخملية' },
+      },
+    ],
+  },
+  {
+    id: 'harlequin-rasbora',
+    slug: 'harlequin-rasbora',
+    name: { en: 'Harlequin Rasbora', ar: 'هارلكوين راسبورا' },
+    scientificName: 'Trigonostigma heteromorpha',
+    commonName: { en: 'Triangle Rasbora', ar: 'راسبورا المثلث الأسود' },
+    category: 'tetra',
+    adultSize: { en: '4 – 5 cm', ar: '4 – 5 سم' },
+    temperament: { en: 'Peaceful Shoaling', ar: 'مسالم ومحب للأسراب' },
+    careLevel: { en: 'Easy', ar: 'سهل' },
+    waterTemp: { en: '22°C – 26°C', ar: '22°م – 26°م' },
+    phRange: '6.0 – 7.5',
+    minTankSize: { en: '60 Liters', ar: '60 لتر' },
+    schooling: { en: 'Shoaling species (6+ recommended)', ar: 'تفضل في أسراب (6 سمكات فأكثر)' },
+    diet: { en: 'Quality flakes, micro pellets & frozen cyclops', ar: 'رقائق عالية الجودة، حبيبات دقيقة وسيكلوبس مجمد' },
+    compatibilityNotes: {
+      en: 'Exceptional peaceful community fish. Look stunning against dark substrate and green plants.',
+      ar: 'سمكة مجتمع ممتازة وسلمية للغاية. تبدو مذهلة مع النباتات الخضراء.',
+    },
+    shortDesc: {
+      en: 'Copper-pink body marked with a distinct midnight triangle wedge.',
+      ar: 'جسم نحاسي وردي مميز بعلامة مثلثية سوداء دقيقة.',
+    },
+    fullDesc: {
+      en: 'Known for their striking triangular black patches, harlequin rasboras swim in synchronized schools, adding elegance to planted aquascapes.',
+      ar: 'تتميز بعلاماتها المثلثية الرائعة وتسبح في أسراب متناسقة تضفي رونقاً على الحوض المزروع.',
+    },
+    image: ASSETS.organicPellets,
+    gallery: [
+      {
+        image: ASSETS.organicPellets,
+        caption: { en: 'Copper & Midnight Markings', ar: 'علامات نحاسية وسوداء' },
+      },
+    ],
+  },
+  {
+    id: 'betta-splendens',
+    slug: 'crown-tail-betta',
+    name: { en: 'Crown Tail Betta', ar: 'سيامي كراون تيل (بيتا)' },
+    scientificName: 'Betta splendens',
+    commonName: { en: 'Siamese Fighting Fish', ar: 'سمكة المقاتل السيامي' },
+    category: 'labyrinth',
+    adultSize: { en: '5 – 6 cm', ar: '5 – 6 سم' },
+    temperament: { en: 'Solitary & Territorial', ar: 'انفرادي وإقليمي (يُربي منفردأ)' },
+    careLevel: { en: 'Moderate', ar: 'متوسط العناية' },
+    waterTemp: { en: '24°C – 27°C', ar: '24°م – 27°م' },
+    phRange: '6.5 – 7.5',
+    minTankSize: { en: '20 Liters (Dedicated)', ar: '20 لتر (حوض مخصص مستقل)' },
+    schooling: { en: 'Solitary only — do not house males together', ar: 'فردي حصرياً — لا تجمع ذكرين معاً' },
+    diet: { en: 'Betta pellets, bloodworms & brine shrimp', ar: 'حبيبات بيتا مخصصة، دود الرز وارتيميا' },
+    compatibilityNotes: {
+      en: '⚠️ IMPORTANT: Males must be housed ALONE. Do not keep with fin-nippers or other male bettas. Peaceful with snail or shrimp tankmates.',
+      ar: '⚠️ هام: يجب تربية الذكور منفردة تماماً. لا توضع مع ذكور أخرى أو أسماك تقرض الزعانف.',
+    },
+    shortDesc: {
+      en: 'Majestic crown-ray fins with royal crimson and metallic sapphire hues.',
+      ar: 'زعانف شوكية ملكية فاخرة بألوان قرمزية وياقوتية براقة.',
+    },
+    fullDesc: {
+      en: 'The crown jewel of nano aquariums. Requires a heated, gently filtered solitary tank with resting broad leaves.',
+      ar: 'جوهرة الأحواض الصغيرة. تتطلب حوضاً دافئاً ومفلزاً بهدوء مع أوراق نباتية واسعة للاستراحة.',
+    },
+    image: ASSETS.boutiqueInterior,
+    gallery: [
+      {
+        image: ASSETS.boutiqueInterior,
+        caption: { en: 'Regal Crown Tail Display', ar: 'استعراض الزعانف الملكية' },
+      },
+    ],
+  },
+];
+
+export const TORTOISE_CATALOG: TortoiseItem[] = [
+  {
+    id: 'hermanns-tortoise',
+    slug: 'hermanns-tortoise',
+    name: { en: "Hermann's Tortoise", ar: 'سلحفاة هيرمان البرية' },
+    scientificName: 'Testudo hermanni',
+    adultSize: { en: '15 – 20 cm (Adult)', ar: '15 – 20 سم (بالغة)' },
+    lifespan: { en: '50 – 75+ Years', ar: '50 – 75+ سنة' },
+    temperament: { en: 'Gentle, Active & Curious', ar: 'لطيفة، نشطة وفضولية' },
+    diet: { en: 'Wild weeds, dandelion, clover & dark leafy greens', ar: 'أعشاب برية، هندبا، برسيم وخضروات داكنة' },
+    temperature: { en: 'Basking spot 32°C – 35°C, ambient 24°C', ar: 'منطقة التشمس 32°م – 35°م، المحيط 24°م' },
+    uvbRequirement: { en: 'High Output UVB 10.0 Desert Tube required', ar: 'مطلوب إضاءة UVB صحراوية عالية النقاء' },
+    humidity: { en: '40% – 60% with fresh water dish', ar: '40% – 60% مع طبق مياه عذبة ضحل' },
+    habitatReq: {
+      en: 'Spacious indoor tortoise table or outdoor secure garden enclosure with organic soil and cypress mulch substrate.',
+      ar: 'طاولة تربية واسعة داخلية أو حديقة خارجية مؤمنة بتربة عضوية طبيعية.',
+    },
+    legalNotice: {
+      en: 'Cites certified captive-bred with full documentation and microchip banding.',
+      ar: 'مُرباة قانونياً في الأسر بشهادات مصدقة ورقاقة تعريف إلكترونية.',
+    },
+    shortDesc: {
+      en: 'Charming Mediterranean herbivore with distinct yellow and black patterned carapace.',
+      ar: 'سلحفاة متوسطية ساحرة بنقوش صفراء وسوداء فريدة على الصدفة.',
+    },
+    fullDesc: {
+      en: 'Raised with expert horticultural diets and full-spectrum UVB lighting. Hermann’s tortoises make delightful, intelligent lifelong companions.',
+      ar: 'مُرباة بعناية تحت إضاءة متخصصة وأنظمة غذائية عشبية طبيعية لتمنحك رفيقاً عمره عقود طويلة.',
+    },
+    image: ASSETS.organicPellets,
+    gallery: [
+      {
+        image: ASSETS.organicPellets,
+        caption: { en: 'Distinct Carapace Patterns', ar: 'نقوش الصدفة الفريدة' },
+      },
+    ],
+  },
+  {
+    id: 'sulcata-tortoise',
+    slug: 'african-sulcata-tortoise',
+    name: { en: 'African Sulcata Tortoise', ar: 'سلحفاة السولكاتا الإفريقية العملاقة' },
+    scientificName: 'Centrochelys sulcata',
+    adultSize: { en: '35 – 75+ cm (Large Adult)', ar: '35 – 75+ سم (بالغة عملاقة)' },
+    lifespan: { en: '70 – 100+ Years', ar: '70 – 100+ سنة' },
+    temperament: { en: 'Docile, Strong & Majestic', ar: 'هادئة، قوية ومهيبة' },
+    diet: { en: 'Timothy hay, grasses, hibiscus & dandelion greens', ar: 'تبن تيموثي، أعشاب طبيعية، كركديه وأوراق الهندبا' },
+    temperature: { en: 'Basking 35°C – 38°C, never below 20°C at night', ar: 'التشمس 35°م – 38°م، لا تقل عن 20°م ليلاً' },
+    uvbRequirement: { en: 'Mercury Vapor 160W or high-intensity UVB', ar: 'مطلوب لمبة زئبق بخار عالية القدرة للإضاءة والحرارة' },
+    humidity: { en: '30% – 50% with low humidity hide box', ar: '30% – 50% مع صندوق رطوبة مخفي' },
+    habitatReq: {
+      en: 'Requires substantial indoor heated enclosure during winter and secure outdoor grazing yard in summer.',
+      ar: 'تتطلب مساحة دافئة واسعة شتاءً وحوشاً خارجياً واسعاً وآمناً للصيف.',
+    },
+    legalNotice: {
+      en: 'Captive-bred with CITES documentation. Requires committed long-term owner.',
+      ar: 'مُرباة أسراً بمستندات رسمية. تتطلب مالكاً ملتزماً برعاية طويلة الأجل.',
+    },
+    shortDesc: {
+      en: 'Magnificent African grassland dweller with golden-brown dome and prominent spurs.',
+      ar: 'سلحفاة المراعي الإفريقية المهيبة بدرع ذهبي وقوائم شوكية قوية.',
+    },
+    fullDesc: {
+      en: 'The third-largest tortoise species in the world, renowned for their gentle curiosity and impressive golden-brown textured shells.',
+      ar: 'ثالث أكبر أنواع السلاحف البرية في العالم، تتميز بشخصية هادئة ودرع ذهبي خلاب.',
+    },
+    image: ASSETS.boutiqueInterior,
+    gallery: [
+      {
+        image: ASSETS.boutiqueInterior,
+        caption: { en: 'Majestic Growth & Spurs', ar: 'نمو مهيب وقوائم قوية' },
       },
     ],
   },
