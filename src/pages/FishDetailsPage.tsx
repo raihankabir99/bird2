@@ -20,15 +20,28 @@ export const FishDetailsPage: React.FC = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-14">
-      {/* Back button */}
-      <button
-        type="button"
-        onClick={() => navigate('small-fish-collection')}
-        className="inline-flex items-center gap-2 text-xs font-bold text-primary hover:text-secondary transition-colors cursor-pointer"
-      >
-        <ArrowLeft className={`w-4 h-4 ${lang === 'ar' ? 'rotate-180' : ''}`} />
-        <span>{lang === 'ar' ? 'العودة لأسماك الزينة' : 'Back to Small Fish Sanctuary'}</span>
-      </button>
+      {/* Breadcrumb + Back button */}
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2 text-xs font-medium text-on-surface-variant">
+          <button type="button" onClick={() => navigate('home')} className="hover:text-primary cursor-pointer py-1">
+            {lang === 'ar' ? 'الرئيسية' : 'Home'}
+          </button>
+          <span aria-hidden="true">/</span>
+          <button type="button" onClick={() => navigate('small-fish-collection')} className="hover:text-primary cursor-pointer py-1">
+            {lang === 'ar' ? 'أسماك الزينة' : 'Small Fish'}
+          </button>
+          <span aria-hidden="true">/</span>
+          <span className="text-primary font-bold">{fish.name[lang]}</span>
+        </div>
+        <button
+          type="button"
+          onClick={() => navigate('small-fish-collection')}
+          className="inline-flex items-center gap-2 text-xs font-bold text-primary hover:text-secondary transition-colors cursor-pointer py-1"
+        >
+          <ArrowLeft className={`w-4 h-4 ${lang === 'ar' ? 'rotate-180' : ''}`} aria-hidden="true" />
+          <span>{lang === 'ar' ? 'العودة لأسماك الزينة' : 'Back to Small Fish Sanctuary'}</span>
+        </button>
+      </nav>
 
       {/* Hero Details Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
@@ -37,6 +50,7 @@ export const FishDetailsPage: React.FC = () => {
           <div className="rounded-[32px] overflow-hidden aspect-[4/3] bg-surface-container border border-outline-variant/30 shadow-sm">
             <ResilientImage
               src={fish.image}
+              priority
               alt={fish.name[lang]}
               className="w-full h-full object-cover"
             />

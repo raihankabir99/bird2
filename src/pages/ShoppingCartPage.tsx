@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   CheckCircle2,
   Heart,
@@ -51,8 +51,19 @@ export const ShoppingCartPage: React.FC = () => {
   const [customerName, setCustomerName] = useState('');
   const [phone, setPhone] = useState('');
   const [city, setCity] = useState('Al Hofuf, Al Ahsa');
-  const [paymentMethod, setPaymentMethod] = useState('MADA');
+  const [paymentMethod, setPaymentMethod] = useState('Cash on Delivery');
   const [confirmedReceipt, setConfirmedReceipt] = useState(false);
+  const [submittedItemsText, setSubmittedItemsText] = useState('');
+  const [formError, setFormError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!checkoutOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setCheckoutOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [checkoutOpen]);
 
   const freeThreshold = 250;
   const remainingForFree = Math.max(0, freeThreshold - cartSubtotal);
@@ -92,14 +103,23 @@ Fulfillment: ${fulfillment === 'pickup' ? 'Al Hofuf Boutique Pickup' : 'Al Ahsa 
   const handleCheckoutSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!customerName.trim() || !phone.trim() || !city.trim()) {
-      showToast(
+      const msg =
         lang === 'ar'
-          ? 'يرجى إكمال الاسم ورقم الجوال والمدينة'
-          : 'Please complete your name, phone, and city.'
-      );
+          ? 'يرجى إكمال الاسم ورقم الجوال والمدينة.'
+          : 'Please complete your name, phone, and city.';
+      setFormError(msg);
+      showToast(msg);
       return;
     }
-    completeOrder({ customerName, phone, city, paymentMethod });
+    setFormError(null);
+    const itemsSummary = cart
+      .map((i) => {
+        const p = getProductById(i.productId);
+        return `${p.name.en} x${i.quantity}`;
+      })
+      .join(', ');
+    setSubmittedItemsText(itemsSummary);
+    completeOrder({ customerName: customerName.trim(), phone: phone.trim(), city: city.trim(), paymentMethod });
     setConfirmedReceipt(true);
     setCheckoutOpen(false);
   };
@@ -114,15 +134,15 @@ Fulfillment: ${fulfillment === 'pickup' ? 'Al Hofuf Boutique Pickup' : 'Al Ahsa 
           </div>
           <div className="space-y-2">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-secondary">
-              {lang === 'ar' ? 'تم تسجيل طلبك المبدئي' : 'Order Request Recorded'}
+              {lang === 'ar' ? 'تم تجهيز ملخص طلبك محلياً' : 'Order Request Prepared'}
             </p>
             <h1 className="font-serif-display text-3xl sm:text-4xl font-bold text-primary">
               {lang === 'ar' ? `شكراً لك، ${lastOrder.customerName}` : `Thank You, ${lastOrder.customerName}`}
             </h1>
-            <p className="text-sm text-on-surface-variant">
+            <p className="text-sm text-on-surface-variant max-w-lg mx-auto leading-relaxed">
               {lang === 'ar'
-                ? `مرجع الطلب #${lastOrder.orderNumber} · سيتواصل فريق الهفوف لتأكيد التوصيل والدفع`
-                : `Reference #${lastOrder.orderNumber} · Our Al Hofuf team will confirm scheduling & payment`}
+                ? `مرجع الطلب #${lastOrder.orderNumber} محفوظ في متصفحك. أرسل الطلب الآن عبر واتساب لتأكيد التوصيل والدفع مع فريق الهفوف.`
+                : `Reference #${lastOrder.orderNumber} is saved in your browser. Send this summary via WhatsApp below so our Al Hofuf team can confirm availability, scheduling, and payment.`}
             </p>
           </div>
 
@@ -156,6 +176,23 @@ Fulfillment: ${fulfillment === 'pickup' ? 'Al Hofuf Boutique Pickup' : 'Al Ahsa 
           </div>
 
           <div className="flex flex-wrap justify-center gap-3 pt-2">
+            <a
+              href={buildWhatsAppUrl(
+                `Hello Bird Lovers Al Hofuf! I prepared Order #${lastOrder.orderNumber} (${
+                  submittedItemsText || `${lastOrder.itemCount} items`
+                }) — Total: ${lastOrder.totalSar.toFixed(2)} SAR (${
+                  lastOrder.fulfillment === 'pickup' ? 'Al Hofuf Pickup' : `Delivery to ${lastOrder.city}`
+                }, Payment: ${lastOrder.paymentMethod}). Name: ${lastOrder.customerName}, Phone: ${lastOrder.phone}.${
+                  lastOrder.notes ? ` Notes: ${lastOrder.notes}` : ''
+                }`
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-secondary hover:bg-secondary-container text-on-secondary font-bold px-7 py-3 rounded-full text-sm inline-flex items-center gap-2 transition-colors"
+            >
+              <MessageSquareText className="w-4 h-4" />
+              <span>{lang === 'ar' ? 'إرسال الطلب عبر واتساب الآن' : 'Send Order via WhatsApp'}</span>
+            </a>
             <button
               type="button"
               onClick={() => {
@@ -328,25 +365,25 @@ Fulfillment: ${fulfillment === 'pickup' ? 'Al Hofuf Boutique Pickup' : 'Al Ahsa 
                         {formatSar(product.price * item.quantity, lang)}
                       </span>
 
-                      <div className="flex items-center bg-surface-container-low border border-outline-variant/40 rounded-full px-1.5 py-0.5">
+                      <div className="flex items-center bg-surface-container-low border border-outline-variant/40 rounded-full px-1 py-0.5">
                         <button
                           type="button"
                           onClick={() => updateCartQty(idx, -1)}
-                          aria-label={lang === 'ar' ? 'تقليل الكمية' : 'Decrease'}
-                          className="w-7 h-7 rounded-full hover:bg-surface-container flex items-center justify-center text-primary cursor-pointer"
+                          aria-label={lang === 'ar' ? 'تقليل الكمية' : 'Decrease quantity'}
+                          className="w-10 h-10 rounded-full hover:bg-surface-container flex items-center justify-center text-primary cursor-pointer"
                         >
-                          <Minus className="w-3.5 h-3.5" />
+                          <Minus className="w-4 h-4" />
                         </button>
-                        <span className="w-7 text-center text-xs font-bold tabular-nums text-primary">
+                        <span className="w-8 text-center text-sm font-bold tabular-nums text-primary">
                           {item.quantity}
                         </span>
                         <button
                           type="button"
                           onClick={() => updateCartQty(idx, 1)}
-                          aria-label={lang === 'ar' ? 'زيادة الكمية' : 'Increase'}
-                          className="w-7 h-7 rounded-full hover:bg-surface-container flex items-center justify-center text-primary cursor-pointer"
+                          aria-label={lang === 'ar' ? 'زيادة الكمية' : 'Increase quantity'}
+                          className="w-10 h-10 rounded-full hover:bg-surface-container flex items-center justify-center text-primary cursor-pointer"
                         >
-                          <Plus className="w-3.5 h-3.5" />
+                          <Plus className="w-4 h-4" />
                         </button>
                       </div>
                     </div>
@@ -357,9 +394,9 @@ Fulfillment: ${fulfillment === 'pickup' ? 'Al Hofuf Boutique Pickup' : 'Al Ahsa 
 
             {/* Fulfillment Selector + Care Notes */}
             <div className="bg-surface-container-low rounded-3xl p-6 border border-outline-variant/25 space-y-5">
-              <h3 className="font-serif-display text-xl font-bold text-primary">
+              <h2 className="font-serif-display text-xl font-bold text-primary">
                 {lang === 'ar' ? 'طريقة الاستلام والتوصيل' : 'Fulfillment & Care Notes'}
-              </h3>
+              </h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <button
@@ -402,10 +439,11 @@ Fulfillment: ${fulfillment === 'pickup' ? 'Al Hofuf Boutique Pickup' : 'Al Ahsa 
               </div>
 
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-primary">
+                <label htmlFor="care-notes" className="block text-xs font-bold text-primary">
                   {lang === 'ar' ? 'ملاحظات خاصة بطلبك (اختياري)' : 'Companion Care Notes (Optional)'}
                 </label>
                 <input
+                  id="care-notes"
                   type="text"
                   value={careNotes}
                   onChange={(e) => setCareNotes(e.target.value)}
@@ -429,13 +467,14 @@ Fulfillment: ${fulfillment === 'pickup' ? 'Al Hofuf Boutique Pickup' : 'Al Ahsa 
 
               {/* Promo Voucher */}
               <form onSubmit={handlePromoSubmit} className="space-y-2">
-                <label className="text-xs font-semibold text-on-surface-variant block">
+                <label htmlFor="promo-code" className="text-xs font-semibold text-on-surface-variant block">
                   {lang === 'ar'
                     ? 'قسيمة نادي الهواة (جرب ALAHSA2025)'
                     : 'Avian Club Voucher (Try ALAHSA2025)'}
                 </label>
                 <div className="flex gap-2">
                   <input
+                    id="promo-code"
                     type="text"
                     value={promoInput}
                     onChange={(e) => setPromoInput(e.target.value)}
@@ -618,7 +657,7 @@ Fulfillment: ${fulfillment === 'pickup' ? 'Al Hofuf Boutique Pickup' : 'Al Ahsa 
               type="button"
               onClick={() => setCheckoutOpen(false)}
               aria-label={lang === 'ar' ? 'إغلاق' : 'Close checkout modal'}
-              className="absolute top-5 end-5 p-2 rounded-full hover:bg-surface-container text-on-surface-variant cursor-pointer"
+              className="absolute top-4 end-4 w-11 h-11 rounded-full hover:bg-surface-container text-on-surface-variant flex items-center justify-center cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -633,14 +672,25 @@ Fulfillment: ${fulfillment === 'pickup' ? 'Al Hofuf Boutique Pickup' : 'Al Ahsa 
             </div>
 
             <form onSubmit={handleCheckoutSubmit} className="space-y-4">
+              {formError && (
+                <p role="alert" className="text-xs font-semibold text-error bg-error/10 border border-error/25 rounded-xl px-3.5 py-2.5">
+                  {formError}
+                </p>
+              )}
+
               <div className="space-y-1">
-                <label className="text-xs font-bold text-primary">
+                <label htmlFor="checkout-name" className="text-xs font-bold text-primary">
                   {lang === 'ar' ? 'الاسم الكامل' : 'Recipient Name'}
                 </label>
                 <input
+                  id="checkout-name"
                   type="text"
                   value={customerName}
-                  onChange={(e) => setCustomerName(e.target.value)}
+                  onChange={(e) => {
+                    setCustomerName(e.target.value);
+                    if (formError) setFormError(null);
+                  }}
+                  aria-invalid={Boolean(formError && !customerName.trim())}
                   placeholder={lang === 'ar' ? 'نورة الدوسري' : 'Noura Al-Dosari'}
                   className="w-full px-4 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/40 text-sm focus:outline-none focus:border-primary"
                 />
@@ -648,41 +698,51 @@ Fulfillment: ${fulfillment === 'pickup' ? 'Al Hofuf Boutique Pickup' : 'Al Ahsa 
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-primary">
+                  <label htmlFor="checkout-phone" className="text-xs font-bold text-primary">
                     {lang === 'ar' ? 'رقم الجوال' : 'Phone Number'}
                   </label>
                   <input
+                    id="checkout-phone"
                     type="tel"
                     value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
+                    onChange={(e) => {
+                      setPhone(e.target.value);
+                      if (formError) setFormError(null);
+                    }}
+                    aria-invalid={Boolean(formError && !phone.trim())}
                     placeholder="05X XXX XXXX"
                     className="w-full px-4 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/40 text-sm tabular-nums focus:outline-none focus:border-primary"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-primary">
+                  <label htmlFor="checkout-city" className="text-xs font-bold text-primary">
                     {lang === 'ar' ? 'المدينة / الحي' : 'City / District'}
                   </label>
                   <input
+                    id="checkout-city"
                     type="text"
                     value={city}
-                    onChange={(e) => setCity(e.target.value)}
+                    onChange={(e) => {
+                      setCity(e.target.value);
+                      if (formError) setFormError(null);
+                    }}
+                    aria-invalid={Boolean(formError && !city.trim())}
                     className="w-full px-4 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/40 text-sm focus:outline-none focus:border-primary"
                   />
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-primary">
+                <span className="text-xs font-bold text-primary block">
                   {lang === 'ar' ? 'وسيلة الدفع' : 'Payment Method'}
-                </label>
+                </span>
                 <div className="grid grid-cols-3 gap-2">
                   {['Cash on Delivery', 'Pay on Pickup', 'Card on Delivery'].map((method) => (
                     <button
                       key={method}
                       type="button"
                       onClick={() => setPaymentMethod(method)}
-                      className={`py-2.5 px-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                      className={`min-h-[44px] py-2 px-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
                         paymentMethod === method
                           ? 'bg-primary text-on-primary border-primary'
                           : 'bg-surface-container-low text-on-surface border-outline-variant/40'
@@ -713,7 +773,7 @@ Fulfillment: ${fulfillment === 'pickup' ? 'Al Hofuf Boutique Pickup' : 'Al Ahsa 
                 type="submit"
                 className="w-full bg-secondary hover:bg-secondary-container text-on-secondary font-bold py-3.5 rounded-full text-sm transition-colors cursor-pointer"
               >
-                {lang === 'ar' ? 'تأكيد وإرسال الطلب' : 'Confirm Sanctuary Order'}
+                {lang === 'ar' ? 'تأكيد وتجهيز الطلب' : 'Confirm Order Summary'}
               </button>
             </form>
           </div>

@@ -287,7 +287,7 @@ export const WishlistPage: React.FC = () => {
                           type="button"
                           onClick={() => removeWishlistEntry('bird', bird.id)}
                           aria-label={lang === 'ar' ? 'إزالة' : 'Remove'}
-                          className="p-2 rounded-full hover:bg-surface-container text-on-surface-variant hover:text-error cursor-pointer"
+                          className="w-10 h-10 rounded-full hover:bg-surface-container text-on-surface-variant hover:text-error flex items-center justify-center shrink-0 cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -366,7 +366,7 @@ export const WishlistPage: React.FC = () => {
                           type="button"
                           onClick={() => removeWishlistEntry('fish', fish.id)}
                           aria-label={lang === 'ar' ? 'إزالة' : 'Remove'}
-                          className="p-2 rounded-full hover:bg-surface-container text-on-surface-variant hover:text-error cursor-pointer"
+                          className="w-10 h-10 rounded-full hover:bg-surface-container text-on-surface-variant hover:text-error flex items-center justify-center shrink-0 cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -445,7 +445,7 @@ export const WishlistPage: React.FC = () => {
                           type="button"
                           onClick={() => removeWishlistEntry('tortoise', tortoise.id)}
                           aria-label={lang === 'ar' ? 'إزالة' : 'Remove'}
-                          className="p-2 rounded-full hover:bg-surface-container text-on-surface-variant hover:text-error cursor-pointer"
+                          className="w-10 h-10 rounded-full hover:bg-surface-container text-on-surface-variant hover:text-error flex items-center justify-center shrink-0 cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -511,7 +511,7 @@ export const WishlistPage: React.FC = () => {
                         type="button"
                         onClick={() => removeWishlistEntry('product', product.id)}
                         aria-label={lang === 'ar' ? 'إزالة' : 'Remove'}
-                        className="absolute top-3 end-3 w-8 h-8 rounded-full bg-surface-container-lowest/95 flex items-center justify-center text-on-surface-variant hover:text-error cursor-pointer shadow-xs"
+                        className="absolute top-2.5 end-2.5 w-11 h-11 rounded-full bg-surface-container-lowest/95 flex items-center justify-center text-on-surface-variant hover:text-error cursor-pointer shadow-xs"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -557,11 +557,11 @@ export const WishlistPage: React.FC = () => {
         <div className="flex items-start gap-3.5">
           <ShieldCheck className="w-6 h-6 text-secondary shrink-0 mt-0.5" />
           <div>
-            <h3 className="font-bold text-sm sm:text-base text-primary">
+            <h2 className="font-bold text-sm sm:text-base text-primary">
               {lang === 'ar'
                 ? 'بروتوكول المعاينة والاستلام الآمن للكائنات الحية'
                 : 'Responsible Live-Companion Inquiry & Collection'}
-            </h3>
+            </h2>
             <p className="text-xs sm:text-sm text-on-surface-variant mt-0.5">
               {lang === 'ar'
                 ? 'لا تُشحن الطيور أو الأسماك أو السلاحف الحية عبر البريد العادي؛ يتم تأكيد التوفر وترتيب الاستلام الآمن في فرع الهفوف.'

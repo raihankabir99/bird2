@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Feather,
   Globe,
@@ -22,6 +22,15 @@ export const Header: React.FC = () => {
     setSearchOpen,
   } = useStore();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileMenuOpen]);
 
   const navItems: { route: PageRoute; labelEn: string; labelAr: string }[] = [
     { route: 'home', labelEn: 'Home', labelAr: 'الرئيسية' },
@@ -50,29 +59,31 @@ export const Header: React.FC = () => {
       </div>
 
       {/* Main single-row 3-zone header */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[68px] flex items-center justify-between gap-3">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-[68px] flex items-center justify-between gap-2 sm:gap-3">
         {/* Left: Brand identity */}
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0 min-w-0">
           <button
             type="button"
             onClick={() => setMobileMenuOpen((v) => !v)}
-            className="lg:hidden p-2 rounded-lg hover:bg-surface-container transition-colors text-primary cursor-pointer"
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-nav-drawer"
+            className="lg:hidden min-w-[44px] min-h-[44px] rounded-lg hover:bg-surface-container transition-colors text-primary cursor-pointer flex items-center justify-center"
             aria-label={lang === 'ar' ? 'القائمة' : 'Toggle Menu'}
           >
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            {mobileMenuOpen ? <X className="w-5 h-5" aria-hidden="true" /> : <Menu className="w-5 h-5" aria-hidden="true" />}
           </button>
 
           <button
             type="button"
             data-path="home"
             onClick={() => handleNav('home')}
-            className="flex items-center gap-2.5 text-start cursor-pointer group"
+            className="flex items-center gap-2 sm:gap-2.5 text-start cursor-pointer group min-h-[44px]"
           >
             <div className="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-tertiary-fixed shadow-sm group-hover:scale-105 transition-transform shrink-0">
-              <Feather className="w-4 h-4" />
+              <Feather className="w-4 h-4" aria-hidden="true" />
             </div>
             <div className="leading-none">
-              <span className="font-serif-display font-bold text-lg sm:text-xl text-primary tracking-tight block">
+              <span className="font-serif-display font-bold text-base sm:text-xl text-primary tracking-tight block whitespace-nowrap">
                 {lang === 'ar' ? 'هواة الببغاء' : 'Bird Lovers'}
               </span>
               <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-on-surface-variant hidden sm:block mt-0.5">
@@ -99,6 +110,7 @@ export const Header: React.FC = () => {
                 key={item.route}
                 type="button"
                 data-path={item.route}
+                aria-current={isActive ? 'page' : undefined}
                 onClick={() => handleNav(item.route)}
                 className={`whitespace-nowrap shrink-0 py-1.5 border-b-2 transition-colors cursor-pointer ${
                   isActive
@@ -113,23 +125,23 @@ export const Header: React.FC = () => {
         </nav>
 
         {/* Right: Utility Action Group */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            aria-label="Search"
-            className="p-2 rounded-full hover:bg-surface-container transition-colors text-on-surface-variant hover:text-primary cursor-pointer"
+            aria-label={lang === 'ar' ? 'بحث' : 'Search'}
+            className="min-w-[44px] min-h-[44px] rounded-full hover:bg-surface-container transition-colors text-on-surface-variant hover:text-primary cursor-pointer flex items-center justify-center"
           >
-            <Search className="w-5 h-5" />
+            <Search className="w-5 h-5" aria-hidden="true" />
           </button>
 
           <button
             type="button"
             onClick={toggleLanguage}
-            aria-label="Switch Language"
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-surface-container hover:bg-surface-container-high text-xs font-bold text-primary transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            aria-label={lang === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'}
+            className="flex items-center justify-center gap-1 min-h-[44px] min-w-[44px] px-2.5 sm:px-3 rounded-full bg-surface-container hover:bg-surface-container-high text-xs font-bold text-primary transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
-            <Globe className="w-3.5 h-3.5" />
+            <Globe className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{lang === 'ar' ? 'EN' : 'AR'}</span>
           </button>
 
@@ -137,16 +149,16 @@ export const Header: React.FC = () => {
             type="button"
             data-path="wishlist"
             onClick={() => handleNav('wishlist')}
-            aria-label="Wishlist"
-            className={`relative p-2 rounded-full transition-colors cursor-pointer ${
+            aria-label={lang === 'ar' ? `المفضلة (${wishlist.length})` : `Wishlist (${wishlist.length})`}
+            className={`relative min-w-[44px] min-h-[44px] rounded-full transition-colors cursor-pointer flex items-center justify-center ${
               route === 'wishlist'
                 ? 'bg-secondary-fixed/50 text-secondary'
                 : 'hover:bg-surface-container text-on-surface-variant hover:text-secondary'
             }`}
           >
-            <Heart className="w-5 h-5" />
+            <Heart className="w-5 h-5" aria-hidden="true" />
             {wishlist.length > 0 && (
-              <span className="absolute -top-0.5 -end-0.5 min-w-[18px] h-[18px] px-1 bg-secondary text-on-secondary text-[10px] font-bold rounded-full flex items-center justify-center tabular-nums">
+              <span className="absolute top-1 end-1 min-w-[18px] h-[18px] px-1 bg-secondary text-on-secondary text-[10px] font-bold rounded-full flex items-center justify-center tabular-nums">
                 {wishlist.length}
               </span>
             )}
@@ -156,10 +168,10 @@ export const Header: React.FC = () => {
             type="button"
             data-path="cart"
             onClick={() => handleNav('cart')}
-            aria-label="Shopping Cart"
-            className="relative flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary text-on-primary hover:bg-primary-container transition-colors cursor-pointer shrink-0"
+            aria-label={lang === 'ar' ? `سلة التسوق (${cartCount})` : `Shopping Cart (${cartCount})`}
+            className="relative flex items-center justify-center gap-1.5 min-h-[44px] px-3 sm:px-3.5 rounded-full bg-primary text-on-primary hover:bg-primary-container transition-colors cursor-pointer shrink-0"
           >
-            <ShoppingBag className="w-4 h-4" />
+            <ShoppingBag className="w-4 h-4" aria-hidden="true" />
             <span className="text-xs font-bold tabular-nums">{cartCount}</span>
           </button>
         </div>
@@ -167,16 +179,25 @@ export const Header: React.FC = () => {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-surface-container-low border-t border-outline-variant/30 px-5 py-4 space-y-1.5">
+        <div
+          id="mobile-nav-drawer"
+          className="lg:hidden bg-surface-container-low border-t border-outline-variant/30 px-4 py-4 space-y-1.5 max-h-[calc(100vh-68px)] overflow-y-auto"
+        >
           {navItems.map((item) => {
-            const isActive = route === item.route;
+            const isActive =
+              route === item.route ||
+              (item.route === 'birds-collection' && route === 'bird-details') ||
+              (item.route === 'small-fish-collection' && route === 'fish-details') ||
+              (item.route === 'tortoise-collection' && route === 'tortoise-details') ||
+              (item.route === 'accessories' && (route === 'shop-all' || route === 'product-details'));
             return (
               <button
                 key={item.route}
                 type="button"
                 data-path={item.route}
+                aria-current={isActive ? 'page' : undefined}
                 onClick={() => handleNav(item.route)}
-                className={`w-full text-start px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer flex items-center justify-between ${
+                className={`w-full text-start px-4 min-h-[44px] rounded-xl text-sm font-semibold transition-colors cursor-pointer flex items-center justify-between ${
                   isActive
                     ? 'bg-primary text-on-primary'
                     : 'text-on-surface hover:bg-surface-container'
@@ -189,8 +210,9 @@ export const Header: React.FC = () => {
           <button
             type="button"
             data-path="shop-all"
+            aria-current={route === 'shop-all' ? 'page' : undefined}
             onClick={() => handleNav('shop-all')}
-            className={`w-full text-start px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer flex items-center justify-between ${
+            className={`w-full text-start px-4 min-h-[44px] rounded-xl text-sm font-semibold transition-colors cursor-pointer flex items-center justify-between ${
               route === 'shop-all'
                 ? 'bg-primary text-on-primary'
                 : 'text-on-surface hover:bg-surface-container'
@@ -204,7 +226,7 @@ export const Header: React.FC = () => {
               type="button"
               data-path="wishlist"
               onClick={() => handleNav('wishlist')}
-              className="font-bold text-secondary cursor-pointer"
+              className="font-bold text-secondary cursor-pointer min-h-[44px] inline-flex items-center"
             >
               {lang === 'ar' ? `المفضلة (${wishlist.length})` : `Wishlist (${wishlist.length})`}
             </button>

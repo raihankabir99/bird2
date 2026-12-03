@@ -67,6 +67,7 @@
     color: var(--color-on-surface);
     font-family: var(--font-sans);
     overscroll-behavior: none;
+    overflow-x: clip;
   }
 
   h1,
@@ -74,6 +75,16 @@
   h3,
   .font-serif-display {
     font-family: var(--font-display);
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--color-secondary);
+    outline-offset: 2px;
   }
 }
 

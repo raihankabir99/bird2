@@ -40,9 +40,9 @@ export const Footer: React.FC = () => {
 
           {/* Explore Categories */}
           <div className="lg:col-span-2 space-y-3.5">
-            <h3 className="text-sm font-bold text-on-primary">
+            <h2 className="text-sm font-bold text-on-primary">
               {lang === 'ar' ? 'الأقسام' : 'Categories'}
-            </h3>
+            </h2>
             <ul className="space-y-2 text-xs sm:text-sm text-primary-fixed-dim/80">
               <li>
                 <button
@@ -103,9 +103,9 @@ export const Footer: React.FC = () => {
 
           {/* Care, Boutique & Policies */}
           <div className="lg:col-span-3 space-y-3.5">
-            <h3 className="text-sm font-bold text-on-primary">
+            <h2 className="text-sm font-bold text-on-primary">
               {lang === 'ar' ? 'الرعاية والبوتيك' : 'Boutique & Care'}
-            </h3>
+            </h2>
             <ul className="space-y-2 text-xs sm:text-sm text-primary-fixed-dim/80">
               <li>
                 <button
@@ -159,9 +159,9 @@ export const Footer: React.FC = () => {
 
           {/* Ethical Policies & Direct Inquiry */}
           <div className="lg:col-span-3 space-y-3.5">
-            <h3 className="text-sm font-bold text-on-primary">
+            <h2 className="text-sm font-bold text-on-primary">
               {lang === 'ar' ? 'سياسات الرعاية والاستفسار' : 'Store Policies & Inquiry'}
-            </h3>
+            </h2>
             <div className="bg-[#002826] border border-on-primary/15 rounded-2xl p-4 space-y-2.5 text-xs text-primary-fixed-dim/90 leading-relaxed">
               <div className="flex items-start gap-2">
                 <ShieldCheck className="w-4 h-4 text-tertiary-fixed shrink-0 mt-0.5" />

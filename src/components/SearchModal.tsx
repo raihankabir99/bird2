@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Search, X } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import {
@@ -11,9 +11,27 @@ import {
 import { ResilientImage } from './ResilientImage';
 import { ProductPriceDisplay } from './ProductPriceDisplay';
 
+const SEARCH_SUGGESTIONS = [
+  { en: 'Macaw', ar: 'ماكاو' },
+  { en: 'Neon Tetra', ar: 'نيون تترا' },
+  { en: 'Betta', ar: 'بيتا' },
+  { en: 'Tortoise', ar: 'سلحفاة' },
+  { en: 'Cage', ar: 'قفص' },
+  { en: 'Pellets', ar: 'حبيبات' },
+];
+
 export const SearchModal: React.FC = () => {
   const { lang, searchOpen, setSearchOpen, navigate } = useStore();
   const [query, setQuery] = useState('');
+
+  useEffect(() => {
+    if (!searchOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSearchOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [searchOpen, setSearchOpen]);
 
   const { birds, fish, tortoises, products } = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -31,6 +49,8 @@ export const SearchModal: React.FC = () => {
           b.name.en.toLowerCase().includes(q) ||
           b.name.ar.toLowerCase().includes(q) ||
           b.scientificName.toLowerCase().includes(q) ||
+          b.familyLabel.en.toLowerCase().includes(q) ||
+          b.familyLabel.ar.toLowerCase().includes(q) ||
           b.shortDesc.en.toLowerCase().includes(q) ||
           b.shortDesc.ar.toLowerCase().includes(q)
       ),
@@ -68,10 +88,11 @@ export const SearchModal: React.FC = () => {
 
   const hasResults =
     birds.length > 0 || fish.length > 0 || tortoises.length > 0 || products.length > 0;
+  const totalMatches = birds.length + fish.length + tortoises.length + products.length;
 
   return (
     <div
-      className="fixed inset-0 z-[70] bg-on-surface/55 backdrop-blur-sm flex items-start justify-center pt-16 sm:pt-24 px-4"
+      className="fixed inset-0 z-[70] bg-on-surface/55 backdrop-blur-sm flex items-start justify-center pt-10 sm:pt-20 px-3 sm:px-4"
       role="dialog"
       aria-modal="true"
       aria-label={lang === 'ar' ? 'البحث في المتجر' : 'Search Store'}
@@ -81,10 +102,14 @@ export const SearchModal: React.FC = () => {
         className="bg-surface-container-lowest w-full max-w-2xl rounded-3xl shadow-2xl border border-outline-variant/30 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="p-4 sm:p-5 border-b border-outline-variant/25 flex items-center gap-3">
-          <Search className="w-5 h-5 text-primary shrink-0" />
+        <div className="p-3.5 sm:p-5 border-b border-outline-variant/25 flex items-center gap-2 sm:gap-3">
+          <Search className="w-5 h-5 text-primary shrink-0 ms-1" aria-hidden="true" />
+          <label htmlFor="store-search-input" className="sr-only">
+            {lang === 'ar' ? 'ابحث في المتجر' : 'Search companions, species, and supplies'}
+          </label>
           <input
-            type="text"
+            id="store-search-input"
+            type="search"
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -93,24 +118,77 @@ export const SearchModal: React.FC = () => {
                 ? 'ابحث عن طائر، سمكة زينة، سلحفاة، قفص أو غذاء...'
                 : 'Search Macaw, Guppy, Neon Tetra, Hermann’s Tortoise, Cage, Pellets...'
             }
-            className="flex-1 bg-transparent text-on-surface placeholder:text-outline focus:outline-none text-sm sm:text-base"
+            className="flex-1 min-w-0 bg-transparent text-on-surface placeholder:text-on-surface-variant/65 focus:outline-none text-sm sm:text-base py-2"
           />
+          {query.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setQuery('')}
+              className="px-2.5 min-h-[44px] text-xs font-bold text-secondary hover:underline cursor-pointer shrink-0"
+            >
+              {lang === 'ar' ? 'مسح' : 'Clear'}
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setSearchOpen(false)}
             aria-label={lang === 'ar' ? 'إغلاق البحث' : 'Close search'}
-            className="p-1.5 rounded-full hover:bg-surface-container text-on-surface-variant cursor-pointer"
+            className="min-w-[44px] min-h-[44px] rounded-full hover:bg-surface-container text-on-surface-variant cursor-pointer flex items-center justify-center shrink-0"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="max-h-[65vh] overflow-y-auto p-5 space-y-6">
+        {/* Popular Search Chips */}
+        <div className="px-4 sm:px-5 py-3 bg-surface-container-low/70 border-b border-outline-variant/20 flex flex-wrap items-center gap-2">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">
+            {query.trim()
+              ? lang === 'ar'
+                ? `${totalMatches} نتائج`
+                : `${totalMatches} matches`
+              : lang === 'ar'
+              ? 'بحث سريع:'
+              : 'Popular:'}
+          </span>
+          {SEARCH_SUGGESTIONS.map((item) => (
+            <button
+              key={item.en}
+              type="button"
+              onClick={() => setQuery(lang === 'ar' ? item.ar : item.en)}
+              className="px-3 py-1.5 rounded-full bg-surface-container-lowest border border-outline-variant/35 hover:border-primary text-xs font-semibold text-primary transition-colors cursor-pointer"
+            >
+              {lang === 'ar' ? item.ar : item.en}
+            </button>
+          ))}
+        </div>
+
+        <div className="max-h-[62vh] overflow-y-auto p-4 sm:p-5 space-y-6">
           {!hasResults ? (
-            <div className="text-center py-10 text-sm text-on-surface-variant">
-              {lang === 'ar'
-                ? 'لم نعثر على نتائج مطابقة. جرب كلمات مثل «ماكاو»، «جوبي»، «سلحفاة»، أو «قفص».'
-                : 'No matching companions or supplies found. Try "Macaw", "Tetra", "Tortoise", or "Pellets".'}
+            <div className="text-center py-10 space-y-4">
+              <p className="font-serif-display text-xl font-bold text-primary">
+                {lang === 'ar' ? 'لم نعثر على نتائج مطابقة' : 'No matching results found'}
+              </p>
+              <p className="text-xs sm:text-sm text-on-surface-variant max-w-md mx-auto">
+                {lang === 'ar'
+                  ? 'جرب كلمات مثل «ماكاو»، «جوبي»، «نيون تترا»، «سلحفاة»، أو «قفص».'
+                  : 'Try keywords like "Macaw", "Guppy", "Neon Tetra", "Tortoise", "Cage", or "Pellets".'}
+              </p>
+              <div className="flex flex-wrap justify-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setQuery('')}
+                  className="bg-primary text-on-primary text-xs font-bold px-5 py-2.5 rounded-full cursor-pointer min-h-[44px]"
+                >
+                  {lang === 'ar' ? 'مسح البحث' : 'Clear Search'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate('shop-all')}
+                  className="bg-surface-container text-primary text-xs font-bold px-5 py-2.5 rounded-full cursor-pointer min-h-[44px]"
+                >
+                  {lang === 'ar' ? 'تصفح جميع المستلزمات' : 'Browse Supplies'}
+                </button>
+              </div>
             </div>
           ) : (
             <>
@@ -121,7 +199,7 @@ export const SearchModal: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => navigate('birds-collection')}
-                      className="text-secondary hover:underline cursor-pointer"
+                      className="text-secondary hover:underline cursor-pointer py-1"
                     >
                       {lang === 'ar' ? 'عرض الكل' : 'View All'}
                     </button>
@@ -132,7 +210,7 @@ export const SearchModal: React.FC = () => {
                         key={bird.id}
                         type="button"
                         onClick={() => navigate('bird-details', { birdId: bird.id })}
-                        className="w-full flex items-center justify-between gap-3 p-2.5 rounded-2xl hover:bg-surface-container-low transition-colors text-start cursor-pointer group"
+                        className="w-full min-h-[56px] flex items-center justify-between gap-3 p-2.5 rounded-2xl hover:bg-surface-container-low transition-colors text-start cursor-pointer group"
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <ResilientImage
@@ -154,9 +232,10 @@ export const SearchModal: React.FC = () => {
                             {formatSar(bird.price, lang)}
                           </span>
                           <ArrowRight
-                            className={`w-4 h-4 text-outline group-hover:text-secondary ${
+                            className={`w-4 h-4 text-on-surface-variant group-hover:text-secondary ${
                               lang === 'ar' ? 'rotate-180' : ''
                             }`}
+                            aria-hidden="true"
                           />
                         </div>
                       </button>
@@ -172,7 +251,7 @@ export const SearchModal: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => navigate('small-fish-collection')}
-                      className="text-secondary hover:underline cursor-pointer"
+                      className="text-secondary hover:underline cursor-pointer py-1"
                     >
                       {lang === 'ar' ? 'عرض الكل' : 'View All'}
                     </button>
@@ -183,7 +262,7 @@ export const SearchModal: React.FC = () => {
                         key={item.id}
                         type="button"
                         onClick={() => navigate('fish-details', { fishId: item.id })}
-                        className="w-full flex items-center justify-between gap-3 p-2.5 rounded-2xl hover:bg-surface-container-low transition-colors text-start cursor-pointer group"
+                        className="w-full min-h-[56px] flex items-center justify-between gap-3 p-2.5 rounded-2xl hover:bg-surface-container-low transition-colors text-start cursor-pointer group"
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <ResilientImage
@@ -205,9 +284,10 @@ export const SearchModal: React.FC = () => {
                             {lang === 'ar' ? 'استفسار التوفر' : 'Inquire'}
                           </span>
                           <ArrowRight
-                            className={`w-4 h-4 text-outline group-hover:text-secondary ${
+                            className={`w-4 h-4 text-on-surface-variant group-hover:text-secondary ${
                               lang === 'ar' ? 'rotate-180' : ''
                             }`}
+                            aria-hidden="true"
                           />
                         </div>
                       </button>
@@ -223,7 +303,7 @@ export const SearchModal: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => navigate('tortoise-collection')}
-                      className="text-secondary hover:underline cursor-pointer"
+                      className="text-secondary hover:underline cursor-pointer py-1"
                     >
                       {lang === 'ar' ? 'عرض الكل' : 'View All'}
                     </button>
@@ -234,7 +314,7 @@ export const SearchModal: React.FC = () => {
                         key={item.id}
                         type="button"
                         onClick={() => navigate('tortoise-details', { tortoiseId: item.id })}
-                        className="w-full flex items-center justify-between gap-3 p-2.5 rounded-2xl hover:bg-surface-container-low transition-colors text-start cursor-pointer group"
+                        className="w-full min-h-[56px] flex items-center justify-between gap-3 p-2.5 rounded-2xl hover:bg-surface-container-low transition-colors text-start cursor-pointer group"
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <ResilientImage
@@ -256,9 +336,10 @@ export const SearchModal: React.FC = () => {
                             {lang === 'ar' ? 'دليل وتوفر' : 'Care & Inquiry'}
                           </span>
                           <ArrowRight
-                            className={`w-4 h-4 text-outline group-hover:text-secondary ${
+                            className={`w-4 h-4 text-on-surface-variant group-hover:text-secondary ${
                               lang === 'ar' ? 'rotate-180' : ''
                             }`}
+                            aria-hidden="true"
                           />
                         </div>
                       </button>
@@ -274,7 +355,7 @@ export const SearchModal: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => navigate('shop-all')}
-                      className="text-secondary hover:underline cursor-pointer"
+                      className="text-secondary hover:underline cursor-pointer py-1"
                     >
                       {lang === 'ar' ? 'تصفح المتجر' : 'Shop All'}
                     </button>
@@ -285,7 +366,7 @@ export const SearchModal: React.FC = () => {
                         key={product.id}
                         type="button"
                         onClick={() => navigate('product-details', { productId: product.id })}
-                        className="w-full flex items-center justify-between gap-3 p-2.5 rounded-2xl hover:bg-surface-container-low transition-colors text-start cursor-pointer group"
+                        className="w-full min-h-[56px] flex items-center justify-between gap-3 p-2.5 rounded-2xl hover:bg-surface-container-low transition-colors text-start cursor-pointer group"
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <ResilientImage
@@ -308,9 +389,10 @@ export const SearchModal: React.FC = () => {
                             lang={lang}
                           />
                           <ArrowRight
-                            className={`w-4 h-4 text-outline group-hover:text-secondary ${
+                            className={`w-4 h-4 text-on-surface-variant group-hover:text-secondary ${
                               lang === 'ar' ? 'rotate-180' : ''
                             }`}
+                            aria-hidden="true"
                           />
                         </div>
                       </button>

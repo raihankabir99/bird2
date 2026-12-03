@@ -4,6 +4,7 @@ import {
   Clock,
   ExternalLink,
   MapPin,
+  MessageCircle,
   Navigation,
   Phone,
 } from 'lucide-react';
@@ -19,6 +20,7 @@ export const ContactUsPage: React.FC = () => {
   const [message, setMessage] = useState('');
   const [selectedTopic, setSelectedTopic] = useState('Birds');
   const [submitted, setSubmitted] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   const speciesOptions = [
     { id: 'Birds', en: 'Birds & Parrots', ar: 'الطيور والببغاوات' },
@@ -30,18 +32,20 @@ export const ContactUsPage: React.FC = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !phone.trim() || !message.trim()) {
-      showToast(
+      const err =
         lang === 'ar'
-          ? 'يرجى تعبئة الاسم ورقم الجوال وتفاصيل الاستفسار'
-          : 'Please complete your name, phone number, and inquiry details.'
-      );
+          ? 'يرجى تعبئة الاسم ورقم الجوال وتفاصيل الاستفسار.'
+          : 'Please complete your name, phone number, and inquiry details.';
+      setFormError(err);
+      showToast(err);
       return;
     }
+    setFormError(null);
     setSubmitted(true);
     showToast(
       lang === 'ar'
-        ? 'تم إرسال استفسارك إلى فريق الهفوف بنجاح!'
-        : 'Your inquiry has been received by our Al Hofuf sanctuary team!'
+        ? 'تم تجهيز رسالتك! يمكنك إرسالها مباشرة عبر واتساب.'
+        : 'Inquiry drafted! Send directly via WhatsApp for immediate boutique response.'
     );
   };
 
@@ -76,9 +80,9 @@ export const ContactUsPage: React.FC = () => {
                 <MapPin className="w-5 h-5 text-white" />
               </div>
               <div>
-                <h3 className="font-bold text-base text-primary">
+                <h2 className="font-bold text-base text-primary">
                   {lang === 'ar' ? 'بوتيك الهفوف الرئيسي' : 'Al Hofuf Flagship Boutique'}
-                </h3>
+                </h2>
                 <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed mt-0.5">
                   {lang === 'ar'
                     ? 'طريق الملك عبدالله، الهفوف، الأحساء 36362، المنطقة الشرقية، المملكة العربية السعودية'
@@ -93,9 +97,9 @@ export const ContactUsPage: React.FC = () => {
                 <Clock className="w-5 h-5" />
               </div>
               <div className="text-xs sm:text-sm space-y-0.5">
-                <h3 className="font-bold text-base text-primary">
+                <h2 className="font-bold text-base text-primary">
                   {lang === 'ar' ? 'أوقات العمل' : 'Opening Hours'}
-                </h3>
+                </h2>
                 <p className="text-on-surface-variant">
                   {lang === 'ar'
                     ? 'السبت – الخميس: 9:30 صباحاً – 10:30 مساءً'
@@ -115,9 +119,9 @@ export const ContactUsPage: React.FC = () => {
                 <Phone className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-bold text-base text-primary">
+                <h2 className="font-bold text-base text-primary">
                   {lang === 'ar' ? 'الاستفسار المباشر عبر واتساب' : 'Direct WhatsApp Concierge'}
-                </h3>
+                </h2>
                 <p className="text-xs text-on-surface-variant mt-0.5 leading-relaxed">
                   {lang === 'ar'
                     ? 'تأكد من التوفر الحالي للطيور، أسماك الزينة، السلاحف والمستلزمات مباشرة.'
@@ -165,23 +169,36 @@ export const ContactUsPage: React.FC = () => {
                 <CheckCircle2 className="w-8 h-8 text-secondary" />
               </div>
               <h2 className="font-serif-display text-3xl font-bold text-primary">
-                {lang === 'ar' ? 'شكراً لتواصلك مع هواة الببغاء' : 'Inquiry Received with Warmth'}
+                {lang === 'ar' ? 'تم تجهيز استفسارك بنجاح' : 'Inquiry Summary Ready'}
               </h2>
               <p className="text-sm sm:text-base text-on-surface-variant max-w-md mx-auto leading-relaxed">
                 {lang === 'ar'
-                  ? `وصلتنا رسالتك يا ${name}. سيتواصل معك مستشارنا في الهفوف خلال ساعات العمل.`
-                  : `Thank you, ${name}. Our Al Hofuf specialist will reach out on ${phone} with species & care details.`}
+                  ? `شكراً يا ${name}. اضغط أدناه لإرسال رسالتك مباشرة عبر واتساب إلى مستشارنا في الهفوف خلال ساعات العمل.`
+                  : `Thank you, ${name}. Tap below to open WhatsApp with your details pre-filled for an immediate response from our Al Hofuf specialist.`}
               </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setSubmitted(false);
-                  setMessage('');
-                }}
-                className="bg-primary text-on-primary font-bold px-6 py-3 rounded-full text-xs cursor-pointer"
-              >
-                {lang === 'ar' ? 'إرسال استفسار آخر' : 'Send Another Inquiry'}
-              </button>
+              <div className="flex flex-wrap justify-center gap-3 pt-1">
+                <a
+                  href={buildWhatsAppUrl(
+                    `Hello Bird Lovers Al Hofuf! Inquiry Topic: ${selectedTopic}\nName: ${name}\nPhone: ${phone}\nMessage: ${message}`
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-secondary hover:bg-secondary-container text-on-secondary font-bold px-6 py-3 rounded-full text-xs inline-flex items-center gap-2 transition-colors"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  <span>{lang === 'ar' ? 'إرسال عبر واتساب الآن' : 'Send Now via WhatsApp'}</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSubmitted(false);
+                    setMessage('');
+                  }}
+                  className="bg-primary text-on-primary font-bold px-6 py-3 rounded-full text-xs cursor-pointer"
+                >
+                  {lang === 'ar' ? 'تعديل أو إرسال استفسار آخر' : 'Send Another Inquiry'}
+                </button>
+              </div>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-6">
@@ -192,15 +209,21 @@ export const ContactUsPage: React.FC = () => {
                 <p className="text-xs sm:text-sm text-on-surface-variant mt-1.5">
                   {lang === 'ar'
                     ? 'حدد مجال اهتمامك وسيقوم فريقنا في الهفوف بتقديم الإرشاد والتوفر المناسب.'
-                    : 'Select your companion category or supply interest and our Al Hofuf team will reply with availability and care guidance.'}
+                    : 'Select your companion category or supply interest and send it directly to our Al Hofuf team.'}
                 </p>
               </div>
 
+              {formError && (
+                <p role="alert" className="text-xs font-semibold text-error bg-error/10 border border-error/25 rounded-2xl px-4 py-3">
+                  {formError}
+                </p>
+              )}
+
               {/* Species / Topic of Interest */}
               <div className="space-y-2">
-                <label className="block text-xs font-bold text-primary">
+                <span className="block text-xs font-bold text-primary">
                   {lang === 'ar' ? 'الفصيلة / موضوع الاهتمام' : 'Species / Topic of Interest'}
-                </label>
+                </span>
                 <div className="flex flex-wrap gap-2.5">
                   {speciesOptions.map((opt) => {
                     const active = selectedTopic === opt.id;
@@ -209,7 +232,7 @@ export const ContactUsPage: React.FC = () => {
                         key={opt.id}
                         type="button"
                         onClick={() => setSelectedTopic(opt.id)}
-                        className={`px-4 py-2 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                        className={`min-h-[44px] px-4 py-2 rounded-full text-xs font-bold transition-colors cursor-pointer ${
                           active
                             ? 'bg-primary text-on-primary shadow-xs'
                             : 'bg-surface-container-low border border-outline-variant/30 text-primary hover:border-primary'
@@ -225,26 +248,36 @@ export const ContactUsPage: React.FC = () => {
               {/* 2 Inputs: Name & WhatsApp Mobile */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-bold text-primary">
+                  <label htmlFor="contact-name" className="block text-xs font-bold text-primary">
                     {lang === 'ar' ? 'الاسم' : 'Your Name'}
                   </label>
                   <input
+                    id="contact-name"
                     type="text"
                     value={name}
-                    onChange={(e) => setName(e.target.value)}
+                    onChange={(e) => {
+                      setName(e.target.value);
+                      if (formError) setFormError(null);
+                    }}
+                    aria-invalid={Boolean(formError && !name.trim())}
                     placeholder={lang === 'ar' ? 'الاسم الكامل' : 'Full name'}
                     className="w-full px-4 py-3 rounded-2xl bg-surface-container-low/60 border border-outline-variant/25 text-sm text-on-surface focus:outline-none focus:border-primary"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-bold text-primary">
+                  <label htmlFor="contact-phone" className="block text-xs font-bold text-primary">
                     {lang === 'ar' ? 'رقم الواتساب / الجوال' : 'WhatsApp Mobile'}
                   </label>
                   <input
+                    id="contact-phone"
                     type="tel"
                     value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
+                    onChange={(e) => {
+                      setPhone(e.target.value);
+                      if (formError) setFormError(null);
+                    }}
+                    aria-invalid={Boolean(formError && !phone.trim())}
                     placeholder="+966 5X XXX XXXX"
                     className="w-full px-4 py-3 rounded-2xl bg-surface-container-low/60 border border-outline-variant/25 text-sm text-on-surface focus:outline-none focus:border-primary tabular-nums"
                   />
@@ -253,17 +286,22 @@ export const ContactUsPage: React.FC = () => {
 
               {/* Textarea */}
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-primary">
+                <label htmlFor="contact-message" className="block text-xs font-bold text-primary">
                   {lang === 'ar' ? 'الرسالة أو موعد الزيارة المفضل' : 'Message or Preferred Visit Time'}
                 </label>
                 <textarea
+                  id="contact-message"
                   rows={4}
                   value={message}
-                  onChange={(e) => setMessage(e.target.value)}
+                  onChange={(e) => {
+                    setMessage(e.target.value);
+                    if (formError) setFormError(null);
+                  }}
+                  aria-invalid={Boolean(formError && !message.trim())}
                   placeholder={
                     lang === 'ar'
                       ? 'أخبرنا عن تجهيزات منزلك، الفصيلة المفضلة، أو موعد الزيارة...'
-                      : 'Tell us about your home setup, preferred bird species, or visit date...'
+                      : 'Tell us about your home setup, preferred companion species, or visit date...'
                   }
                   className="w-full p-4 rounded-2xl bg-surface-container-low/60 border border-outline-variant/25 text-sm text-on-surface focus:outline-none focus:border-primary resize-none"
                 />
@@ -274,7 +312,7 @@ export const ContactUsPage: React.FC = () => {
                 type="submit"
                 className="w-full bg-primary hover:bg-primary-container text-on-primary font-bold py-3.5 sm:py-4 rounded-full text-sm sm:text-base transition-colors shadow-xs cursor-pointer mt-2"
               >
-                {lang === 'ar' ? 'إرسال الاستفسار لفريق الهفوف' : 'Send Inquiry to Al Hofuf Team'}
+                {lang === 'ar' ? 'تجهيز وإرسال الاستفسار' : 'Prepare Inquiry for Al Hofuf Team'}
               </button>
             </form>
           )}

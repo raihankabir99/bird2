@@ -68,6 +68,7 @@ export const BirdDetailsPage: React.FC = () => {
           <div className="relative rounded-[32px] overflow-hidden aspect-[4/4.4] bg-surface-container shadow-sm">
             <ResilientImage
               src={activeMedia.image}
+              priority
               alt={activeMedia.caption[lang]}
               className="w-full h-full object-cover"
             />
@@ -231,11 +232,11 @@ export const BirdDetailsPage: React.FC = () => {
               <MapPin className="w-5 h-5" />
             </div>
             <div className="space-y-1">
-              <h3 className="text-sm font-bold text-primary">
+              <h2 className="text-sm font-bold text-primary">
                 {lang === 'ar'
                   ? 'الاستلام والمعاينة في بوتيك الهفوف، الأحساء'
                   : 'In-Person Boutique Pickup · Al Hofuf, Al Ahsa'}
-              </h3>
+              </h2>
               <p className="text-xs text-on-surface-variant leading-relaxed">
                 {lang === 'ar'
                   ? 'نشجع على استلام الطيور الحية شخصياً من شارع الظهران مع فحص بيطري ختامي وتسليم حقيبة الفطام المرفقة.'

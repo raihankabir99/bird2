@@ -7,6 +7,11 @@ import {
   formatSar,
 } from '../data/catalog';
 import {
+  getPathForRoute,
+  parseLocationPathname,
+  syncPageSeo,
+} from '../utils/seo';
+import {
   BirdItem,
   FishItem,
   TortoiseItem,
@@ -189,11 +194,27 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   });
 
-  const [route, setRoute] = useState<PageRoute>('home');
-  const [selectedBirdId, setSelectedBirdId] = useState<string>('scarlet-macaw');
-  const [selectedFishId, setSelectedFishId] = useState<string>('guppy-fancy');
-  const [selectedTortoiseId, setSelectedTortoiseId] = useState<string>('hermanns-tortoise');
-  const [selectedProductId, setSelectedProductId] = useState<string>('brass-dome-aviary-cage');
+  const initialLocation = useMemo(
+    () =>
+      typeof window !== 'undefined'
+        ? parseLocationPathname(window.location.pathname)
+        : { route: 'home' as PageRoute },
+    []
+  );
+
+  const [route, setRoute] = useState<PageRoute>(initialLocation.route);
+  const [selectedBirdId, setSelectedBirdId] = useState<string>(
+    initialLocation.birdId ?? 'scarlet-macaw'
+  );
+  const [selectedFishId, setSelectedFishId] = useState<string>(
+    initialLocation.fishId ?? 'guppy-fancy'
+  );
+  const [selectedTortoiseId, setSelectedTortoiseId] = useState<string>(
+    initialLocation.tortoiseId ?? 'hermanns-tortoise'
+  );
+  const [selectedProductId, setSelectedProductId] = useState<string>(
+    initialLocation.productId ?? 'brass-dome-aviary-cage'
+  );
   const [shopCategoryFilter, setShopCategoryFilter] = useState<ProductCategory | 'all'>('all');
 
   const [cart, setCart] = useState<CartItem[]>(() => readJson(STORAGE_KEYS.cart, DEFAULT_CART));
@@ -222,6 +243,41 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       // ignore storage quota errors
     }
   }, [lang]);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      const parsed = parseLocationPathname(window.location.pathname);
+      if (parsed.birdId) setSelectedBirdId(parsed.birdId);
+      if (parsed.fishId) setSelectedFishId(parsed.fishId);
+      if (parsed.tortoiseId) setSelectedTortoiseId(parsed.tortoiseId);
+      if (parsed.productId) setSelectedProductId(parsed.productId);
+      setRoute(parsed.route);
+      setQuickViewProductId(null);
+      setSearchOpen(false);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  useEffect(() => {
+    syncPageSeo({
+      route,
+      lang,
+      bird: BIRDS_CATALOG.find((b) => b.id === selectedBirdId) ?? BIRDS_CATALOG[0],
+      fish: FISH_CATALOG.find((f) => f.id === selectedFishId) ?? FISH_CATALOG[0],
+      tortoise:
+        TORTOISE_CATALOG.find((t) => t.id === selectedTortoiseId) ?? TORTOISE_CATALOG[0],
+      product:
+        PRODUCTS_CATALOG.find((p) => p.id === selectedProductId) ?? PRODUCTS_CATALOG[0],
+    });
+  }, [
+    route,
+    lang,
+    selectedBirdId,
+    selectedFishId,
+    selectedTortoiseId,
+    selectedProductId,
+  ]);
 
   useEffect(() => {
     try {
@@ -290,6 +346,11 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     PRODUCTS_CATALOG.find((p) => p.id === id) ?? PRODUCTS_CATALOG[0];
 
   const navigate: StoreContextValue['navigate'] = (nextRoute, options) => {
+    const nextBirdId = options?.birdId ?? selectedBirdId;
+    const nextFishId = options?.fishId ?? selectedFishId;
+    const nextTortoiseId = options?.tortoiseId ?? selectedTortoiseId;
+    const nextProductId = options?.productId ?? selectedProductId;
+
     if (options?.birdId) {
       setSelectedBirdId(options.birdId);
     }
@@ -307,10 +368,24 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     } else if (nextRoute === 'shop-all' && route !== 'shop-all') {
       setShopCategoryFilter('all');
     }
+
+    const nextPath = getPathForRoute(nextRoute, {
+      birdId: nextBirdId,
+      fishId: nextFishId,
+      tortoiseId: nextTortoiseId,
+      productId: nextProductId,
+    });
+    if (typeof window !== 'undefined' && window.location.pathname !== nextPath) {
+      window.history.pushState(null, '', nextPath);
+    }
+
     setRoute(nextRoute);
     setQuickViewProductId(null);
     setSearchOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
   };
 
   const addToCart: StoreContextValue['addToCart'] = (productId, qty = 1, options) => {

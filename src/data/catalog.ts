@@ -1,24 +1,25 @@
 import { BirdItem, FishItem, TortoiseItem, ProductItem } from '../types';
 
 export const ASSETS = {
-  scarletMacaw: '/src/assets/images/hero_scarlet_macaw_1795861701782.jpg',
-  africanGrey: '/src/assets/images/bird_african_grey_1795861701876.jpg',
-  sunConure: '/src/assets/images/bird_sun_conure_1795861702384.jpg',
-  aviaryCage: '/src/assets/images/product_aviary_cage_1795861703052.jpg',
-  organicPellets: '/src/assets/images/product_organic_pellets_1795861703567.jpg',
-  boutiqueInterior: '/src/assets/images/boutique_al_hofuf_1795861704121.jpg',
-  boutiqueMap: '/src/assets/images/boutique_map_al_hofuf.png',
-  fishFancyGuppy: '/src/assets/images/fish_fancy_guppy_1796234625255.jpg',
-  fishNeonTetra: '/src/assets/images/fish_neon_tetra_1796234625093.jpg',
-  fishSunburstPlaty: '/src/assets/images/fish_sunburst_platy_1796234625423.jpg',
-  fishBlackMolly: '/src/assets/images/fish_black_sailfin_molly.svg',
-  fishHarlequinRasbora: '/src/assets/images/fish_harlequin_rasbora.svg',
-  fishCrownBetta: '/src/assets/images/fish_betta_crown_1796234626679.jpg',
-  tortoiseHermanns: '/src/assets/images/tortoise_hermanns_1796234626134.jpg',
-  tortoiseSulcata: '/src/assets/images/tortoise_sulcata_1796234628028.jpg',
+  scarletMacaw: '/src/assets/images/scarlet-macaw-al-hofuf.webp',
+  africanGrey: '/src/assets/images/african-grey-parrot-al-hofuf.webp',
+  sunConure: '/src/assets/images/sun-conure-parrot-al-hofuf.webp',
+  aviaryCage: '/src/assets/images/teak-brass-bird-aviary-cage.webp',
+  organicPellets: '/src/assets/images/organic-avian-pellets-nutrition.webp',
+  boutiqueInterior: '/src/assets/images/bird-lovers-boutique-al-hofuf.webp',
+  boutiqueMap: '/src/assets/images/bird-lovers-al-hofuf-map.webp',
+  fishFancyGuppy: '/src/assets/images/colorful-guppy-aquarium-fish.webp',
+  fishNeonTetra: '/src/assets/images/neon-tetra-small-aquarium-fish.webp',
+  fishSunburstPlaty: '/src/assets/images/sunburst-platy-aquarium-fish.webp',
+  fishBlackMolly: '/src/assets/images/black-sailfin-molly-aquarium-fish.svg',
+  fishHarlequinRasbora: '/src/assets/images/harlequin-rasbora-aquarium-fish.svg',
+  fishCrownBetta: '/src/assets/images/crown-tail-betta-aquarium-fish.webp',
+  tortoiseHermanns: '/src/assets/images/hermanns-tortoise-care.webp',
+  tortoiseSulcata: '/src/assets/images/african-sulcata-tortoise-care.webp',
 } as const;
 
-export const WHATSAPP_NUMBER = '966501234567';
+export const WHATSAPP_NUMBER =
+  (import.meta.env?.VITE_WHATSAPP_NUMBER as string | undefined) || '966501234567';
 
 export function buildWhatsAppUrl(message: string): string {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;

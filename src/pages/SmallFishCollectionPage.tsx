@@ -152,7 +152,7 @@ export const SmallFishCollectionPage: React.FC = () => {
                       toggleWishlist('fish', fish.id);
                     }}
                     aria-label={lang === 'ar' ? 'حفظ في المفضلة' : 'Save to Wishlist'}
-                    className={`absolute top-4 end-4 w-9 h-9 rounded-full flex items-center justify-center backdrop-blur-sm transition-colors cursor-pointer shadow-xs ${
+                    className={`absolute top-3.5 end-3.5 w-11 h-11 rounded-full flex items-center justify-center backdrop-blur-sm transition-colors cursor-pointer shadow-xs ${
                       wishlisted
                         ? 'bg-secondary text-on-secondary'
                         : 'bg-surface-container-lowest/90 text-primary hover:bg-surface-container-lowest'
@@ -176,9 +176,9 @@ export const SmallFishCollectionPage: React.FC = () => {
                     <div className="text-[11px] font-semibold text-on-surface-variant italic">
                       {fish.scientificName}
                     </div>
-                    <h3 className="font-serif-display text-xl font-bold text-primary">
+                    <h2 className="font-serif-display text-xl font-bold text-primary">
                       {fish.name[lang]}
-                    </h3>
+                    </h2>
                     <p className="text-xs text-on-surface-variant line-clamp-2 leading-relaxed">
                       {fish.shortDesc[lang]}
                     </p>

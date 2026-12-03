@@ -18,15 +18,28 @@ export const TortoiseDetailsPage: React.FC = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-12">
-      {/* Back button */}
-      <button
-        type="button"
-        onClick={() => navigate('tortoise-collection')}
-        className="inline-flex items-center gap-2 text-xs font-bold text-primary hover:text-secondary transition-colors cursor-pointer"
-      >
-        <ArrowLeft className={`w-4 h-4 ${lang === 'ar' ? 'rotate-180' : ''}`} />
-        <span>{lang === 'ar' ? 'العودة لمحمية السلاحف' : 'Back to Tortoise Sanctuary'}</span>
-      </button>
+      {/* Breadcrumb + Back button */}
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2 text-xs font-medium text-on-surface-variant">
+          <button type="button" onClick={() => navigate('home')} className="hover:text-primary cursor-pointer py-1">
+            {lang === 'ar' ? 'الرئيسية' : 'Home'}
+          </button>
+          <span aria-hidden="true">/</span>
+          <button type="button" onClick={() => navigate('tortoise-collection')} className="hover:text-primary cursor-pointer py-1">
+            {lang === 'ar' ? 'السلاحف البرية' : 'Tortoises'}
+          </button>
+          <span aria-hidden="true">/</span>
+          <span className="text-primary font-bold">{tortoise.name[lang]}</span>
+        </div>
+        <button
+          type="button"
+          onClick={() => navigate('tortoise-collection')}
+          className="inline-flex items-center gap-2 text-xs font-bold text-primary hover:text-secondary transition-colors cursor-pointer py-1"
+        >
+          <ArrowLeft className={`w-4 h-4 ${lang === 'ar' ? 'rotate-180' : ''}`} aria-hidden="true" />
+          <span>{lang === 'ar' ? 'العودة لمحمية السلاحف' : 'Back to Tortoise Sanctuary'}</span>
+        </button>
+      </nav>
 
       {/* Hero Details Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
@@ -35,6 +48,7 @@ export const TortoiseDetailsPage: React.FC = () => {
           <div className="rounded-[32px] overflow-hidden aspect-[4/3] bg-surface-container border border-outline-variant/30 shadow-sm">
             <ResilientImage
               src={tortoise.image}
+              priority
               alt={tortoise.name[lang]}
               className="w-full h-full object-cover"
             />

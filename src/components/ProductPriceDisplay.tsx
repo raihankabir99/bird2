@@ -32,7 +32,7 @@ export const ProductPriceDisplay: React.FC<ProductPriceDisplayProps> = ({
         <span className={curClass}>{currency}</span>
       </div>
       {originalPrice && (
-        <span className="text-xs text-outline line-through tabular-nums font-serif">
+        <span className="text-xs text-on-surface-variant line-through tabular-nums font-serif">
           {originalPrice.toLocaleString('en-US')} {currency}
         </span>
       )}
@@ -58,7 +58,7 @@ export const AddProductButton: React.FC<AddProductButtonProps> = ({
     <button
       type="button"
       onClick={onClick}
-      className={`px-4 py-2 rounded-full bg-primary hover:bg-primary-container text-on-primary text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs ${className}`}
+      className={`min-h-[40px] px-4 py-2 rounded-full bg-primary hover:bg-primary-container text-on-primary text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs ${className}`}
     >
       <span className="relative inline-flex items-center justify-center">
         <ShoppingCart className="w-3.5 h-3.5" />

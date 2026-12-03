@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowRight, Check, Heart, ShoppingBag, Star, X } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import { formatSar } from '../data/catalog';
 import { ResilientImage } from './ResilientImage';
 import { ProductPriceDisplay } from './ProductPriceDisplay';
 
@@ -25,6 +24,15 @@ export const QuickViewModal: React.FC = () => {
     setSelectedSizeIdx(0);
   }, [quickViewProductId]);
 
+  useEffect(() => {
+    if (!quickViewProductId) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setQuickViewProductId(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [quickViewProductId, setQuickViewProductId]);
+
   if (!quickViewProductId) return null;
 
   const product = getProductById(quickViewProductId);
@@ -42,30 +50,30 @@ export const QuickViewModal: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-on-surface/55 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-on-surface/55 backdrop-blur-sm p-3 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label={product.name[lang]}
       onClick={() => setQuickViewProductId(null)}
     >
       <div
-        className="bg-surface-container-lowest rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl border border-outline-variant/30 grid grid-cols-1 md:grid-cols-12 relative"
+        className="bg-surface-container-lowest rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-outline-variant/30 grid grid-cols-1 md:grid-cols-12 relative"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={() => setQuickViewProductId(null)}
           aria-label={lang === 'ar' ? 'إغلاق' : 'Close Quick View'}
-          className="absolute top-4 end-4 z-10 w-9 h-9 rounded-full bg-surface/90 hover:bg-surface-container flex items-center justify-center text-on-surface transition-colors cursor-pointer shadow-sm"
+          className="absolute top-3 end-3 z-10 min-w-[44px] min-h-[44px] rounded-full bg-surface/95 hover:bg-surface-container flex items-center justify-center text-on-surface transition-colors cursor-pointer shadow-sm"
         >
-          <X className="w-4 h-4" />
+          <X className="w-4 h-4" aria-hidden="true" />
         </button>
 
         {/* Image side */}
         <div
           className={`md:col-span-5 ${
             product.imageBgClass || 'bg-surface-container-low'
-          } p-6 flex items-center justify-center`}
+          } p-5 sm:p-6 flex items-center justify-center`}
         >
           <div className="w-full aspect-square rounded-2xl overflow-hidden bg-surface-container-lowest shadow-sm">
             <ResilientImage
@@ -77,13 +85,13 @@ export const QuickViewModal: React.FC = () => {
         </div>
 
         {/* Content side */}
-        <div className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-between space-y-5">
+        <div className="md:col-span-7 p-5 sm:p-8 flex flex-col justify-between space-y-5">
           <div className="space-y-3">
             <div className="flex items-center gap-2 text-xs font-semibold text-primary">
               <span>{product.categoryLabel[lang]}</span>
               <span>·</span>
               <span className="inline-flex items-center gap-1 text-on-surface-variant tabular-nums">
-                <Star className="w-3.5 h-3.5 fill-tertiary-fixed-dim text-tertiary-fixed-dim" />
+                <Star className="w-3.5 h-3.5 fill-tertiary-fixed-dim text-tertiary-fixed-dim" aria-hidden="true" />
                 {product.rating} ({product.reviewCount})
               </span>
             </div>
@@ -117,7 +125,7 @@ export const QuickViewModal: React.FC = () => {
                       key={fin.en}
                       type="button"
                       onClick={() => setSelectedFinishIdx(idx)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                      className={`px-3 py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
                         selectedFinishIdx === idx
                           ? 'bg-primary text-on-primary border-primary'
                           : 'bg-surface-container-low text-on-surface border-outline-variant/50 hover:border-primary'
@@ -142,7 +150,7 @@ export const QuickViewModal: React.FC = () => {
                       key={sz.dimensions}
                       type="button"
                       onClick={() => setSelectedSizeIdx(idx)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                      className={`px-3 py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
                         selectedSizeIdx === idx
                           ? 'bg-primary text-on-primary border-primary'
                           : 'bg-surface-container-low text-on-surface border-outline-variant/50 hover:border-primary'
@@ -156,7 +164,7 @@ export const QuickViewModal: React.FC = () => {
             )}
 
             <div className="flex items-center gap-2 text-xs text-primary font-medium pt-1">
-              <Check className="w-4 h-4 text-secondary" />
+              <Check className="w-4 h-4 text-secondary shrink-0" aria-hidden="true" />
               <span>
                 {lang === 'ar'
                   ? 'متوفر للتوصيل بالأحساء أو الاستلام من فرع الهفوف'
@@ -170,32 +178,32 @@ export const QuickViewModal: React.FC = () => {
               <button
                 type="button"
                 onClick={handleAdd}
-                className="flex-1 bg-primary hover:bg-primary-container text-on-primary font-bold py-3 px-5 rounded-xl flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="flex-1 min-h-[44px] bg-primary hover:bg-primary-container text-on-primary font-bold py-3 px-5 rounded-xl flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
-                <ShoppingBag className="w-4 h-4" />
+                <ShoppingBag className="w-4 h-4" aria-hidden="true" />
                 <span>{lang === 'ar' ? 'أضف إلى السلة' : 'Add to Cart'}</span>
               </button>
               <button
                 type="button"
                 onClick={() => toggleWishlist('product', product.id)}
                 aria-label={lang === 'ar' ? 'حفظ في المفضلة' : 'Toggle Wishlist'}
-                className={`px-3.5 rounded-xl border transition-colors cursor-pointer flex items-center justify-center ${
+                className={`min-w-[44px] min-h-[44px] px-3.5 rounded-xl border transition-colors cursor-pointer flex items-center justify-center ${
                   saved
                     ? 'bg-secondary-fixed text-secondary border-secondary/30'
                     : 'bg-surface-container-low text-on-surface border-outline-variant/50 hover:border-secondary'
                 }`}
               >
-                <Heart className={`w-5 h-5 ${saved ? 'fill-secondary' : ''}`} />
+                <Heart className={`w-5 h-5 ${saved ? 'fill-secondary' : ''}`} aria-hidden="true" />
               </button>
             </div>
 
             <button
               type="button"
               onClick={() => navigate('product-details', { productId: product.id })}
-              className="w-full py-2 text-xs font-bold text-primary hover:text-secondary flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              className="w-full min-h-[44px] py-2 text-xs font-bold text-primary hover:text-secondary flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             >
               <span>{lang === 'ar' ? 'عرض التفاصيل الكاملة والمواصفات' : 'View Full Specifications'}</span>
-              <ArrowRight className={`w-3.5 h-3.5 ${lang === 'ar' ? 'rotate-180' : ''}`} />
+              <ArrowRight className={`w-3.5 h-3.5 ${lang === 'ar' ? 'rotate-180' : ''}`} aria-hidden="true" />
             </button>
           </div>
         </div>

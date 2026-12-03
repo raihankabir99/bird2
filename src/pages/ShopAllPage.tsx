@@ -192,19 +192,20 @@ export const ShopAllPage: React.FC = () => {
             {/* Max Price Slider */}
             <div className="space-y-2.5 pt-2 border-t border-outline-variant/20">
               <div className="flex items-center justify-between text-xs font-bold">
-                <span className="uppercase tracking-wider text-on-surface-variant">
+                <label htmlFor="shop-max-price" className="uppercase tracking-wider text-on-surface-variant">
                   {lang === 'ar' ? 'الحد الأقصى للسعر' : 'Max Price'}
-                </span>
+                </label>
                 <span className="text-primary tabular-nums">{formatSar(maxPrice, lang)}</span>
               </div>
               <input
+                id="shop-max-price"
                 type="range"
                 min={80}
                 max={1500}
                 step={20}
                 value={maxPrice}
                 onChange={(e) => setMaxPrice(Number(e.target.value))}
-                className="w-full accent-secondary cursor-pointer"
+                className="w-full accent-secondary cursor-pointer min-h-[32px]"
               />
             </div>
 
@@ -224,9 +225,9 @@ export const ShopAllPage: React.FC = () => {
 
           {/* Specialist Consultation Card */}
           <div className="bg-primary text-on-primary rounded-3xl p-6 space-y-3">
-            <h3 className="font-serif-display text-xl font-bold">
+            <h2 className="font-serif-display text-xl font-bold">
               {lang === 'ar' ? 'تحتاج توصية تغذية أو موئل؟' : 'Need Habitat or Diet Advice?'}
-            </h3>
+            </h2>
             <p className="text-xs text-primary-fixed-dim leading-relaxed">
               {lang === 'ar'
                 ? 'أرسل نوع طائرك أو أسماكك أو سلحفاتك لفريق الهفوف وسنقترح التجهيز الأنسب.'
@@ -277,7 +278,7 @@ export const ShopAllPage: React.FC = () => {
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
               aria-label={lang === 'ar' ? 'الترتيب حسب' : 'Sort Products'}
-              className="bg-surface-container-low border border-outline-variant/40 rounded-xl px-3.5 py-2 text-xs font-bold text-primary focus:outline-none focus:border-primary cursor-pointer"
+              className="bg-surface-container-low border border-outline-variant/40 rounded-xl px-3.5 min-h-[44px] text-xs font-bold text-primary focus:outline-none focus:border-primary cursor-pointer"
             >
               <option value="featured">{lang === 'ar' ? 'المميزة أولاً' : 'Sort: Featured'}</option>
               <option value="price-asc">
@@ -334,13 +335,13 @@ export const ShopAllPage: React.FC = () => {
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 xl:grid-cols-3 gap-3.5 sm:gap-6">
               {filteredProducts.map((product) => {
                 const saved = isWishlisted('product', product.id);
                 return (
                   <article
                     key={product.id}
-                    className="bg-surface-container-lowest rounded-3xl overflow-hidden border border-outline-variant/25 shadow-sm hover:shadow-md transition-shadow flex flex-col"
+                    className="bg-surface-container-lowest rounded-2xl sm:rounded-3xl overflow-hidden border border-outline-variant/25 shadow-sm hover:shadow-md transition-shadow flex flex-col"
                   >
                     <div className="relative aspect-[4/3] bg-surface-container-low overflow-hidden group">
                       <button
@@ -356,17 +357,17 @@ export const ShopAllPage: React.FC = () => {
                       </button>
 
                       {product.badgeLabel && (
-                        <span className="absolute top-3 start-3 bg-surface-container-lowest/95 text-primary text-[11px] font-bold px-2.5 py-1 rounded-lg shadow-xs">
+                        <span className="absolute top-2.5 start-2.5 bg-surface-container-lowest/95 text-primary text-[10px] sm:text-[11px] font-bold px-2 sm:px-2.5 py-1 rounded-lg shadow-xs">
                           {product.badgeLabel[lang]}
                         </span>
                       )}
 
-                      <div className="absolute top-3 end-3 flex flex-col gap-1.5">
+                      <div className="absolute top-2 end-2 flex flex-col gap-1.5">
                         <button
                           type="button"
                           onClick={() => toggleWishlist('product', product.id)}
                           aria-label={lang === 'ar' ? 'حفظ في المفضلة' : 'Save to Wishlist'}
-                          className="w-8 h-8 rounded-full bg-surface-container-lowest/95 flex items-center justify-center shadow-xs cursor-pointer"
+                          className="w-10 h-10 rounded-full bg-surface-container-lowest/95 flex items-center justify-center shadow-xs cursor-pointer"
                         >
                           <Heart
                             className={`w-4 h-4 ${
@@ -378,14 +379,14 @@ export const ShopAllPage: React.FC = () => {
                           type="button"
                           onClick={() => setQuickViewProductId(product.id)}
                           aria-label={lang === 'ar' ? 'معاينة سريعة' : 'Quick View'}
-                          className="w-8 h-8 rounded-full bg-surface-container-lowest/95 flex items-center justify-center shadow-xs text-primary cursor-pointer"
+                          className="w-10 h-10 rounded-full bg-surface-container-lowest/95 flex items-center justify-center shadow-xs text-primary cursor-pointer"
                         >
                           <Eye className="w-4 h-4" />
                         </button>
                       </div>
                     </div>
 
-                    <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
+                    <div className="p-3.5 sm:p-5 flex-1 flex flex-col justify-between space-y-3 sm:space-y-4">
                       <div>
                         <p className="text-[11px] font-semibold text-on-surface-variant">
                           {product.categoryLabel[lang]} ·{' '}
@@ -396,16 +397,16 @@ export const ShopAllPage: React.FC = () => {
                           onClick={() => navigate('product-details', { productId: product.id })}
                           className="text-start mt-1 cursor-pointer group"
                         >
-                          <h2 className="font-serif-display text-lg font-bold text-primary group-hover:text-secondary transition-colors">
+                          <h2 className="font-serif-display text-base sm:text-lg font-bold text-primary group-hover:text-secondary transition-colors line-clamp-2">
                             {product.name[lang]}
                           </h2>
                         </button>
-                        <p className="text-xs text-on-surface-variant mt-1.5 line-clamp-2 leading-relaxed">
+                        <p className="hidden sm:line-clamp-2 text-xs text-on-surface-variant mt-1.5 leading-relaxed">
                           {product.shortDesc[lang]}
                         </p>
                       </div>
 
-                      <div className="pt-3 border-t border-outline-variant/20 flex items-center justify-between gap-2">
+                      <div className="pt-3 border-t border-outline-variant/20 flex flex-wrap items-center justify-between gap-2">
                         <ProductPriceDisplay
                           price={product.price}
                           originalPrice={product.originalPrice}

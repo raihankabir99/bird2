@@ -104,7 +104,7 @@ export const TortoiseCollectionPage: React.FC = () => {
                     toggleWishlist('tortoise', tortoise.id);
                   }}
                   aria-label={lang === 'ar' ? 'حفظ في المفضلة' : 'Save to Wishlist'}
-                  className={`absolute top-4 end-4 w-9 h-9 rounded-full flex items-center justify-center backdrop-blur-sm transition-colors cursor-pointer shadow-xs ${
+                  className={`absolute top-3.5 end-3.5 w-11 h-11 rounded-full flex items-center justify-center backdrop-blur-sm transition-colors cursor-pointer shadow-xs ${
                     wishlisted
                       ? 'bg-secondary text-on-secondary'
                       : 'bg-surface-container-lowest/90 text-primary hover:bg-surface-container-lowest'
@@ -119,9 +119,9 @@ export const TortoiseCollectionPage: React.FC = () => {
                   <span className="text-[11px] font-semibold text-on-surface-variant italic">
                     {tortoise.scientificName}
                   </span>
-                  <h3 className="font-serif-display text-2xl font-bold text-primary">
+                  <h2 className="font-serif-display text-2xl font-bold text-primary">
                     {tortoise.name[lang]}
-                  </h3>
+                  </h2>
                   <p className="text-xs sm:text-sm text-on-surface-variant line-clamp-3 leading-relaxed">
                     {tortoise.shortDesc[lang]}
                   </p>

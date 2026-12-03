@@ -81,6 +81,7 @@ export const ProductDetailsPage: React.FC = () => {
           <div className="rounded-[32px] overflow-hidden aspect-[4/3.6] bg-surface-container-low border border-outline-variant/25 shadow-sm">
             <ResilientImage
               src={product.image}
+              priority
               alt={product.name[lang]}
               className="w-full h-full object-cover"
             />
@@ -171,14 +172,14 @@ export const ProductDetailsPage: React.FC = () => {
 
           {/* Quantity & Actions */}
           <div className="flex flex-wrap items-center gap-3 pt-2">
-            <div className="flex items-center bg-surface-container-low border border-outline-variant/40 rounded-full px-2 py-1">
+            <div className="flex items-center bg-surface-container-low border border-outline-variant/40 rounded-full px-1.5 py-0.5">
               <button
                 type="button"
                 onClick={() => setQty((q) => Math.max(1, q - 1))}
                 aria-label={lang === 'ar' ? 'تقليل الكمية' : 'Decrease quantity'}
-                className="w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center text-primary cursor-pointer"
+                className="w-10 h-10 rounded-full hover:bg-surface-container flex items-center justify-center text-primary cursor-pointer"
               >
-                <Minus className="w-4 h-4" />
+                <Minus className="w-4 h-4" aria-hidden="true" />
               </button>
               <span className="w-9 text-center font-bold text-sm tabular-nums text-primary">
                 {qty}
@@ -187,9 +188,9 @@ export const ProductDetailsPage: React.FC = () => {
                 type="button"
                 onClick={() => setQty((q) => q + 1)}
                 aria-label={lang === 'ar' ? 'زيادة الكمية' : 'Increase quantity'}
-                className="w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center text-primary cursor-pointer"
+                className="w-10 h-10 rounded-full hover:bg-surface-container flex items-center justify-center text-primary cursor-pointer"
               >
-                <Plus className="w-4 h-4" />
+                <Plus className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 
@@ -330,7 +331,7 @@ export const ProductDetailsPage: React.FC = () => {
       {/* Related Products */}
       <section className="space-y-6">
         <h2 className="font-serif-display text-2xl sm:text-3xl font-bold text-primary">
-          {lang === 'ar' ? 'مستلزمات متكاملة أخرى' : 'Complete Your Bird’s Sanctuary'}
+          {lang === 'ar' ? 'مستلزمات متكاملة أخرى' : 'Complete Your Companion Setup'}
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {related.map((item) => (

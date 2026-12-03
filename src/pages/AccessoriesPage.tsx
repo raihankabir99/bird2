@@ -83,7 +83,7 @@ export const AccessoriesPage: React.FC = () => {
               key={t.key}
               type="button"
               onClick={() => setTab(t.key as AnimalAccessoryTab)}
-              className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+              className={`min-h-[44px] px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                 tab === t.key
                   ? 'bg-primary text-on-primary shadow-xs'
                   : 'bg-surface-container hover:bg-surface-container-high text-on-surface-variant'
@@ -107,7 +107,7 @@ export const AccessoriesPage: React.FC = () => {
                 key={sub.key}
                 type="button"
                 onClick={() => setBirdSub(sub.key as BirdSubFilter)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                className={`min-h-[40px] px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
                   birdSub === sub.key
                     ? 'bg-secondary-fixed text-secondary border-secondary/35'
                     : 'bg-surface-container-lowest text-on-surface-variant border-outline-variant/40 hover:border-primary'
@@ -126,7 +126,7 @@ export const AccessoriesPage: React.FC = () => {
                 key={sub.id}
                 type="button"
                 onClick={() => setFishSub(sub.id)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                className={`min-h-[40px] px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
                   fishSub === sub.id
                     ? 'bg-secondary-fixed text-secondary border-secondary/35'
                     : 'bg-surface-container-lowest text-on-surface-variant border-outline-variant/40 hover:border-primary'
@@ -145,7 +145,7 @@ export const AccessoriesPage: React.FC = () => {
                 key={sub.id}
                 type="button"
                 onClick={() => setTortoiseSub(sub.id)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                className={`min-h-[40px] px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
                   tortoiseSub === sub.id
                     ? 'bg-secondary-fixed text-secondary border-secondary/35'
                     : 'bg-surface-container-lowest text-on-surface-variant border-outline-variant/40 hover:border-primary'
@@ -160,11 +160,11 @@ export const AccessoriesPage: React.FC = () => {
 
       {/* Product Grid or Species-Accurate Empty Guidance State */}
       {accessoryProducts.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+        <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-7">
           {accessoryProducts.map((product) => (
             <article
               key={product.id}
-              className="bg-surface-container-lowest rounded-[32px] overflow-hidden border border-outline-variant/30 shadow-xs flex flex-col group hover:shadow-md transition-all"
+              className="bg-surface-container-lowest rounded-3xl sm:rounded-[32px] overflow-hidden border border-outline-variant/30 shadow-xs flex flex-col group hover:shadow-md transition-all"
             >
               <button
                 type="button"
@@ -177,7 +177,7 @@ export const AccessoriesPage: React.FC = () => {
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
               </button>
-              <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
+              <div className="p-4 sm:p-6 flex-1 flex flex-col justify-between space-y-3 sm:space-y-4">
                 <div className="space-y-1.5">
                   <span className="text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider">
                     {product.categoryLabel[lang]}
@@ -187,9 +187,9 @@ export const AccessoriesPage: React.FC = () => {
                     onClick={() => navigate('product-details', { productId: product.id })}
                     className="text-start block cursor-pointer"
                   >
-                    <h3 className="font-serif-display text-lg font-bold text-primary hover:text-secondary transition-colors">
+                    <h2 className="font-serif-display text-base sm:text-lg font-bold text-primary hover:text-secondary transition-colors">
                       {product.name[lang]}
-                    </h3>
+                    </h2>
                   </button>
                   <p className="text-xs text-on-surface-variant line-clamp-2 leading-relaxed">
                     {product.shortDesc[lang]}

@@ -72,7 +72,7 @@ export const BirdsCollectionPage: React.FC = () => {
                 key={f.id}
                 type="button"
                 onClick={() => setFilter(f.id)}
-                className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-colors cursor-pointer inline-flex items-center gap-2 ${
+                className={`min-h-[44px] px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-colors cursor-pointer inline-flex items-center gap-2 ${
                   active
                     ? 'bg-primary text-on-primary'
                     : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-container hover:text-primary'
@@ -126,7 +126,7 @@ export const BirdsCollectionPage: React.FC = () => {
                   type="button"
                   onClick={() => toggleWishlist('bird', bird.id)}
                   aria-label={lang === 'ar' ? 'حفظ في المفضلة' : 'Save Bird to Wishlist'}
-                  className="absolute top-3.5 end-3.5 w-9 h-9 rounded-full bg-surface-container-lowest/95 hover:bg-surface flex items-center justify-center shadow-xs cursor-pointer"
+                  className="absolute top-3 end-3 w-11 h-11 rounded-full bg-surface-container-lowest/95 hover:bg-surface flex items-center justify-center shadow-xs cursor-pointer"
                 >
                   <Heart
                     className={`w-4 h-4 ${

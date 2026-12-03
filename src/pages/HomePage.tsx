@@ -174,6 +174,8 @@ export const HomePage: React.FC = () => {
             <div className="relative rounded-[28px] overflow-hidden aspect-[4/4.4] bg-surface-container shadow-lg">
               <ResilientImage
                 src={ASSETS.scarletMacaw}
+                priority
+                sizes="(max-width: 1024px) 92vw, 560px"
                 alt={lang === 'ar' ? 'سكارليت ماكاو استوائي' : 'Hand-raised Scarlet Macaw'}
                 className="w-full h-full object-cover"
               />
@@ -379,13 +381,13 @@ export const HomePage: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-6">
           {featuredProducts.map((product) => {
             const saved = isWishlisted('product', product.id);
             return (
               <article
                 key={product.id}
-                className="bg-surface-container-lowest rounded-3xl overflow-hidden border border-outline-variant/25 shadow-sm hover:shadow-md transition-shadow flex flex-col"
+                className="bg-surface-container-lowest rounded-2xl sm:rounded-3xl overflow-hidden border border-outline-variant/25 shadow-sm hover:shadow-md transition-shadow flex flex-col"
               >
                 <div className="relative aspect-[4/3] bg-surface-container-low overflow-hidden group">
                   <button
@@ -401,17 +403,17 @@ export const HomePage: React.FC = () => {
                   </button>
 
                   {product.badgeLabel && (
-                    <span className="absolute top-3 start-3 bg-surface-container-lowest/95 text-primary text-[11px] font-bold px-2.5 py-1 rounded-lg shadow-xs">
+                    <span className="absolute top-2.5 start-2.5 bg-surface-container-lowest/95 text-primary text-[10px] sm:text-[11px] font-bold px-2 sm:px-2.5 py-1 rounded-lg shadow-xs">
                       {product.badgeLabel[lang]}
                     </span>
                   )}
 
-                  <div className="absolute top-3 end-3 flex flex-col gap-1.5">
+                  <div className="absolute top-2 end-2 flex flex-col gap-1.5">
                     <button
                       type="button"
                       onClick={() => toggleWishlist('product', product.id)}
                       aria-label={lang === 'ar' ? 'حفظ في المفضلة' : 'Save to Wishlist'}
-                      className="w-8 h-8 rounded-full bg-surface-container-lowest/95 hover:bg-surface flex items-center justify-center shadow-xs cursor-pointer"
+                      className="w-10 h-10 rounded-full bg-surface-container-lowest/95 hover:bg-surface flex items-center justify-center shadow-xs cursor-pointer"
                     >
                       <Heart
                         className={`w-4 h-4 ${
@@ -423,14 +425,14 @@ export const HomePage: React.FC = () => {
                       type="button"
                       onClick={() => setQuickViewProductId(product.id)}
                       aria-label={lang === 'ar' ? 'معاينة سريعة' : 'Quick View'}
-                      className="w-8 h-8 rounded-full bg-surface-container-lowest/95 hover:bg-surface flex items-center justify-center shadow-xs text-primary cursor-pointer"
+                      className="w-10 h-10 rounded-full bg-surface-container-lowest/95 hover:bg-surface flex items-center justify-center shadow-xs text-primary cursor-pointer"
                     >
                       <Eye className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
 
-                <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
+                <div className="p-3.5 sm:p-5 flex-1 flex flex-col justify-between space-y-3 sm:space-y-4">
                   <div>
                     <p className="text-[11px] font-semibold text-on-surface-variant">
                       {product.categoryLabel[lang]} ·{' '}
@@ -441,16 +443,16 @@ export const HomePage: React.FC = () => {
                       onClick={() => navigate('product-details', { productId: product.id })}
                       className="text-start mt-1 cursor-pointer group"
                     >
-                      <h3 className="font-serif-display text-lg font-bold text-on-surface group-hover:text-secondary transition-colors leading-snug">
+                      <h3 className="font-serif-display text-base sm:text-lg font-bold text-on-surface group-hover:text-secondary transition-colors leading-snug line-clamp-2">
                         {product.name[lang]}
                       </h3>
                     </button>
-                    <p className="text-xs text-on-surface-variant mt-1.5 line-clamp-2">
+                    <p className="hidden sm:line-clamp-2 text-xs text-on-surface-variant mt-1.5">
                       {product.shortDesc[lang]}
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-between pt-2 border-t border-outline-variant/20">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-outline-variant/20">
                     <ProductPriceDisplay
                       price={product.price}
                       originalPrice={product.originalPrice}
@@ -488,7 +490,7 @@ export const HomePage: React.FC = () => {
                   setBirdOffset((prev) => (prev - 1 + BIRDS_CATALOG.length) % BIRDS_CATALOG.length)
                 }
                 aria-label={lang === 'ar' ? 'السابق' : 'Previous Bird'}
-                className="w-10 h-10 rounded-full bg-surface-container-lowest border border-outline-variant/40 flex items-center justify-center text-primary hover:bg-primary hover:text-on-primary transition-colors cursor-pointer"
+                className="w-11 h-11 rounded-full bg-surface-container-lowest border border-outline-variant/40 flex items-center justify-center text-primary hover:bg-primary hover:text-on-primary transition-colors cursor-pointer"
               >
                 <ArrowLeft className={`w-4 h-4 ${lang === 'ar' ? 'rotate-180' : ''}`} />
               </button>
@@ -496,7 +498,7 @@ export const HomePage: React.FC = () => {
                 type="button"
                 onClick={() => setBirdOffset((prev) => (prev + 1) % BIRDS_CATALOG.length)}
                 aria-label={lang === 'ar' ? 'التالي' : 'Next Bird'}
-                className="w-10 h-10 rounded-full bg-surface-container-lowest border border-outline-variant/40 flex items-center justify-center text-primary hover:bg-primary hover:text-on-primary transition-colors cursor-pointer"
+                className="w-11 h-11 rounded-full bg-surface-container-lowest border border-outline-variant/40 flex items-center justify-center text-primary hover:bg-primary hover:text-on-primary transition-colors cursor-pointer"
               >
                 <ArrowRight className={`w-4 h-4 ${lang === 'ar' ? 'rotate-180' : ''}`} />
               </button>
@@ -941,21 +943,25 @@ export const HomePage: React.FC = () => {
                 setTestimonialIdx((prev) => (prev - 1 + TESTIMONIALS.length) % TESTIMONIALS.length)
               }
               aria-label={lang === 'ar' ? 'التقييم السابق' : 'Previous review'}
-              className="w-8 h-8 rounded-full border border-outline-variant/60 flex items-center justify-center text-primary hover:bg-primary hover:text-on-primary transition-colors cursor-pointer"
+              className="w-11 h-11 rounded-full border border-outline-variant/60 flex items-center justify-center text-primary hover:bg-primary hover:text-on-primary transition-colors cursor-pointer"
             >
               <ChevronLeft className={`w-4 h-4 ${lang === 'ar' ? 'rotate-180' : ''}`} />
             </button>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1">
               {TESTIMONIALS.map((t, idx) => (
                 <button
                   key={t.author.en}
                   type="button"
                   aria-label={`Testimonial ${idx + 1}`}
                   onClick={() => setTestimonialIdx(idx)}
-                  className={`h-2 rounded-full transition-all cursor-pointer ${
-                    testimonialIdx === idx ? 'w-6 bg-primary' : 'w-2 bg-outline-variant/60'
-                  }`}
-                />
+                  className="min-w-[28px] min-h-[44px] flex items-center justify-center cursor-pointer"
+                >
+                  <span
+                    className={`h-2 rounded-full transition-all block ${
+                      testimonialIdx === idx ? 'w-6 bg-primary' : 'w-2 bg-outline-variant/60'
+                    }`}
+                  />
+                </button>
               ))}
             </div>
             <button
@@ -964,7 +970,7 @@ export const HomePage: React.FC = () => {
                 setTestimonialIdx((prev) => (prev + 1) % TESTIMONIALS.length)
               }
               aria-label={lang === 'ar' ? 'التقييم التالي' : 'Next review'}
-              className="w-8 h-8 rounded-full border border-outline-variant/60 flex items-center justify-center text-primary hover:bg-primary hover:text-on-primary transition-colors cursor-pointer"
+              className="w-11 h-11 rounded-full border border-outline-variant/60 flex items-center justify-center text-primary hover:bg-primary hover:text-on-primary transition-colors cursor-pointer"
             >
               <ChevronRight className={`w-4 h-4 ${lang === 'ar' ? 'rotate-180' : ''}`} />
             </button>
