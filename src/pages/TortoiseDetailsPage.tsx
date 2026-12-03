@@ -129,7 +129,7 @@ export const TortoiseDetailsPage: React.FC = () => {
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
             <a
               href={buildWhatsAppUrl(
-                `Hello Bird Lovers Al Hofuf! I would like to inquire about availability and habitat setup for ${tortoise.name.en} (${tortoise.scientificName}).`
+                `Hello CozyNest Al Hofuf! I would like to inquire about availability and habitat setup for ${tortoise.name.en} (${tortoise.scientificName}).`
               )}
               target="_blank"
               rel="noopener noreferrer"

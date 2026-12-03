@@ -22,8 +22,8 @@ export const AboutUsPage: React.FC = () => {
           </h1>
           <p className="text-base sm:text-lg text-on-surface-variant leading-relaxed">
             {lang === 'ar'
-              ? 'بدأت رحلة هواة الببغاء من شغف حقيقي في الهفوف لإنشاء وجهة هادئة تركز على التربية المسؤولة للطيور، وأحواض أسماك الزينة الصغيرة، وموائل السلاحف البرية بالتغذية العلمية والمعلومات الصريحة.'
-              : 'Bird Lovers began in Al Hofuf with a clear purpose: to create a calm, transparent specialist boutique focused exclusively on exotic birds, small freshwater aquarium fish, and terrestrial tortoises.'}
+              ? 'بدأت رحلة كوزي نيست من شغف حقيقي في الهفوف لإنشاء وجهة هادئة تركز على التربية المسؤولة للطيور، وأحواض أسماك الزينة الصغيرة، وموائل السلاحف البرية بالتغذية العلمية والمعلومات الصريحة.'
+              : 'CozyNest began in Al Hofuf with a clear purpose: to create a calm, transparent specialist boutique focused exclusively on exotic birds, small freshwater aquarium fish, and terrestrial tortoises.'}
           </p>
 
           <div className="grid grid-cols-2 gap-4 pt-2">
@@ -50,7 +50,7 @@ export const AboutUsPage: React.FC = () => {
           <div className="col-span-7 rounded-[28px] overflow-hidden aspect-[4/5] shadow-md">
             <ResilientImage
               src={ASSETS.boutiqueInterior}
-              alt={lang === 'ar' ? 'بوتيك هواة الببغاء الهفوف' : 'Bird Lovers Boutique Al Hofuf'}
+              alt={lang === 'ar' ? 'بوتيك كوزي نيست الهفوف' : 'CozyNest Boutique Al Hofuf'}
               className="w-full h-full object-cover"
             />
           </div>

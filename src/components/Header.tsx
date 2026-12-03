@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Feather,
+  CalendarCheck,
   Globe,
   Heart,
   Menu,
   Search,
   ShoppingBag,
+  User,
   X,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
@@ -79,12 +80,16 @@ export const Header: React.FC = () => {
             onClick={() => handleNav('home')}
             className="flex items-center gap-2 sm:gap-2.5 text-start cursor-pointer group min-h-[44px]"
           >
-            <div className="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-tertiary-fixed shadow-sm group-hover:scale-105 transition-transform shrink-0">
-              <Feather className="w-4 h-4" aria-hidden="true" />
+            <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform shrink-0 overflow-hidden p-1">
+              <img
+                src="/assets/aistudio/Remove_dog_keep_cat_bird_52af5c48_dde03bcb.png"
+                alt={lang === 'ar' ? 'شعار كوزي نيست' : 'CozyNest Logo'}
+                className="w-full h-full object-contain"
+              />
             </div>
             <div className="leading-none">
               <span className="font-serif-display font-bold text-base sm:text-xl text-primary tracking-tight block whitespace-nowrap">
-                {lang === 'ar' ? 'هواة الببغاء' : 'Bird Lovers'}
+                {lang === 'ar' ? 'كوزي نيست' : 'CozyNest'}
               </span>
               <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-on-surface-variant hidden sm:block mt-0.5">
                 {lang === 'ar' ? 'الأحساء · الهفوف' : 'Al Hofuf · Al Ahsa'}
@@ -143,6 +148,36 @@ export const Header: React.FC = () => {
           >
             <Globe className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{lang === 'ar' ? 'EN' : 'AR'}</span>
+          </button>
+
+          <button
+            type="button"
+            data-path="visit-booking"
+            onClick={() => handleNav('visit-booking')}
+            aria-label={lang === 'ar' ? 'حجز زيارة المتجر' : 'Book Store Visit'}
+            title={lang === 'ar' ? 'حجز زيارة المتجر' : 'Book Store Visit'}
+            className={`hidden sm:flex min-w-[44px] min-h-[44px] rounded-full transition-colors cursor-pointer items-center justify-center ${
+              route === 'visit-booking'
+                ? 'bg-secondary-fixed/50 text-secondary'
+                : 'hover:bg-surface-container text-on-surface-variant hover:text-primary'
+            }`}
+          >
+            <CalendarCheck className="w-5 h-5" aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
+            data-path="customer-care"
+            onClick={() => handleNav('customer-care')}
+            aria-label={lang === 'ar' ? 'بوابة العميل والرعاية' : 'Customer Care Portal'}
+            title={lang === 'ar' ? 'بوابة العميل والرعاية' : 'Customer Care Portal'}
+            className={`min-w-[44px] min-h-[44px] rounded-full transition-colors cursor-pointer flex items-center justify-center ${
+              route === 'customer-care'
+                ? 'bg-primary-fixed/60 text-primary'
+                : 'hover:bg-surface-container text-on-surface-variant hover:text-primary'
+            }`}
+          >
+            <User className="w-5 h-5" aria-hidden="true" />
           </button>
 
           <button
@@ -220,6 +255,31 @@ export const Header: React.FC = () => {
           >
             <span>{lang === 'ar' ? 'تسوق جميع المستلزمات' : 'Shop All Supplies'}</span>
           </button>
+          <div className="pt-2 border-t border-outline-variant/20 space-y-1">
+            {(
+              [
+                { route: 'visit-booking' as PageRoute, en: 'Book Store Visit', ar: 'حجز زيارة المتجر' },
+                { route: 'vet-clinics' as PageRoute, en: 'Nearby Vet Clinics', ar: 'العيادات البيطرية القريبة' },
+                { route: 'customer-care' as PageRoute, en: 'Customer Care Portal', ar: 'بوابة العميل والرعاية' },
+                { route: 'admin-dashboard' as PageRoute, en: 'Staff Dashboard (Demo)', ar: 'لوحة إدارة الفريق (تجريبي)' },
+              ]
+            ).map((extra) => (
+              <button
+                key={extra.route}
+                type="button"
+                data-path={extra.route}
+                aria-current={route === extra.route ? 'page' : undefined}
+                onClick={() => handleNav(extra.route)}
+                className={`w-full text-start px-4 min-h-[44px] rounded-xl text-sm font-semibold transition-colors cursor-pointer flex items-center justify-between ${
+                  route === extra.route
+                    ? 'bg-primary text-on-primary'
+                    : 'text-on-surface hover:bg-surface-container'
+                }`}
+              >
+                <span>{lang === 'ar' ? extra.ar : extra.en}</span>
+              </button>
+            ))}
+          </div>
           <div className="pt-2 border-t border-outline-variant/25 flex items-center justify-between px-4 py-1 text-xs text-on-surface-variant">
             <span>{lang === 'ar' ? 'طريق الملك عبدالله، الهفوف' : 'King Abdullah Rd, Al Hofuf'}</span>
             <button

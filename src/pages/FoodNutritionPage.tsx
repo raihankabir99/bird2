@@ -239,8 +239,8 @@ export const FoodNutritionPage: React.FC = () => {
             <a
               href={buildWhatsAppUrl(
                 tab === 'fish'
-                  ? 'Hello Bird Lovers Al Hofuf! Could you share available aquarium fish foods and pricing?'
-                  : 'Hello Bird Lovers Al Hofuf! Could you share available tortoise hay, herbal diets, and calcium supplements?'
+                  ? 'Hello CozyNest Al Hofuf! Could you share available aquarium fish foods and pricing?'
+                  : 'Hello CozyNest Al Hofuf! Could you share available tortoise hay, herbal diets, and calcium supplements?'
               )}
               target="_blank"
               rel="noopener noreferrer"

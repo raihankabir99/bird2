@@ -235,7 +235,7 @@ export const ShopAllPage: React.FC = () => {
             </p>
             <a
               href={buildWhatsAppUrl(
-                'Hello Bird Lovers! Could you advise on the right habitat equipment and nutrition?'
+                'Hello CozyNest! Could you advise on the right habitat equipment and nutrition?'
               )}
               target="_blank"
               rel="noopener noreferrer"

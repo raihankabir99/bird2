@@ -193,7 +193,7 @@ export const BirdDetailsPage: React.FC = () => {
             <div className="flex flex-col sm:flex-row gap-3 pt-2">
               <a
                 href={buildWhatsAppUrl(
-                  `Hello Bird Lovers Al Hofuf! I would like to reserve ${bird.name.en} (Band ID: ${bird.bandId}, ${bird.price} SAR) and schedule a boutique visit.`
+                  `Hello CozyNest Al Hofuf! I would like to reserve ${bird.name.en} (Band ID: ${bird.bandId}, ${bird.price} SAR) and schedule a boutique visit.`
                 )}
                 target="_blank"
                 rel="noopener noreferrer"

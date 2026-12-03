@@ -1,5 +1,5 @@
 import React from 'react';
-import { Feather, MessageCircle, ShieldCheck } from 'lucide-react';
+import { MessageCircle, ShieldCheck } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { buildWhatsAppUrl } from '../data/catalog';
 
@@ -10,7 +10,7 @@ export const Footer: React.FC = () => {
     <footer className="bg-primary text-on-primary pt-16 pb-8 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 pb-12">
-          {/* Brand Column (Strictly preserving logo and Bird Lovers Tropical Aviculture · Al Hofuf identity) */}
+          {/* Brand Column (CozyNest · Al Hofuf Sanctuary identity) */}
           <div className="lg:col-span-4 space-y-4">
             <button
               type="button"
@@ -18,15 +18,19 @@ export const Footer: React.FC = () => {
               onClick={() => navigate('home')}
               className="flex items-center gap-3 text-start cursor-pointer group"
             >
-              <div className="w-10 h-10 rounded-full bg-surface-container-lowest flex items-center justify-center text-primary shadow-xs">
-                <Feather className="w-5 h-5 text-primary" />
+              <div className="w-11 h-11 rounded-full bg-[#002826] border border-tertiary-fixed/35 flex items-center justify-center shadow-xs overflow-hidden p-1 shrink-0 group-hover:scale-105 transition-transform">
+                <img
+                  src="/assets/aistudio/Remove_dog_keep_cat_bird_52af5c48_dde03bcb.png"
+                  alt={lang === 'ar' ? 'شعار كوزي نيست' : 'CozyNest Logo'}
+                  className="w-full h-full object-contain"
+                />
               </div>
               <div>
                 <div className="font-serif-display font-bold text-2xl tracking-tight text-on-primary">
-                  {lang === 'ar' ? 'هواة الببغاء' : 'Bird Lovers'}
+                  {lang === 'ar' ? 'كوزي نيست' : 'CozyNest'}
                 </div>
                 <div className="text-[11px] tracking-[0.16em] text-primary-fixed-dim">
-                  {lang === 'ar' ? 'هواة الببغاء • Al Hofuf' : 'Tropical Aviculture · Al Hofuf'}
+                  {lang === 'ar' ? 'كوزي نيست • الهفوف' : 'Companion Sanctuary · Al Hofuf'}
                 </div>
               </div>
             </button>
@@ -119,6 +123,46 @@ export const Footer: React.FC = () => {
               <li>
                 <button
                   type="button"
+                  data-path="visit-booking"
+                  onClick={() => navigate('visit-booking')}
+                  className="hover:text-on-primary transition-colors cursor-pointer text-start"
+                >
+                  {lang === 'ar' ? 'حجز زيارة المتجر' : 'Book Store Visit'}
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  data-path="vet-clinics"
+                  onClick={() => navigate('vet-clinics')}
+                  className="hover:text-on-primary transition-colors cursor-pointer text-start"
+                >
+                  {lang === 'ar' ? 'العيادات البيطرية القريبة' : 'Nearby Vet Clinics'}
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  data-path="customer-care"
+                  onClick={() => navigate('customer-care')}
+                  className="hover:text-on-primary transition-colors cursor-pointer text-start"
+                >
+                  {lang === 'ar' ? 'بوابة رعاية العميل' : 'Customer Care Portal'}
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  data-path="admin-dashboard"
+                  onClick={() => navigate('admin-dashboard')}
+                  className="hover:text-on-primary transition-colors cursor-pointer text-start"
+                >
+                  {lang === 'ar' ? 'لوحة الإدارة (تجريبي)' : 'Staff Dashboard (Demo)'}
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
                   data-path="about-us"
                   onClick={() => navigate('about-us')}
                   className="hover:text-on-primary transition-colors cursor-pointer text-start"
@@ -145,15 +189,6 @@ export const Footer: React.FC = () => {
                   {lang === 'ar' ? 'المفضلة المحفوظة' : 'Saved Wishlist'}
                 </button>
               </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => navigate('contact-us')}
-                  className="hover:text-on-primary transition-colors cursor-pointer text-start"
-                >
-                  {lang === 'ar' ? 'طريق الملك عبدالله، الهفوف، الأحساء' : 'King Abdullah Rd, Al Hofuf, Al Ahsa'}
-                </button>
-              </li>
             </ul>
           </div>
 
@@ -178,7 +213,7 @@ export const Footer: React.FC = () => {
               </p>
               <a
                 href={buildWhatsAppUrl(
-                  'Hello Bird Lovers Al Hofuf! I would like to inquire about availability or visit hours.'
+                  'Hello CozyNest Al Hofuf! I would like to inquire about availability or visit hours.'
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -195,8 +230,8 @@ export const Footer: React.FC = () => {
         <div className="border-t border-on-primary/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-primary-fixed-dim/75">
           <p>
             {lang === 'ar'
-              ? '© 2025 هواة الببغاء (Bird Lovers) — الهفوف، الأحساء، المملكة العربية السعودية.'
-              : '© 2025 Bird Lovers (هواة الببغاء) — Al Hofuf, Al Ahsa, Saudi Arabia.'}
+              ? '© 2025 كوزي نيست (CozyNest) — الهفوف، الأحساء، المملكة العربية السعودية.'
+              : '© 2025 CozyNest (كوزي نيست) — Al Hofuf, Al Ahsa, Saudi Arabia.'}
           </p>
 
           <p className="text-[11px] text-primary-fixed-dim/70">
@@ -209,7 +244,7 @@ export const Footer: React.FC = () => {
         {/* Huge Ambient Watermark */}
         <div className="pt-6 sm:pt-10 pb-2 text-center overflow-hidden select-none pointer-events-none">
           <div className="font-serif-display text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-black tracking-[0.16em] uppercase text-on-primary/[0.06] leading-none whitespace-nowrap">
-            BIRD LOVERS
+            COZYNEST
           </div>
         </div>
       </div>

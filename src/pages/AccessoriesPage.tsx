@@ -238,7 +238,7 @@ export const AccessoriesPage: React.FC = () => {
           <div className="flex flex-wrap items-center gap-3">
             <a
               href={buildWhatsAppUrl(
-                `Hello Bird Lovers Al Hofuf! I would like to ask about in-store stock and pricing for Aquarium ${activeFishSub.en}.`
+                `Hello CozyNest Al Hofuf! I would like to ask about in-store stock and pricing for Aquarium ${activeFishSub.en}.`
               )}
               target="_blank"
               rel="noopener noreferrer"
@@ -285,7 +285,7 @@ export const AccessoriesPage: React.FC = () => {
           <div className="flex flex-wrap items-center gap-3">
             <a
               href={buildWhatsAppUrl(
-                `Hello Bird Lovers Al Hofuf! I would like to ask about in-store stock and pricing for Tortoise ${activeTortoiseSub.en}.`
+                `Hello CozyNest Al Hofuf! I would like to ask about in-store stock and pricing for Tortoise ${activeTortoiseSub.en}.`
               )}
               target="_blank"
               rel="noopener noreferrer"

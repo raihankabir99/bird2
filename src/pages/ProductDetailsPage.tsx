@@ -3,14 +3,17 @@ import {
   Check,
   Heart,
   MessageCircle,
+  MessageSquare,
   Minus,
   Plus,
+  Send,
   ShieldCheck,
   ShoppingBag,
   Star,
   Truck,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { useCare } from '../context/CareContext';
 import { PRODUCTS_CATALOG, buildWhatsAppUrl, formatSar } from '../data/catalog';
 import { ResilientImage } from '../components/ResilientImage';
 import { ProductPriceDisplay, AddProductButton } from '../components/ProductPriceDisplay';
@@ -25,12 +28,24 @@ export const ProductDetailsPage: React.FC = () => {
     isWishlisted,
     toggleWishlist,
   } = useStore();
+  const { reviews, questions, submitReview, submitQuestion, customerProfile } = useCare();
 
   const product = getProductById(selectedProductId);
   const [selectedFinishIdx, setSelectedFinishIdx] = useState(0);
   const [selectedSizeIdx, setSelectedSizeIdx] = useState(0);
   const [qty, setQty] = useState(1);
   const [activeTab, setActiveTab] = useState<'specs' | 'care' | 'delivery'>('specs');
+  const [newQuestion, setNewQuestion] = useState('');
+  const [newReviewTitle, setNewReviewTitle] = useState('');
+  const [newReviewBody, setNewReviewBody] = useState('');
+  const [newReviewRating, setNewReviewRating] = useState(5);
+
+  const productReviews = reviews.filter(
+    (r) => r.status === 'approved' && r.productId === product.id
+  );
+  const productQuestions = questions.filter(
+    (q) => q.status === 'approved' && (!q.productId || q.productId === product.id)
+  );
 
   useEffect(() => {
     setSelectedFinishIdx(0);
@@ -219,7 +234,7 @@ export const ProductDetailsPage: React.FC = () => {
 
           <a
             href={buildWhatsAppUrl(
-              `Hello Bird Lovers! I would like to order ${qty}x ${product.name.en} (${formatSar(
+              `Hello CozyNest! I would like to order ${qty}x ${product.name.en} (${formatSar(
                 product.price * qty,
                 'en'
               )}).`
@@ -326,6 +341,162 @@ export const ProductDetailsPage: React.FC = () => {
               : 'Complimentary local courier across Al Hofuf and Al Mubarraz on orders above 250 SAR, or direct pickup from our King Abdullah Road boutique.'}
           </p>
         )}
+      </section>
+
+      {/* Customer Reviews & Product Q&A (Moderated Demo Feed) */}
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="bg-surface-container-lowest rounded-[32px] p-6 sm:p-8 border border-outline-variant/25 space-y-5">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-serif-display text-2xl font-bold text-primary">
+              {lang === 'ar' ? 'تقييمات المنتج (تجريبي)' : 'Customer Reviews (Demo)'}
+            </h2>
+            <span className="text-xs font-bold text-secondary tabular-nums">
+              {productReviews.length} {lang === 'ar' ? 'معتمد' : 'approved'}
+            </span>
+          </div>
+
+          {productReviews.length === 0 ? (
+            <p className="text-xs sm:text-sm text-on-surface-variant">
+              {lang === 'ar'
+                ? 'لا توجد تقييمات منشورة لهذا المنتج بعد. أرسل تقييمك للمراجعة.'
+                : 'No published reviews for this item yet. Submit one below for moderator review.'}
+            </p>
+          ) : (
+            <div className="space-y-3">
+              {productReviews.map((r) => (
+                <div key={r.id} className="bg-surface-container-low rounded-2xl p-4 space-y-1.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-bold text-primary">{r.authorName}</span>
+                    <div className="flex items-center gap-0.5">
+                      {Array.from({ length: r.rating }).map((_, idx) => (
+                        <Star
+                          key={idx}
+                          className="w-3.5 h-3.5 fill-tertiary-fixed-dim text-tertiary-fixed-dim"
+                        />
+                      ))}
+                    </div>
+                  </div>
+                  <p className="font-bold text-sm text-primary">{r.title}</p>
+                  <p className="text-xs text-on-surface-variant">{r.body}</p>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!newReviewTitle.trim() || !newReviewBody.trim()) return;
+              submitReview({
+                authorName: customerProfile.name,
+                productId: product.id,
+                rating: newReviewRating,
+                title: newReviewTitle.trim(),
+                body: newReviewBody.trim(),
+              });
+              setNewReviewTitle('');
+              setNewReviewBody('');
+            }}
+            className="pt-4 border-t border-outline-variant/20 space-y-3"
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-primary">
+                {lang === 'ar' ? 'أضف تقييمك (يخضع للمراجعة)' : 'Add Review (Moderated)'}
+              </span>
+              <div className="flex gap-1">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <button
+                    key={star}
+                    type="button"
+                    onClick={() => setNewReviewRating(star)}
+                    className="cursor-pointer"
+                    aria-label={`${star} stars`}
+                  >
+                    <Star
+                      className={`w-4 h-4 ${
+                        star <= newReviewRating
+                          ? 'fill-tertiary-fixed-dim text-tertiary-fixed-dim'
+                          : 'text-outline'
+                      }`}
+                    />
+                  </button>
+                ))}
+              </div>
+            </div>
+            <input
+              required
+              value={newReviewTitle}
+              onChange={(e) => setNewReviewTitle(e.target.value)}
+              placeholder={lang === 'ar' ? 'عنوان التقييم' : 'Review headline'}
+              className="w-full px-3.5 py-2 rounded-xl bg-surface-container-low border border-outline-variant/35 text-xs sm:text-sm"
+            />
+            <textarea
+              required
+              rows={2}
+              value={newReviewBody}
+              onChange={(e) => setNewReviewBody(e.target.value)}
+              placeholder={lang === 'ar' ? 'اكتب تجربتك...' : 'Share your honest thoughts...'}
+              className="w-full px-3.5 py-2 rounded-xl bg-surface-container-low border border-outline-variant/35 text-xs sm:text-sm"
+            />
+            <button
+              type="submit"
+              className="min-h-[40px] px-5 py-2 rounded-full bg-primary text-on-primary text-xs font-bold cursor-pointer"
+            >
+              {lang === 'ar' ? 'إرسال للمراجعة' : 'Submit Review'}
+            </button>
+          </form>
+        </div>
+
+        <div className="bg-surface-container-lowest rounded-[32px] p-6 sm:p-8 border border-outline-variant/25 space-y-5">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-serif-display text-2xl font-bold text-primary inline-flex items-center gap-2">
+              <MessageSquare className="w-5 h-5 text-secondary" />
+              <span>{lang === 'ar' ? 'أسئلة العملاء (تجريبي)' : 'Product Q&A (Demo)'}</span>
+            </h2>
+          </div>
+
+          <div className="space-y-3">
+            {productQuestions.slice(0, 3).map((q) => (
+              <div key={q.id} className="bg-surface-container-low rounded-2xl p-4 space-y-1.5">
+                <p className="text-xs font-bold text-secondary">{q.authorName}</p>
+                <p className="text-sm font-bold text-primary">{q.question}</p>
+                {q.answer && (
+                  <p className="text-xs text-on-surface-variant">{q.answer}</p>
+                )}
+              </div>
+            ))}
+          </div>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!newQuestion.trim()) return;
+              submitQuestion({
+                authorName: customerProfile.name,
+                category: product.animalType,
+                productId: product.id,
+                question: newQuestion.trim(),
+              });
+              setNewQuestion('');
+            }}
+            className="pt-4 border-t border-outline-variant/20 space-y-3"
+          >
+            <input
+              required
+              value={newQuestion}
+              onChange={(e) => setNewQuestion(e.target.value)}
+              placeholder={lang === 'ar' ? 'اسأل فريق الهفوف عن هذا المنتج...' : 'Ask our Al Hofuf team about sizing or usage...'}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/35 text-xs sm:text-sm"
+            />
+            <button
+              type="submit"
+              className="min-h-[40px] px-5 py-2 rounded-full bg-secondary text-on-secondary text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Send className="w-3.5 h-3.5" />
+              <span>{lang === 'ar' ? 'إرسال السؤال' : 'Submit Question'}</span>
+            </button>
+          </form>
+        </div>
       </section>
 
       {/* Related Products */}

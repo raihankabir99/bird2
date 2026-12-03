@@ -75,7 +75,7 @@ export const ShoppingCartPage: React.FC = () => {
 
   const whatsAppOrderText =
     lang === 'ar'
-      ? `مرحباً هواة الببغاء بالهفوف! أود إتمام طلب سلة المشتريات (${cartCount} منتجات):
+      ? `مرحباً كوزي نيست بالهفوف! أود إتمام طلب سلة المشتريات (${cartCount} منتجات):
 ${cart
   .map((i) => {
     const p = getProductById(i.productId);
@@ -84,7 +84,7 @@ ${cart
   .join('\n')}
 الإجمالي: ${cartTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ر.س
 طريقة الاستلام: ${fulfillment === 'pickup' ? 'استلام من فرع الهفوف' : 'توصيل في الأحساء'}`
-      : `Hello Bird Lovers Al Hofuf! I would like to place a request for my shopping bag (${cartCount} items):
+      : `Hello CozyNest Al Hofuf! I would like to place a request for my shopping bag (${cartCount} items):
 ${cart
   .map((i) => {
     const p = getProductById(i.productId);
@@ -178,7 +178,7 @@ Fulfillment: ${fulfillment === 'pickup' ? 'Al Hofuf Boutique Pickup' : 'Al Ahsa 
           <div className="flex flex-wrap justify-center gap-3 pt-2">
             <a
               href={buildWhatsAppUrl(
-                `Hello Bird Lovers Al Hofuf! I prepared Order #${lastOrder.orderNumber} (${
+                `Hello CozyNest Al Hofuf! I prepared Order #${lastOrder.orderNumber} (${
                   submittedItemsText || `${lastOrder.itemCount} items`
                 }) — Total: ${lastOrder.totalSar.toFixed(2)} SAR (${
                   lastOrder.fulfillment === 'pickup' ? 'Al Hofuf Pickup' : `Delivery to ${lastOrder.city}`
@@ -469,8 +469,8 @@ Fulfillment: ${fulfillment === 'pickup' ? 'Al Hofuf Boutique Pickup' : 'Al Ahsa 
               <form onSubmit={handlePromoSubmit} className="space-y-2">
                 <label htmlFor="promo-code" className="text-xs font-semibold text-on-surface-variant block">
                   {lang === 'ar'
-                    ? 'قسيمة نادي الهواة (جرب ALAHSA2025)'
-                    : 'Avian Club Voucher (Try ALAHSA2025)'}
+                    ? 'قسيمة نادي كوزي نيست (جرب ALAHSA2025)'
+                    : 'CozyNest Club Voucher (Try ALAHSA2025)'}
                 </label>
                 <div className="flex gap-2">
                   <input
@@ -518,7 +518,7 @@ Fulfillment: ${fulfillment === 'pickup' ? 'Al Hofuf Boutique Pickup' : 'Al Ahsa 
 
                 {promoApplied && (
                   <div className="flex justify-between items-center text-secondary font-semibold">
-                    <span>{lang === 'ar' ? 'خصم نادي الهواة (10%)' : 'Club Discount (10%)'}</span>
+                    <span>{lang === 'ar' ? 'خصم نادي كوزي نيست (10%)' : 'CozyNest Club Discount (10%)'}</span>
                     <span className="tabular-nums">
                       -
                       {discountAmount.toLocaleString('en-US', {

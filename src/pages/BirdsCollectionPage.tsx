@@ -47,7 +47,7 @@ export const BirdsCollectionPage: React.FC = () => {
           <div className="flex items-center gap-2 text-primary font-bold text-sm">
             <ShieldCheck className="w-5 h-5 text-secondary" />
             <span>
-              {lang === 'ar' ? 'معيار محمية هواة الببغاء' : 'The Bird Lovers Sanctuary Standard'}
+              {lang === 'ar' ? 'معيار ملاذ كوزي نيست' : 'The CozyNest Sanctuary Standard'}
             </span>
           </div>
           <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
@@ -178,7 +178,7 @@ export const BirdsCollectionPage: React.FC = () => {
                   </button>
                   <a
                     href={buildWhatsAppUrl(
-                      `Hello Bird Lovers Al Hofuf! I would like to reserve or visit ${bird.name.en} (Band ID: ${bird.bandId}).`
+                      `Hello CozyNest Al Hofuf! I would like to reserve or visit ${bird.name.en} (Band ID: ${bird.bandId}).`
                     )}
                     target="_blank"
                     rel="noopener noreferrer"

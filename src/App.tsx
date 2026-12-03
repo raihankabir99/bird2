@@ -1,6 +1,7 @@
 import React, { Suspense, lazy } from 'react';
 import { CheckCircle2, MessageCircle } from 'lucide-react';
 import { StoreProvider, useStore } from './context/StoreContext';
+import { CareProvider } from './context/CareContext';
 import { buildWhatsAppUrl } from './data/catalog';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
@@ -57,6 +58,18 @@ const WishlistPage = lazy(() =>
 const ShoppingCartPage = lazy(() =>
   import('./pages/ShoppingCartPage').then((m) => ({ default: m.ShoppingCartPage }))
 );
+const StoreVisitBookingPage = lazy(() =>
+  import('./pages/StoreVisitBookingPage').then((m) => ({ default: m.StoreVisitBookingPage }))
+);
+const NearbyVetClinicsPage = lazy(() =>
+  import('./pages/NearbyVetClinicsPage').then((m) => ({ default: m.NearbyVetClinicsPage }))
+);
+const CustomerCarePortalPage = lazy(() =>
+  import('./pages/CustomerCarePortalPage').then((m) => ({ default: m.CustomerCarePortalPage }))
+);
+const AdminDashboardPage = lazy(() =>
+  import('./pages/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage }))
+);
 
 const RouteLoadingFallback: React.FC = () => (
   <div
@@ -111,6 +124,14 @@ const AppShell: React.FC = () => {
         return <WishlistPage />;
       case 'cart':
         return <ShoppingCartPage />;
+      case 'visit-booking':
+        return <StoreVisitBookingPage />;
+      case 'vet-clinics':
+        return <NearbyVetClinicsPage />;
+      case 'customer-care':
+        return <CustomerCarePortalPage />;
+      case 'admin-dashboard':
+        return <AdminDashboardPage />;
       default:
         return <HomePage />;
     }
@@ -136,7 +157,7 @@ const AppShell: React.FC = () => {
       {/* Floating WhatsApp Concierge Pill */}
       <a
         href={buildWhatsAppUrl(
-          'Hello Bird Lovers Al Hofuf! I would like quick assistance with a bird, fish, or tortoise order.'
+          'Hello CozyNest Al Hofuf! I would like quick assistance with a bird, fish, or tortoise order.'
         )}
         target="_blank"
         rel="noopener noreferrer"
@@ -175,7 +196,9 @@ const AppShell: React.FC = () => {
 export default function App() {
   return (
     <StoreProvider>
-      <AppShell />
+      <CareProvider>
+        <AppShell />
+      </CareProvider>
     </StoreProvider>
   );
 }

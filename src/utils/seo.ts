@@ -74,6 +74,14 @@ export function getPathForRoute(
       return '/wishlist';
     case 'cart':
       return '/cart';
+    case 'visit-booking':
+      return '/visit-booking';
+    case 'vet-clinics':
+      return '/vet-clinics';
+    case 'customer-care':
+      return '/customer-care';
+    case 'admin-dashboard':
+      return '/admin';
     default:
       return '/';
   }
@@ -137,6 +145,15 @@ export function parseLocationPathname(pathname: string): ParsedLocationState {
       return { route: 'wishlist' };
     case 'cart':
       return { route: 'cart' };
+    case 'visit-booking':
+      return { route: 'visit-booking' };
+    case 'vet-clinics':
+      return { route: 'vet-clinics' };
+    case 'customer-care':
+      return { route: 'customer-care' };
+    case 'admin':
+    case 'admin-dashboard':
+      return { route: 'admin-dashboard' };
     default:
       return { route: 'home' };
   }
@@ -216,9 +233,10 @@ export function syncPageSeo({
     {
       '@type': 'Organization',
       '@id': `${origin}/#organization`,
-      name: 'Bird Lovers',
-      alternateName: 'هواة الببغاء',
+      name: 'CozyNest',
+      alternateName: 'كوزي نيست',
       url: origin,
+      logo: `${origin}/assets/aistudio/Remove_dog_keep_cat_bird_52af5c48_dde03bcb.png`,
       address: {
         '@type': 'PostalAddress',
         streetAddress: 'King Abdullah Road',
@@ -232,7 +250,7 @@ export function syncPageSeo({
       '@type': 'WebSite',
       '@id': `${origin}/#website`,
       url: origin,
-      name: lang === 'ar' ? 'هواة الببغاء | Bird Lovers' : 'Bird Lovers',
+      name: lang === 'ar' ? 'كوزي نيست | CozyNest' : 'CozyNest',
       inLanguage: lang === 'ar' ? 'ar-SA' : 'en-SA',
       publisher: { '@id': `${origin}/#organization` },
     },
@@ -242,24 +260,24 @@ export function syncPageSeo({
     case 'home':
       title =
         lang === 'ar'
-          ? 'هواة الببغاء | متجر الطيور وأسماك الزينة والسلاحف بالهفوف'
-          : 'Bird Lovers | Birds, Small Aquarium Fish & Tortoises — Al Hofuf';
+          ? 'كوزي نيست | متجر الطيور وأسماك الزينة والسلاحف بالهفوف'
+          : 'CozyNest | Birds, Small Aquarium Fish & Tortoises — Al Hofuf';
       description =
         lang === 'ar'
-          ? 'متجر متخصص في الهفوف للطيور الاستوائية، أسماك الزينة الصغيرة، والسلاحف البرية مع التغذية المتوازنة والموائل وإرشادات الرعاية.'
-          : 'Al Hofuf specialist boutique for hand-raised birds, small freshwater aquarium fish, terrestrial tortoises, nutrition, and habitat equipment.';
+          ? 'متجر كوزي نيست المتخصص في الهفوف للطيور الاستوائية، أسماك الزينة الصغيرة، والسلاحف البرية مع التغذية المتوازنة والموائل وإرشادات الرعاية.'
+          : 'Al Hofuf specialist boutique CozyNest for hand-raised birds, small freshwater aquarium fish, terrestrial tortoises, nutrition, and habitat equipment.';
       ogImage = ASSETS.scarletMacaw;
       break;
 
     case 'birds-collection':
       title =
         lang === 'ar'
-          ? 'تشكيلة الطيور والببغاوات الاستوائية | هواة الببغاء الهفوف'
-          : 'Exotic Birds & Hand-Raised Parrots | Bird Lovers Al Hofuf';
+          ? 'تشكيلة الطيور والببغاوات الاستوائية | كوزي نيست الهفوف'
+          : 'Exotic Birds & Hand-Raised Parrots | CozyNest Al Hofuf';
       description =
         lang === 'ar'
-          ? 'استكشف الببغاوات المرباة يدوياً في الهفوف: المكاو، الكاسكو الأفريقي، الكونور والكوكتيل مع إرشادات التغذية والموئل.'
-          : 'Browse hand-raised macaws, African Greys, conures, and cockatiels in Al Hofuf with closed identification bands and species care guides.';
+          ? 'استكشف الببغاوات المرباة يدوياً في كوزي نيست بالهفوف: المكاو، الكاسكو الأفريقي، الكونور والكوكتيل مع إرشادات التغذية والموئل.'
+          : 'Browse hand-raised macaws, African Greys, conures, and cockatiels at CozyNest Al Hofuf with closed identification bands and species care guides.';
       ogImage = ASSETS.africanGrey;
       breadcrumbItems.push({
         name: lang === 'ar' ? 'الطيور' : 'Birds',
@@ -270,8 +288,8 @@ export function syncPageSeo({
     case 'bird-details':
       title =
         lang === 'ar'
-          ? `${bird.name.ar} (${bird.scientificName}) | هواة الببغاء`
-          : `${bird.name.en} (${bird.scientificName}) | Bird Lovers`;
+          ? `${bird.name.ar} (${bird.scientificName}) | كوزي نيست`
+          : `${bird.name.en} (${bird.scientificName}) | CozyNest`;
       description = bird.shortDesc[lang];
       ogImage = bird.image;
       ogType = 'product';
@@ -299,8 +317,8 @@ export function syncPageSeo({
     case 'small-fish-collection':
       title =
         lang === 'ar'
-          ? 'أسماك الزينة الصغيرة وأحواض النانو | هواة الببغاء'
-          : 'Small Freshwater Aquarium Fish & Care Guides | Bird Lovers';
+          ? 'أسماك الزينة الصغيرة وأحواض النانو | كوزي نيست'
+          : 'Small Freshwater Aquarium Fish & Care Guides | CozyNest';
       description =
         lang === 'ar'
           ? 'دليل أسماك الزينة الصغيرة: الجوبي، النيون تترا، البلاتي، المولي، الهارلكوين راسبورا والبيتا مع معايير المياه والتوافق.'
@@ -315,8 +333,8 @@ export function syncPageSeo({
     case 'fish-details':
       title =
         lang === 'ar'
-          ? `${fish.name.ar} — متطلبات المياه والتوافق | هواة الببغاء`
-          : `${fish.name.en} (${fish.scientificName}) Care & Tank Specs | Bird Lovers`;
+          ? `${fish.name.ar} — متطلبات المياه والتوافق | كوزي نيست`
+          : `${fish.name.en} (${fish.scientificName}) Care & Tank Specs | CozyNest`;
       description = fish.shortDesc[lang];
       ogImage = fish.image;
       ogType = 'article';
@@ -337,8 +355,8 @@ export function syncPageSeo({
     case 'tortoise-collection':
       title =
         lang === 'ar'
-          ? 'السلاحف البرية — هيرمان وسولكاتا | هواة الببغاء'
-          : 'Terrestrial Tortoises & UVB Care Guides | Bird Lovers';
+          ? 'السلاحف البرية — هيرمان وسولكاتا | كوزي نيست'
+          : 'Terrestrial Tortoises & UVB Care Guides | CozyNest';
       description =
         lang === 'ar'
           ? 'تعرف على رعاية سلاحف هيرمان المتوسطية وسلاحف السولكاتا الإفريقية: إضاءة UVB، الحرارة، الموئل والغذاء العشبي.'
@@ -353,8 +371,8 @@ export function syncPageSeo({
     case 'tortoise-details':
       title =
         lang === 'ar'
-          ? `${tortoise.name.ar} — دليل UVB والموئل | هواة الببغاء`
-          : `${tortoise.name.en} (${tortoise.scientificName}) Care | Bird Lovers`;
+          ? `${tortoise.name.ar} — دليل UVB والموئل | كوزي نيست`
+          : `${tortoise.name.en} (${tortoise.scientificName}) Care | CozyNest`;
       description = tortoise.shortDesc[lang];
       ogImage = tortoise.image;
       ogType = 'article';
@@ -375,8 +393,8 @@ export function syncPageSeo({
     case 'food-nutrition':
       title =
         lang === 'ar'
-          ? 'التغذية والمكملات للطيور والأسماك والسلاحف | هواة الببغاء'
-          : 'Species-Specific Food & Nutrition | Bird Lovers Al Hofuf';
+          ? 'التغذية والمكملات للطيور والأسماك والسلاحف | كوزي نيست'
+          : 'Species-Specific Food & Nutrition | CozyNest Al Hofuf';
       description =
         lang === 'ar'
           ? 'تغذية عضوية للطيور، وإرشادات تغذية أسماك الزينة الصغيرة والسلاحف البرية عالية الألياف والكالسيوم في الهفوف.'
@@ -391,8 +409,8 @@ export function syncPageSeo({
     case 'accessories':
       title =
         lang === 'ar'
-          ? 'الموائل والمستلزمات للطيور والأحواض والسلاحف | هواة الببغاء'
-          : 'Habitats, Cages, Aquarium & Tortoise Accessories | Bird Lovers';
+          ? 'الموائل والمستلزمات للطيور والأحواض والسلاحف | كوزي نيست'
+          : 'Habitats, Cages, Aquarium & Tortoise Accessories | CozyNest';
       description =
         lang === 'ar'
           ? 'أقفاص الطيور ومجاثم خشب الجافا إلى جانب دليل تجهيزات أحواض الأسماك وإضاءة UVB للسلاحف البرية.'
@@ -407,8 +425,8 @@ export function syncPageSeo({
     case 'pet-care':
       title =
         lang === 'ar'
-          ? 'مركز رعاية الطيور وأسماك الزينة والسلاحف | هواة الببغاء'
-          : 'Pet Care Guides — Birds, Fish & Tortoises | Bird Lovers';
+          ? 'مركز رعاية الطيور وأسماك الزينة والسلاحف | كوزي نيست'
+          : 'Pet Care Guides — Birds, Fish & Tortoises | CozyNest';
       description =
         lang === 'ar'
           ? 'أدلة عملية لفطام الطيور، تأسيس الدورة البيولوجية لأحواض الأسماك، وإعداد إضاءة UVB للسلاحف البرية.'
@@ -435,8 +453,8 @@ export function syncPageSeo({
     case 'shop-all':
       title =
         lang === 'ar'
-          ? 'تسوق جميع المستلزمات والتغذية | هواة الببغاء الهفوف'
-          : 'Shop All Supplies, Habitats & Nutrition | Bird Lovers';
+          ? 'تسوق جميع المستلزمات والتغذية | كوزي نيست الهفوف'
+          : 'Shop All Supplies, Habitats & Nutrition | CozyNest';
       description =
         lang === 'ar'
           ? 'تصفح الأقفاص والموائل، الحبيبات العضوية، المجاثم الطبيعية وألعاب الإثراء المتوفرة للطلب في الأحساء.'
@@ -449,7 +467,7 @@ export function syncPageSeo({
       break;
 
     case 'product-details':
-      title = `${product.name[lang]} | ${lang === 'ar' ? 'هواة الببغاء' : 'Bird Lovers'}`;
+      title = `${product.name[lang]} | ${lang === 'ar' ? 'كوزي نيست' : 'CozyNest'}`;
       description = product.shortDesc[lang];
       ogImage = product.image;
       ogType = 'product';
@@ -478,12 +496,12 @@ export function syncPageSeo({
     case 'about-us':
       title =
         lang === 'ar'
-          ? 'من نحن — متجر هواة الببغاء بالهفوف والأحساء'
-          : 'About Bird Lovers | Specialist Store in Al Hofuf, Al Ahsa';
+          ? 'من نحن — متجر كوزي نيست بالهفوف والأحساء'
+          : 'About CozyNest | Specialist Store in Al Hofuf, Al Ahsa';
       description =
         lang === 'ar'
-          ? 'تعرف على رسالتنا في الهفوف لخدمة مقتني الطيور الأليفة، أسماك الزينة الصغيرة، والسلاحف البرية بمعايير رعاية واضحة.'
-          : 'Learn about Bird Lovers in Al Hofuf, Al Ahsa—dedicated to ethical care for exotic birds, small freshwater fish, and terrestrial tortoises.';
+          ? 'تعرف على رسالة كوزي نيست في الهفوف لخدمة مقتني الطيور الأليفة، أسماك الزينة الصغيرة، والسلاحف البرية بمعايير رعاية واضحة.'
+          : 'Learn about CozyNest in Al Hofuf, Al Ahsa—dedicated to ethical care for exotic birds, small freshwater fish, and terrestrial tortoises.';
       ogImage = ASSETS.boutiqueInterior;
       breadcrumbItems.push({
         name: lang === 'ar' ? 'من نحن' : 'About Us',
@@ -494,12 +512,12 @@ export function syncPageSeo({
     case 'contact-us':
       title =
         lang === 'ar'
-          ? 'تواصل معنا وساعات العمل بالهفوف | هواة الببغاء'
-          : 'Contact & Visit Us in Al Hofuf | Bird Lovers';
+          ? 'تواصل معنا وساعات العمل بالهفوف | كوزي نيست'
+          : 'Contact & Visit Us in Al Hofuf | CozyNest';
       description =
         lang === 'ar'
-          ? 'موقعنا في طريق الملك عبدالله بالهفوف، ساعات العمل، ونموذج الاستفسار المباشر عن الطيور، الأسماك، السلاحف والمستلزمات.'
-          : 'Visit Bird Lovers on King Abdullah Road in Al Hofuf, view opening hours, or send an inquiry for birds, aquarium fish, tortoises, and gear.';
+          ? 'موقع كوزي نيست في طريق الملك عبدالله بالهفوف، ساعات العمل، ونموذج الاستفسار المباشر عن الطيور، الأسماك، السلاحف والمستلزمات.'
+          : 'Visit CozyNest on King Abdullah Road in Al Hofuf, view opening hours, or send an inquiry for birds, aquarium fish, tortoises, and gear.';
       ogImage = ASSETS.boutiqueMap;
       breadcrumbItems.push({
         name: lang === 'ar' ? 'تواصل معنا' : 'Contact',
@@ -508,7 +526,7 @@ export function syncPageSeo({
       break;
 
     case 'wishlist':
-      title = lang === 'ar' ? 'المفضلة المحفوظة | هواة الببغاء' : 'Saved Wishlist | Bird Lovers';
+      title = lang === 'ar' ? 'المفضلة المحفوظة | كوزي نيست' : 'Saved Wishlist | CozyNest';
       description =
         lang === 'ar'
           ? 'قائمة المفضلة الخاصة بك للطيور، أسماك الزينة، السلاحف، والمستلزمات.'
@@ -517,11 +535,67 @@ export function syncPageSeo({
       break;
 
     case 'cart':
-      title = lang === 'ar' ? 'سلة التسوق | هواة الببغاء' : 'Shopping Bag | Bird Lovers';
+      title = lang === 'ar' ? 'سلة التسوق | كوزي نيست' : 'Shopping Bag | CozyNest';
       description =
         lang === 'ar'
           ? 'مراجعة سلة المشتريات واختيار التوصيل بالأحساء أو الاستلام من فرع الهفوف.'
           : 'Review your stocked supplies and choose Al Hofuf pickup or Al Ahsa local courier.';
+      robots = 'noindex, nofollow';
+      break;
+
+    case 'visit-booking':
+      title =
+        lang === 'ar'
+          ? 'حجز موعد زيارة المتجر | كوزي نيست الهفوف'
+          : 'Book a Store Visit Appointment | CozyNest Al Hofuf';
+      description =
+        lang === 'ar'
+          ? 'احجز موعداً لزيارة متجر كوزي نيست في الهفوف لاستكشاف الطيور وأسماك الزينة والسلاحف والتحدث مع فريقنا.'
+          : 'Reserve a convenient time to visit the CozyNest store in Al Hofuf to browse birds, small fish, tortoises, and speak with store staff.';
+      ogImage = ASSETS.boutiqueInterior;
+      breadcrumbItems.push({
+        name: lang === 'ar' ? 'حجز زيارة المتجر' : 'Book Store Visit',
+        item: canonicalUrl,
+      });
+      break;
+
+    case 'vet-clinics':
+      title =
+        lang === 'ar'
+          ? 'العيادات البيطرية القريبة | كوزي نيست'
+          : 'Nearby Veterinary Clinics Finder | CozyNest';
+      description =
+        lang === 'ar'
+          ? 'دليل البحث عن العيادات البيطرية القريبة للطيور وأسماك الزينة والسلاحف البرية عبر خرائط جوجل.'
+          : 'Discover nearby veterinary clinics by area and animal specialty using search tools and Google Maps directions.';
+      ogImage = ASSETS.boutiqueMap;
+      breadcrumbItems.push({
+        name: lang === 'ar' ? 'العيادات البيطرية القريبة' : 'Nearby Vet Clinics',
+        item: canonicalUrl,
+      });
+      break;
+
+    case 'customer-care':
+      title =
+        lang === 'ar'
+          ? 'بوابة العميل ورعاية الحيوان | كوزي نيست'
+          : 'Customer Account & Care Journal (Demo) | CozyNest';
+      description =
+        lang === 'ar'
+          ? 'إدارة ملفات حيواناتك الأليفة، يوميات الرعاية، التذكيرات، السجلات، المواعيد والطلبات.'
+          : 'Manage your demo pet profiles, care journal, feeding reminders, saved care guides, appointments, and order history.';
+      robots = 'noindex, nofollow';
+      break;
+
+    case 'admin-dashboard':
+      title =
+        lang === 'ar'
+          ? 'لوحة إدارة المتجر (تجريبية) | كوزي نيست'
+          : 'Store Admin Dashboard (Demo) | CozyNest';
+      description =
+        lang === 'ar'
+          ? 'لوحة إدارة خفيفة لموظفي المتجر لمتابعة المواعيد، العملاء، المخزون والمحتوى.'
+          : 'Lightweight staff dashboard for store visit appointments, customers, inventory, reviews moderation, and reports.';
       robots = 'noindex, nofollow';
       break;
   }
@@ -545,7 +619,7 @@ export function syncPageSeo({
   upsertMeta('name', 'robots', robots);
   upsertCanonical(canonicalUrl);
 
-  upsertMeta('property', 'og:site_name', lang === 'ar' ? 'هواة الببغاء | Bird Lovers' : 'Bird Lovers');
+  upsertMeta('property', 'og:site_name', lang === 'ar' ? 'كوزي نيست | CozyNest' : 'CozyNest');
   upsertMeta('property', 'og:type', ogType);
   upsertMeta('property', 'og:title', title);
   upsertMeta('property', 'og:description', description);

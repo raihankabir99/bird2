@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
+  CalendarCheck,
   ChevronLeft,
   ChevronRight,
   Compass,
@@ -12,6 +13,7 @@ import {
   MessageCircle,
   ShieldCheck,
   Sparkles,
+  Stethoscope,
   Sun,
   Truck,
   Waves,
@@ -749,7 +751,7 @@ export const HomePage: React.FC = () => {
             <div className="col-span-7 rounded-3xl overflow-hidden aspect-[3/4] shadow-md">
               <ResilientImage
                 src={ASSETS.boutiqueInterior}
-                alt={lang === 'ar' ? 'داخل بوتيك هواة الببغاء بالهفوف' : 'Bird Lovers Boutique Al Hofuf'}
+                alt={lang === 'ar' ? 'داخل بوتيك كوزي نيست بالهفوف' : 'CozyNest Boutique Al Hofuf'}
                 className="w-full h-full object-cover"
               />
             </div>
@@ -806,6 +808,14 @@ export const HomePage: React.FC = () => {
               >
                 <BookOpen className="w-4 h-4 text-secondary" />
                 <span>{lang === 'ar' ? 'مركز الرعاية' : 'Pet Care Center'}</span>
+              </button>
+              <button
+                type="button"
+                data-path="customer-care"
+                onClick={() => navigate('customer-care')}
+                className="bg-surface-container-low hover:bg-surface-container text-primary border border-outline-variant/40 font-bold px-6 py-3 rounded-full inline-flex items-center gap-2 transition-colors cursor-pointer"
+              >
+                <span>{lang === 'ar' ? 'بوابة الرعاية واليوميات' : 'Care Portal & Journal'}</span>
               </button>
             </div>
           </div>
@@ -890,7 +900,7 @@ export const HomePage: React.FC = () => {
                 {lang === 'ar' ? 'تسوق مستلزمات الموئل' : 'Shop Stocked Supplies'}
               </button>
               <a
-                href={buildWhatsAppUrl('Hello Bird Lovers Al Hofuf! I would like guidance on setting up a habitat for my companion.')}
+                href={buildWhatsAppUrl('Hello CozyNest Al Hofuf! I would like guidance on setting up a habitat for my companion.')}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="border border-on-primary/30 text-on-primary hover:bg-on-primary/10 font-bold px-6 py-3 rounded-full text-xs sm:text-sm transition-colors inline-flex items-center gap-2"
@@ -1010,6 +1020,24 @@ export const HomePage: React.FC = () => {
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <button
                 type="button"
+                data-path="visit-booking"
+                onClick={() => navigate('visit-booking')}
+                className="bg-secondary hover:bg-secondary-container text-on-secondary font-bold px-6 py-3 rounded-full text-xs sm:text-sm transition-colors inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
+              >
+                <CalendarCheck className="w-4 h-4" />
+                <span>{lang === 'ar' ? 'حجز زيارة المتجر' : 'Book Store Visit'}</span>
+              </button>
+              <button
+                type="button"
+                data-path="vet-clinics"
+                onClick={() => navigate('vet-clinics')}
+                className="border border-outline-variant/60 bg-surface-container-lowest hover:bg-surface text-primary font-bold px-5 py-3 rounded-full text-xs sm:text-sm transition-colors inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
+              >
+                <Stethoscope className="w-4 h-4 text-secondary" />
+                <span>{lang === 'ar' ? 'العيادات البيطرية القريبة' : 'Nearby Vet Clinics'}</span>
+              </button>
+              <button
+                type="button"
                 data-path="contact-us"
                 onClick={() => navigate('contact-us')}
                 className="bg-primary hover:bg-primary-container text-on-primary font-bold px-6 py-3 rounded-full text-xs sm:text-sm transition-colors cursor-pointer shadow-xs"
@@ -1020,7 +1048,7 @@ export const HomePage: React.FC = () => {
                 href="https://maps.google.com/?q=King+Abdullah+Road+Al+Hofuf+Al+Ahsa+Saudi+Arabia"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="border border-outline-variant/60 bg-surface-container-lowest hover:bg-surface text-primary font-bold px-6 py-3 rounded-full text-xs sm:text-sm transition-colors inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
+                className="border border-outline-variant/60 bg-surface-container-lowest hover:bg-surface text-primary font-bold px-5 py-3 rounded-full text-xs sm:text-sm transition-colors inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
               >
                 <MapPin className="w-4 h-4 text-secondary" />
                 <span>Google Maps</span>

@@ -100,7 +100,7 @@ export const WishlistPage: React.FC = () => {
   };
 
   const shareSummary = buildWhatsAppUrl(
-    `Hello Bird Lovers Al Hofuf! Here is my saved wishlist (${wishlist.length} items): ${[
+    `Hello CozyNest Al Hofuf! Here is my saved wishlist (${wishlist.length} items): ${[
       ...savedBirds.map((b) => b.name.en),
       ...savedFish.map((f) => f.name.en),
       ...savedTortoises.map((t) => t.name.en),
@@ -308,7 +308,7 @@ export const WishlistPage: React.FC = () => {
                         </button>
                         <a
                           href={buildWhatsAppUrl(
-                            `Hello Bird Lovers! I would like to inquire about ${bird.name.en} (${bird.bandId}).`
+                            `Hello CozyNest! I would like to inquire about ${bird.name.en} (${bird.bandId}).`
                           )}
                           target="_blank"
                           rel="noopener noreferrer"
@@ -387,7 +387,7 @@ export const WishlistPage: React.FC = () => {
                         </button>
                         <a
                           href={buildWhatsAppUrl(
-                            `Hello Bird Lovers! I would like to inquire about availability for ${fish.name.en} (${fish.scientificName}).`
+                            `Hello CozyNest! I would like to inquire about availability for ${fish.name.en} (${fish.scientificName}).`
                           )}
                           target="_blank"
                           rel="noopener noreferrer"
@@ -466,7 +466,7 @@ export const WishlistPage: React.FC = () => {
                         </button>
                         <a
                           href={buildWhatsAppUrl(
-                            `Hello Bird Lovers! I would like to inquire about availability and habitat setup for ${tortoise.name.en} (${tortoise.scientificName}).`
+                            `Hello CozyNest! I would like to inquire about availability and habitat setup for ${tortoise.name.en} (${tortoise.scientificName}).`
                           )}
                           target="_blank"
                           rel="noopener noreferrer"

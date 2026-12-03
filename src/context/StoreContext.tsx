@@ -103,6 +103,14 @@ interface StoreContextValue {
 }
 
 const STORAGE_KEYS = {
+  lang: 'cozynest_lang_v1',
+  cart: 'cozynest_cart_v1',
+  wishlist: 'cozynest_wishlist_v1',
+  fulfillment: 'cozynest_fulfillment_v1',
+  promo: 'cozynest_promo_v1',
+};
+
+const LEGACY_STORAGE_KEYS = {
   lang: 'bird_lovers_lang_v1',
   cart: 'bird_lovers_cart_v1',
   wishlist: 'bird_lovers_wishlist_v1',
@@ -135,9 +143,9 @@ const DEFAULT_WISHLIST: WishlistEntry[] = [
   { kind: 'product', id: 'rainbow-foraging-toy' },
 ];
 
-function readJson<T>(key: string, fallback: T): T {
+function readJson<T>(key: string, legacyKey: string, fallback: T): T {
   try {
-    const raw = localStorage.getItem(key);
+    const raw = localStorage.getItem(key) ?? localStorage.getItem(legacyKey);
     if (!raw) return fallback;
     return JSON.parse(raw) as T;
   } catch {
@@ -187,7 +195,9 @@ const StoreContext = createContext<StoreContextValue | null>(null);
 export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [lang, setLangState] = useState<Language>(() => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEYS.lang);
+      const saved =
+        localStorage.getItem(STORAGE_KEYS.lang) ??
+        localStorage.getItem(LEGACY_STORAGE_KEYS.lang);
       return saved === 'ar' ? 'ar' : 'en';
     } catch {
       return 'en';
@@ -217,15 +227,19 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   );
   const [shopCategoryFilter, setShopCategoryFilter] = useState<ProductCategory | 'all'>('all');
 
-  const [cart, setCart] = useState<CartItem[]>(() => readJson(STORAGE_KEYS.cart, DEFAULT_CART));
+  const [cart, setCart] = useState<CartItem[]>(() =>
+    readJson(STORAGE_KEYS.cart, LEGACY_STORAGE_KEYS.cart, DEFAULT_CART)
+  );
   const [wishlist, setWishlist] = useState<WishlistEntry[]>(() =>
-    normalizeWishlistEntries(readJson(STORAGE_KEYS.wishlist, DEFAULT_WISHLIST))
+    normalizeWishlistEntries(
+      readJson(STORAGE_KEYS.wishlist, LEGACY_STORAGE_KEYS.wishlist, DEFAULT_WISHLIST)
+    )
   );
   const [fulfillment, setFulfillmentState] = useState<FulfillmentMethod>(() =>
-    readJson(STORAGE_KEYS.fulfillment, 'courier')
+    readJson(STORAGE_KEYS.fulfillment, LEGACY_STORAGE_KEYS.fulfillment, 'courier')
   );
   const [promoCode, setPromoCode] = useState<string>(() =>
-    readJson(STORAGE_KEYS.promo, '')
+    readJson(STORAGE_KEYS.promo, LEGACY_STORAGE_KEYS.promo, '')
   );
   const [careNotes, setCareNotes] = useState<string>('');
   const [lastOrder, setLastOrder] = useState<OrderConfirmation | null>(null);

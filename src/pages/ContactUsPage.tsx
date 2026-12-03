@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  CalendarCheck,
   CheckCircle2,
   Clock,
   ExternalLink,
@@ -7,13 +8,16 @@ import {
   MessageCircle,
   Navigation,
   Phone,
+  Stethoscope,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { useCare } from '../context/CareContext';
 import { ASSETS, buildWhatsAppUrl } from '../data/catalog';
 import { ResilientImage } from '../components/ResilientImage';
 
 export const ContactUsPage: React.FC = () => {
-  const { lang, showToast } = useStore();
+  const { lang, navigate, showToast } = useStore();
+  const { addCustomerInquiry } = useCare();
 
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -41,11 +45,17 @@ export const ContactUsPage: React.FC = () => {
       return;
     }
     setFormError(null);
+    addCustomerInquiry({
+      category: selectedTopic,
+      customerName: name.trim(),
+      phone: phone.trim(),
+      message: message.trim(),
+    });
     setSubmitted(true);
     showToast(
       lang === 'ar'
-        ? 'تم تجهيز رسالتك! يمكنك إرسالها مباشرة عبر واتساب.'
-        : 'Inquiry drafted! Send directly via WhatsApp for immediate boutique response.'
+        ? 'تم حفظ استفسارك وتجهيزه! يمكنك إرساله أيضاً عبر واتساب.'
+        : 'Inquiry recorded! You can also send directly via WhatsApp for immediate boutique response.'
     );
   };
 
@@ -66,6 +76,49 @@ export const ContactUsPage: React.FC = () => {
             ? 'سواء كنت تستفسر عن طائر أليف، توافق أسماك الزينة، تجهيز موئل سلحفاة، أو التغذية المتخصصة، فريقنا في الهفوف جاهز لمساعدتك.'
             : 'Whether you are inquiring about hand-raised parrots, aquarium fish compatibility, tortoise UVB setups, or nutrition, our Al Hofuf team is glad to assist.'}
         </p>
+
+        {/* Clear Distinction: Store Visit vs Nearby Veterinary Clinics */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+          <button
+            type="button"
+            onClick={() => navigate('visit-booking')}
+            className="p-4 rounded-2xl bg-surface-container-low border border-outline-variant/30 hover:border-primary text-start flex items-start gap-3 transition-colors cursor-pointer"
+          >
+            <div className="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shrink-0">
+              <CalendarCheck className="w-5 h-5" />
+            </div>
+            <div>
+              <p className="font-bold text-sm text-primary">
+                {lang === 'ar' ? 'حجز موعد زيارة المتجر' : 'Book a Store Visit'}
+              </p>
+              <p className="text-xs text-on-surface-variant mt-0.5">
+                {lang === 'ar'
+                  ? 'لزيارة متجرنا في الهفوف ومشاهدة الطيور والأسماك والسلاحف والمستلزمات.'
+                  : 'For in-store browsing and staff assistance at our Al Hofuf shop (not a clinic).'}
+              </p>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate('vet-clinics')}
+            className="p-4 rounded-2xl bg-surface-container-low border border-outline-variant/30 hover:border-secondary text-start flex items-start gap-3 transition-colors cursor-pointer"
+          >
+            <div className="w-10 h-10 rounded-xl bg-secondary text-on-secondary flex items-center justify-center shrink-0">
+              <Stethoscope className="w-5 h-5" />
+            </div>
+            <div>
+              <p className="font-bold text-sm text-primary">
+                {lang === 'ar' ? 'البحث عن عيادة بيطرية قريبة' : 'Find Nearby Veterinary Clinics'}
+              </p>
+              <p className="text-xs text-on-surface-variant mt-0.5">
+                {lang === 'ar'
+                  ? 'للعلاج الطبي والفحوصات البيطرية للطيور والأسماك والسلاحف.'
+                  : 'External directory for medical checkups, emergencies, and exotic specialists.'}
+              </p>
+            </div>
+          </button>
+        </div>
       </div>
 
       {/* Info Cards + Interactive Inquiry Form */}
@@ -129,7 +182,7 @@ export const ContactUsPage: React.FC = () => {
                 </p>
                 <a
                   href={buildWhatsAppUrl(
-                    'Hello Bird Lovers Al Hofuf! I would like to inquire about companion availability and store visits.'
+                    'Hello CozyNest Al Hofuf! I would like to inquire about companion availability and store visits.'
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -179,7 +232,7 @@ export const ContactUsPage: React.FC = () => {
               <div className="flex flex-wrap justify-center gap-3 pt-1">
                 <a
                   href={buildWhatsAppUrl(
-                    `Hello Bird Lovers Al Hofuf! Inquiry Topic: ${selectedTopic}\nName: ${name}\nPhone: ${phone}\nMessage: ${message}`
+                    `Hello CozyNest Al Hofuf! Inquiry Topic: ${selectedTopic}\nName: ${name}\nPhone: ${phone}\nMessage: ${message}`
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
