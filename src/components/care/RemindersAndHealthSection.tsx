@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { BellRing, CheckCircle2, Circle, HeartPulse, Plus, ShieldAlert, Trash2, Upload } from 'lucide-react';
 import { HealthRecordType, ReminderType, RepeatFrequency } from '../../types';
 import { TODAY_ISO } from '../../data/careDemoData';
+import { formatClockTime, formatDisplayDate } from '../../utils/datetime';
 import { useStore } from '../../context/StoreContext';
 import { useCare } from '../../context/CareContext';
 
@@ -30,7 +31,7 @@ const HEALTH_TYPES: { id: HealthRecordType; ar: string }[] = [
 ];
 
 export const RemindersAndHealthSection: React.FC = () => {
-  const { lang } = useStore();
+  const { lang, showToast } = useStore();
   const {
     pets,
     reminders,
@@ -61,7 +62,14 @@ export const RemindersAndHealthSection: React.FC = () => {
 
   const handleAddReminder = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!remTitle.trim() || !remPetId) return;
+    if (!remTitle.trim() || !remPetId || !remDate || !remTime) {
+      showToast(
+        lang === 'ar'
+          ? 'يرجى إدخال عنوان التذكير والتاريخ والوقت.'
+          : 'Please add a reminder title, date and time.'
+      );
+      return;
+    }
     addReminder({
       title: remTitle.trim(),
       type: remType,
@@ -90,7 +98,14 @@ export const RemindersAndHealthSection: React.FC = () => {
 
   const handleAddHealth = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!recTitle.trim() || !recPetId) return;
+    if (!recTitle.trim() || !recPetId || !recDate) {
+      showToast(
+        lang === 'ar'
+          ? 'يرجى إدخال عنوان السجل وتاريخه.'
+          : 'Please add a record title and date.'
+      );
+      return;
+    }
     addHealthRecord({
       petId: recPetId,
       type: recType,
@@ -123,6 +138,14 @@ export const RemindersAndHealthSection: React.FC = () => {
             </p>
           </div>
         </div>
+
+        {pets.length === 0 && (
+          <p className="text-xs text-tertiary bg-tertiary-fixed/25 rounded-xl px-3.5 py-2.5 leading-relaxed">
+            {lang === 'ar'
+              ? 'أضف ملف حيوان أليف أولاً لتتمكن من إنشاء تذكيرات وسجلات صحية.'
+              : 'Add a pet profile first before creating reminders or health records.'}
+          </p>
+        )}
 
         <form
           onSubmit={handleAddReminder}
@@ -195,6 +218,13 @@ export const RemindersAndHealthSection: React.FC = () => {
         </form>
 
         <div className="space-y-3">
+          {reminders.length === 0 && (
+            <div className="bg-surface-container-low rounded-3xl p-6 sm:p-8 text-center border border-outline-variant/25">
+              <p className="font-serif-display text-lg font-bold text-primary">
+                {lang === 'ar' ? 'لا توجد تذكيرات بعد' : 'No care reminders yet'}
+              </p>
+            </div>
+          )}
           {reminders.map((rem) => {
             const typeLabel = REMINDER_TYPES.find((t) => t.id === rem.type)?.[lang === 'ar' ? 'ar' : 'id'] ?? rem.type;
             const repeatLabel = REPEAT_OPTIONS.find((r) => r.id === rem.repeat)?.[lang === 'ar' ? 'ar' : 'id'] ?? rem.repeat;
@@ -229,7 +259,7 @@ export const RemindersAndHealthSection: React.FC = () => {
                     <span>{typeLabel}</span>
                     <span>·</span>
                     <span>
-                      {rem.date} {rem.time} ({repeatLabel})
+                      {formatDisplayDate(rem.date, lang)} · {formatClockTime(rem.time, lang)} ({repeatLabel})
                     </span>
                   </div>
                 </div>
@@ -343,6 +373,13 @@ export const RemindersAndHealthSection: React.FC = () => {
         </form>
 
         <div className="space-y-3">
+          {healthRecords.length === 0 && (
+            <div className="bg-surface-container-low rounded-3xl p-6 sm:p-8 text-center border border-outline-variant/25">
+              <p className="font-serif-display text-lg font-bold text-primary">
+                {lang === 'ar' ? 'لا توجد سجلات صحية بعد' : 'No personal health records yet'}
+              </p>
+            </div>
+          )}
           {healthRecords.map((rec) => {
             const typeLabel = HEALTH_TYPES.find((t) => t.id === rec.type)?.[lang === 'ar' ? 'ar' : 'id'] ?? rec.type;
             return (
@@ -357,7 +394,7 @@ export const RemindersAndHealthSection: React.FC = () => {
                       <span>·</span>
                       <span>{typeLabel}</span>
                       <span>·</span>
-                      <span>{rec.date}</span>
+                      <span>{formatDisplayDate(rec.date, lang)}</span>
                     </div>
                     <h4 className="font-bold text-sm text-primary">{rec.title}</h4>
                   </div>

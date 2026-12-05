@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, Home, MessageCircle, Sun, Waves } from 'lucide-react';
+import { ArrowRight, Home, Sun, Waves } from 'lucide-react';
+import { WhatsAppIcon } from '../components/WhatsAppIcon';
 import { useStore } from '../context/StoreContext';
 import { PRODUCTS_CATALOG, buildWhatsAppUrl } from '../data/catalog';
 import { ResilientImage } from '../components/ResilientImage';
@@ -51,15 +52,15 @@ export const AccessoriesPage: React.FC = () => {
   const activeTortoiseSub = TORTOISE_SUBCATEGORIES.find((s) => s.id === tortoiseSub) ?? TORTOISE_SUBCATEGORIES[0];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-10">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-14 space-y-8">
       {/* Banner */}
-      <div className="bg-surface-container-low rounded-[32px] p-8 sm:p-12 border border-outline-variant/25 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <div className="bg-surface-container-low rounded-3xl sm:rounded-[32px] p-6 sm:p-12 border border-outline-variant/25 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <div className="lg:col-span-9 space-y-4">
           <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-secondary">
             <Home className="w-4 h-4 text-secondary" />
             <span>{lang === 'ar' ? 'الموائل والمستلزمات المتخصصة' : 'Habitats, Equipment & Accessories'}</span>
           </span>
-          <h1 className="font-serif-display text-3xl sm:text-4xl lg:text-5xl font-bold text-primary leading-tight">
+          <h1 className="font-serif-display text-2xl sm:text-3xl lg:text-4xl lg:text-5xl font-bold text-primary leading-tight">
             {lang === 'ar' ? 'تجهيزات متخصصة للطيور، الأسماك، والسلاحف' : 'Crafted Habitats & Specialist Equipment'}
           </h1>
           <p className="text-sm sm:text-base text-on-surface-variant leading-relaxed max-w-2xl">
@@ -212,7 +213,7 @@ export const AccessoriesPage: React.FC = () => {
           ))}
         </div>
       ) : tab === 'fish' ? (
-        <div className="bg-surface-container-low rounded-[32px] p-8 sm:p-12 border border-outline-variant/25 space-y-6">
+        <div className="bg-surface-container-low rounded-3xl sm:rounded-[32px] p-6 sm:p-12 border border-outline-variant/25 space-y-6">
           <div className="flex items-start gap-4">
             <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
               <Waves className="w-6 h-6" />
@@ -244,7 +245,7 @@ export const AccessoriesPage: React.FC = () => {
               rel="noopener noreferrer"
               className="bg-secondary hover:bg-secondary-container text-on-secondary font-bold px-6 py-3 rounded-full text-xs sm:text-sm inline-flex items-center gap-2 transition-colors"
             >
-              <MessageCircle className="w-4 h-4" />
+              <WhatsAppIcon className="w-4 h-4" />
               <span>{lang === 'ar' ? 'استفسار عن المخزون عبر واتساب' : 'Check Aquarium Gear Stock'}</span>
             </a>
 
@@ -259,7 +260,7 @@ export const AccessoriesPage: React.FC = () => {
           </div>
         </div>
       ) : (
-        <div className="bg-surface-container-low rounded-[32px] p-8 sm:p-12 border border-outline-variant/25 space-y-6">
+        <div className="bg-surface-container-low rounded-3xl sm:rounded-[32px] p-6 sm:p-12 border border-outline-variant/25 space-y-6">
           <div className="flex items-start gap-4">
             <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
               <Sun className="w-6 h-6" />
@@ -291,7 +292,7 @@ export const AccessoriesPage: React.FC = () => {
               rel="noopener noreferrer"
               className="bg-secondary hover:bg-secondary-container text-on-secondary font-bold px-6 py-3 rounded-full text-xs sm:text-sm inline-flex items-center gap-2 transition-colors"
             >
-              <MessageCircle className="w-4 h-4" />
+              <WhatsAppIcon className="w-4 h-4" />
               <span>{lang === 'ar' ? 'استفسار عن المخزون عبر واتساب' : 'Check Tortoise Gear Stock'}</span>
             </a>
 

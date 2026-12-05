@@ -12,8 +12,11 @@ import {
 } from 'lucide-react';
 import { AnimalKind, CareGuideCategory } from '../../types';
 import { ASSETS } from '../../data/catalog';
+import { formatDisplayDate } from '../../utils/datetime';
 import { useStore } from '../../context/StoreContext';
 import { useCare } from '../../context/CareContext';
+
+const MAX_PHOTO_BYTES = 1_500_000;
 
 const GUIDE_CATEGORIES: { id: CareGuideCategory | 'All'; ar: string }[] = [
   { id: 'All', ar: 'الكل' },
@@ -83,6 +86,14 @@ export const SavedCareGuidesSection: React.FC = () => {
         ))}
       </div>
 
+      {visibleGuides.length === 0 && (
+        <div className="bg-surface-container-low rounded-3xl p-6 sm:p-8 text-center border border-outline-variant/25">
+          <p className="font-serif-display text-lg font-bold text-primary">
+            {lang === 'ar' ? 'لا توجد أدلة مطابقة لهذا التصنيف' : 'No care guides match this filter'}
+          </p>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {visibleGuides.map((guide) => {
           const isSaved = savedGuideIds.includes(guide.id);
@@ -144,15 +155,18 @@ export const SavedCareGuidesSection: React.FC = () => {
 };
 
 export const CommunityInteractionSection: React.FC = () => {
-  const { lang } = useStore();
+  const { lang, showToast } = useStore();
   const {
     customerProfile,
     questions,
     submitQuestion,
+    deleteQuestion,
     reviews,
     submitReview,
+    deleteReview,
     photoShares,
     submitPhotoShare,
+    deletePhotoShare,
     adminProducts,
   } = useCare();
 
@@ -172,9 +186,52 @@ export const CommunityInteractionSection: React.FC = () => {
   const approvedReviews = reviews.filter((r) => r.status === 'approved');
   const approvedPhotos = photoShares.filter((p) => p.status === 'approved');
 
+  // Customers can withdraw their own submissions while they are still pending.
+  const myPendingSubmissions = [
+    ...questions
+      .filter((q) => q.authorName === customerProfile.name && q.status === 'pending')
+      .map((q) => ({
+        kind: 'question',
+        kindLabel: lang === 'ar' ? 'سؤال' : 'Question',
+        id: q.id,
+        label: q.question,
+        remove: () => deleteQuestion(q.id),
+      })),
+    ...reviews
+      .filter((r) => r.authorName === customerProfile.name && r.status === 'pending')
+      .map((r) => ({
+        kind: 'review',
+        kindLabel: lang === 'ar' ? 'تقييم' : 'Review',
+        id: r.id,
+        label: r.title,
+        remove: () => deleteReview(r.id),
+      })),
+    ...photoShares
+      .filter((p) => p.authorName === customerProfile.name && p.status === 'pending')
+      .map((p) => ({
+        kind: 'photo',
+        kindLabel: lang === 'ar' ? 'صورة' : 'Photo',
+        id: p.id,
+        label: p.caption,
+        remove: () => deletePhotoShare(p.id),
+      })),
+  ];
+
   const handleQuestionSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!qText.trim()) return;
+    const duplicate = questions.some(
+      (q) =>
+        q.status !== 'rejected' &&
+        q.authorName === customerProfile.name &&
+        q.question.trim().toLowerCase() === qText.trim().toLowerCase()
+    );
+    if (duplicate) {
+      showToast(
+        lang === 'ar' ? 'لقد أرسلت هذا السؤال بالفعل.' : 'You have already submitted that question.'
+      );
+      return;
+    }
     submitQuestion({
       authorName: customerProfile.name,
       category: qCategory,
@@ -186,6 +243,18 @@ export const CommunityInteractionSection: React.FC = () => {
   const handleReviewSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!revTitle.trim() || !revBody.trim()) return;
+    const duplicate = reviews.some(
+      (r) =>
+        r.productId === revProductId &&
+        r.authorName === customerProfile.name &&
+        r.title.trim().toLowerCase() === revTitle.trim().toLowerCase()
+    );
+    if (duplicate) {
+      showToast(
+        lang === 'ar' ? 'لقد أرسلت تقييماً بهذا العنوان بالفعل.' : 'You have already reviewed this product with that headline.'
+      );
+      return;
+    }
     submitReview({
       authorName: customerProfile.name,
       productId: revProductId,
@@ -200,6 +269,15 @@ export const CommunityInteractionSection: React.FC = () => {
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !file.type.startsWith('image/')) return;
+    if (file.size > MAX_PHOTO_BYTES) {
+      showToast(
+        lang === 'ar'
+          ? 'حجم الصورة كبير جداً للعرض التجريبي (الحد ١.٥ ميجابايت).'
+          : 'That photo is too large for the local demo (1.5 MB limit).'
+      );
+      e.target.value = '';
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') setPhoImg(reader.result);
@@ -268,6 +346,11 @@ export const CommunityInteractionSection: React.FC = () => {
           <h3 className="font-serif-display text-xl font-bold text-primary">
             {lang === 'ar' ? 'الأسئلة والأجوبة المعتمدة (عرض تجريبي)' : 'Approved Community Q&A (Demo Entries)'}
           </h3>
+          {approvedQuestions.length === 0 && (
+            <p className="text-xs text-on-surface-variant bg-surface-container-low rounded-2xl p-4">
+              {lang === 'ar' ? 'لا توجد أسئلة معتمدة للنشر بعد.' : 'No approved questions to show yet.'}
+            </p>
+          )}
           {approvedQuestions.map((q) => (
             <div
               key={q.id}
@@ -275,7 +358,7 @@ export const CommunityInteractionSection: React.FC = () => {
             >
               <div className="flex items-center justify-between text-xs text-on-surface-variant">
                 <span className="font-bold text-secondary">{q.authorName}</span>
-                <span className="tabular-nums">{q.date}</span>
+                <span className="tabular-nums">{formatDisplayDate(q.date, lang)}</span>
               </div>
               <p className="font-bold text-sm text-primary">{q.question}</p>
               {q.answer && (
@@ -317,6 +400,7 @@ export const CommunityInteractionSection: React.FC = () => {
                   type="button"
                   onClick={() => setRevRating(star)}
                   className="p-1.5 cursor-pointer"
+                  aria-pressed={star === revRating}
                   aria-label={`${star} stars`}
                 >
                   <Star
@@ -355,6 +439,11 @@ export const CommunityInteractionSection: React.FC = () => {
           <h3 className="font-serif-display text-xl font-bold text-primary">
             {lang === 'ar' ? 'تقييمات العملاء المعتمدة (تجريبية)' : 'Approved Customer Reviews (Demo)'}
           </h3>
+          {approvedReviews.length === 0 && (
+            <p className="text-xs text-on-surface-variant bg-surface-container-low rounded-2xl p-4">
+              {lang === 'ar' ? 'لا توجد تقييمات معتمدة بعد.' : 'No approved reviews to show yet.'}
+            </p>
+          )}
           {approvedReviews.map((r) => {
             const product = adminProducts.find((p) => p.id === r.productId);
             return (
@@ -426,6 +515,11 @@ export const CommunityInteractionSection: React.FC = () => {
           <h3 className="font-serif-display text-xl font-bold text-primary">
             {lang === 'ar' ? 'صور المجتمع المعتمدة (تجريبية)' : 'Approved Community Gallery (Demo)'}
           </h3>
+          {approvedPhotos.length === 0 && (
+            <p className="text-xs text-on-surface-variant bg-surface-container-low rounded-2xl p-4">
+              {lang === 'ar' ? 'لا توجد صور معتمدة بعد.' : 'No approved community photos yet.'}
+            </p>
+          )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {approvedPhotos.map((p) => (
               <div
@@ -442,6 +536,47 @@ export const CommunityInteractionSection: React.FC = () => {
           </div>
         </div>
       </section>
+
+      {myPendingSubmissions.length > 0 && (
+        <section className="bg-surface-container-lowest rounded-3xl p-5 border border-outline-variant/25 space-y-3">
+          <h3 className="font-serif-display text-xl font-bold text-primary">
+            {lang === 'ar' ? 'مشاركاتك قيد المراجعة' : 'Your Pending Submissions'}
+          </h3>
+          <p className="text-xs text-on-surface-variant">
+            {lang === 'ar'
+              ? 'يمكنك سحب أي مشاركة قبل اعتمادها من المشرف.'
+              : 'You can withdraw any submission before a moderator reviews it.'}
+          </p>
+          <ul className="space-y-2">
+            {myPendingSubmissions.map((item) => (
+              <li
+                key={`${item.kind}-${item.id}`}
+                className="flex flex-wrap items-center justify-between gap-2 bg-surface-container-low rounded-xl p-3"
+              >
+                <span className="text-xs text-primary min-w-0">
+                  <strong className="text-secondary">{item.kindLabel}</strong> · {item.label}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        lang === 'ar'
+                          ? 'سحب هذه المشاركة من المراجعة؟'
+                          : 'Withdraw this submission from moderation?'
+                      )
+                    )
+                      item.remove();
+                  }}
+                  className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-error-container/40 text-error text-xs font-bold cursor-pointer"
+                >
+                  {lang === 'ar' ? 'سحب' : 'Withdraw'}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 };

@@ -2,8 +2,12 @@ import React, { useMemo, useState } from 'react';
 import { BookOpen, Edit3, Plus, Trash2, Upload, X } from 'lucide-react';
 import { CareJournalEntry, JournalCategory } from '../../types';
 import { TODAY_ISO } from '../../data/careDemoData';
+import { formatDisplayDate } from '../../utils/datetime';
+import { useEscapeKey } from '../../utils/useEscapeKey';
 import { useStore } from '../../context/StoreContext';
 import { useCare } from '../../context/CareContext';
+
+const MAX_PHOTO_BYTES = 1_500_000;
 
 const JOURNAL_CATEGORIES: { id: JournalCategory; ar: string }[] = [
   { id: 'Daily Care', ar: 'رعاية يومية' },
@@ -16,7 +20,7 @@ const JOURNAL_CATEGORIES: { id: JournalCategory; ar: string }[] = [
 ];
 
 export const CareJournalSection: React.FC = () => {
-  const { lang } = useStore();
+  const { lang, showToast } = useStore();
   const { pets, journalEntries, addJournalEntry, updateJournalEntry, deleteJournalEntry } = useCare();
   const [filterPetId, setFilterPetId] = useState<string>('all');
   const [filterCategory, setFilterCategory] = useState<JournalCategory | 'all'>('all');
@@ -28,6 +32,8 @@ export const CareJournalSection: React.FC = () => {
   const [category, setCategory] = useState<JournalCategory>('Daily Care');
   const [notes, setNotes] = useState<string>('');
   const [photo, setPhoto] = useState<string>('');
+
+  useEscapeKey(modalOpen, () => setModalOpen(false));
 
   const petMap = useMemo(() => {
     const map = new Map<string, { name: string; species: string; category: string }>();
@@ -80,6 +86,15 @@ export const CareJournalSection: React.FC = () => {
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !file.type.startsWith('image/')) return;
+    if (file.size > MAX_PHOTO_BYTES) {
+      showToast(
+        lang === 'ar'
+          ? 'حجم الصورة كبير جداً للعرض التجريبي (الحد ١.٥ ميجابايت).'
+          : 'That photo is too large for the local demo (1.5 MB limit).'
+      );
+      e.target.value = '';
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') setPhoto(reader.result);
@@ -89,7 +104,12 @@ export const CareJournalSection: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!petId || !notes.trim()) return;
+    if (!petId || !date || !notes.trim()) {
+      showToast(
+        lang === 'ar' ? 'يرجى اختيار التاريخ والحيوان وكتابة الملاحظات.' : 'Please choose a date, pet, and care notes.'
+      );
+      return;
+    }
     if (editingEntry) {
       updateJournalEntry(editingEntry.id, {
         petId,
@@ -167,7 +187,7 @@ export const CareJournalSection: React.FC = () => {
       </div>
 
       {filtered.length === 0 ? (
-        <div className="bg-surface-container-low rounded-3xl p-8 text-center border border-outline-variant/25 space-y-2">
+        <div className="bg-surface-container-low rounded-3xl p-6 sm:p-8 text-center border border-outline-variant/25 space-y-2">
           <BookOpen className="w-8 h-8 text-primary/40 mx-auto" />
           <p className="font-serif-display text-lg font-bold text-primary">
             {lang === 'ar' ? 'لا توجد تدوينات مطابقة للبحث' : 'No journal entries match this filter'}
@@ -191,7 +211,9 @@ export const CareJournalSection: React.FC = () => {
                     <span className="px-3 py-1 rounded-full bg-secondary-fixed/50 text-secondary font-bold">
                       {lang === 'ar' ? catAr : entry.category}
                     </span>
-                    <span className="text-on-surface-variant tabular-nums">{entry.date}</span>
+                    <span className="text-on-surface-variant tabular-nums">
+                      {formatDisplayDate(entry.date, lang)}
+                    </span>
                   </div>
                   <p className="text-sm text-on-surface leading-relaxed">{entry.notes}</p>
                 </div>
@@ -215,7 +237,14 @@ export const CareJournalSection: React.FC = () => {
                   </button>
                   <button
                     type="button"
-                    onClick={() => deleteJournalEntry(entry.id)}
+                    onClick={() => {
+                      const confirmed = window.confirm(
+                        lang === 'ar'
+                          ? 'هل ترغب في حذف تدوينة الرعاية هذه؟'
+                          : 'Delete this care journal entry?'
+                      );
+                      if (confirmed) deleteJournalEntry(entry.id);
+                    }}
                     className="min-h-[40px] px-3 py-1.5 rounded-xl bg-error-container/40 hover:bg-error-container/70 text-error text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                     aria-label={lang === 'ar' ? 'حذف التدوينة' : 'Delete entry'}
                   >
@@ -284,6 +313,7 @@ export const CareJournalSection: React.FC = () => {
                 <input
                   id="jrn-date"
                   type="date"
+                  max={TODAY_ISO}
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/40 text-sm tabular-nums"
@@ -319,6 +349,7 @@ export const CareJournalSection: React.FC = () => {
                 id="jrn-notes"
                 required
                 rows={4}
+                maxLength={1000}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/40 text-sm"

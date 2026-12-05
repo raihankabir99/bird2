@@ -6,3 +6,6 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# local verification artifacts
+shots/

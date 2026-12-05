@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { PackageCheck, ShoppingBag, X } from 'lucide-react';
 import { CustomerOrderRecord, OrderStatus } from '../../types';
 import { formatSar } from '../../data/catalog';
+import { formatDisplayDate } from '../../utils/datetime';
+import { useEscapeKey } from '../../utils/useEscapeKey';
 import { useStore } from '../../context/StoreContext';
 import { useCare } from '../../context/CareContext';
 
@@ -18,6 +20,8 @@ export const OrderHistorySection: React.FC = () => {
   const { lang, navigate } = useStore();
   const { orders } = useCare();
   const [selectedOrder, setSelectedOrder] = useState<CustomerOrderRecord | null>(null);
+
+  useEscapeKey(Boolean(selectedOrder), () => setSelectedOrder(null));
 
   return (
     <div className="space-y-5">
@@ -43,6 +47,21 @@ export const OrderHistorySection: React.FC = () => {
         </button>
       </div>
 
+      {orders.length === 0 && (
+        <div className="bg-surface-container-low rounded-3xl p-6 sm:p-8 text-center border border-outline-variant/25 space-y-3">
+          <p className="font-serif-display text-lg font-bold text-primary">
+            {lang === 'ar' ? 'لا توجد طلبات محفوظة بعد' : 'No orders recorded yet'}
+          </p>
+          <button
+            type="button"
+            onClick={() => navigate('shop-all')}
+            className="min-h-[40px] px-5 py-2 rounded-full bg-primary text-on-primary text-xs font-bold cursor-pointer"
+          >
+            {lang === 'ar' ? 'تصفح المستلزمات' : 'Browse Supplies'}
+          </button>
+        </div>
+      )}
+
       <div className="space-y-4">
         {orders.map((order) => (
           <article
@@ -54,7 +73,7 @@ export const OrderHistorySection: React.FC = () => {
                 <div className="flex flex-wrap items-center gap-2 text-xs text-on-surface-variant tabular-nums">
                   <span className="font-bold text-secondary">{order.orderNumber}</span>
                   <span>·</span>
-                  <span>{order.date}</span>
+                  <span>{formatDisplayDate(order.date, lang)}</span>
                   <span>·</span>
                   <span>{lang === 'ar' ? 'بيانات تجريبية (Demo)' : 'Demo Order Record'}</span>
                 </div>
@@ -120,7 +139,7 @@ export const OrderHistorySection: React.FC = () => {
               <X className="w-4 h-4" />
             </button>
             <p className="text-xs font-bold uppercase tracking-wider text-secondary tabular-nums">
-              {selectedOrder.orderNumber} · {selectedOrder.date}
+              {selectedOrder.orderNumber} · {formatDisplayDate(selectedOrder.date, lang)}
             </p>
             <h3 className="font-serif-display text-2xl font-bold text-primary">
               {lang === 'ar' ? 'تفاصيل الطلب (تجريبي)' : 'Order Details (Demo)'}

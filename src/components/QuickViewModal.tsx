@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowRight, Check, Heart, ShoppingBag, Star, X } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { useEscapeKey } from '../utils/useEscapeKey';
 import { ResilientImage } from './ResilientImage';
 import { ProductPriceDisplay } from './ProductPriceDisplay';
 
@@ -24,14 +25,7 @@ export const QuickViewModal: React.FC = () => {
     setSelectedSizeIdx(0);
   }, [quickViewProductId]);
 
-  useEffect(() => {
-    if (!quickViewProductId) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setQuickViewProductId(null);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [quickViewProductId, setQuickViewProductId]);
+  useEscapeKey(Boolean(quickViewProductId), () => setQuickViewProductId(null));
 
   if (!quickViewProductId) return null;
 

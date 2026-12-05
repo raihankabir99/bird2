@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   CalendarCheck,
   Globe,
@@ -11,6 +11,8 @@ import {
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { PageRoute } from '../types';
+import { useEscapeKey } from '../utils/useEscapeKey';
+import { BrandLogo } from './BrandLogo';
 
 export const Header: React.FC = () => {
   const {
@@ -24,14 +26,7 @@ export const Header: React.FC = () => {
   } = useStore();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  useEffect(() => {
-    if (!mobileMenuOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMobileMenuOpen(false);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [mobileMenuOpen]);
+  useEscapeKey(mobileMenuOpen, () => setMobileMenuOpen(false));
 
   const navItems: { route: PageRoute; labelEn: string; labelAr: string }[] = [
     { route: 'home', labelEn: 'Home', labelAr: 'الرئيسية' },
@@ -55,20 +50,20 @@ export const Header: React.FC = () => {
       {/* Slim desktop-only store announcement bar */}
       <div className="hidden md:block bg-primary text-on-primary text-[11px] font-medium py-1.5 px-6 text-center tracking-wide">
         {lang === 'ar'
-          ? 'متجر متخصص للطيور، أسماك الزينة الصغيرة، والسلاحف · طريق الملك عبدالله، الهفوف · توصيل مجاني للمستلزمات فوق 250 ر.س'
+          ? 'متجر متخصص للطيور وأسماك الزينة الصغيرة والسلاحف · الهفوف · توصيل مجاني للمستلزمات فوق 250 ر.س'
           : 'Specialist Sanctuary for Birds, Small Aquarium Fish & Tortoises · Al Hofuf · Free Supply Delivery Over 250 SAR'}
       </div>
 
       {/* Main single-row 3-zone header */}
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-[68px] flex items-center justify-between gap-2 sm:gap-3">
+      <div className="max-w-7xl mx-auto px-2 min-[360px]:px-3 sm:px-6 lg:px-8 h-[68px] flex items-center justify-between gap-1 min-[360px]:gap-2 sm:gap-3">
         {/* Left: Brand identity */}
-        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0 min-w-0">
+        <div className="flex items-center gap-1 sm:gap-2.5 shrink-0 min-w-0">
           <button
             type="button"
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-nav-drawer"
-            className="lg:hidden min-w-[44px] min-h-[44px] rounded-lg hover:bg-surface-container transition-colors text-primary cursor-pointer flex items-center justify-center"
+            className="xl:hidden min-w-[44px] min-h-[44px] rounded-lg hover:bg-surface-container transition-colors text-primary cursor-pointer flex items-center justify-center"
             aria-label={lang === 'ar' ? 'القائمة' : 'Toggle Menu'}
           >
             {mobileMenuOpen ? <X className="w-5 h-5" aria-hidden="true" /> : <Menu className="w-5 h-5" aria-hidden="true" />}
@@ -78,20 +73,18 @@ export const Header: React.FC = () => {
             type="button"
             data-path="home"
             onClick={() => handleNav('home')}
-            className="flex items-center gap-2 sm:gap-2.5 text-start cursor-pointer group min-h-[44px]"
+            className="flex items-center gap-1.5 sm:gap-2.5 text-start cursor-pointer group min-h-[44px]"
           >
-            <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform shrink-0 overflow-hidden p-1">
-              <img
-                src="/assets/aistudio/Remove_dog_keep_cat_bird_52af5c48_dde03bcb.png"
-                alt={lang === 'ar' ? 'شعار كوزي نيست' : 'CozyNest Logo'}
-                className="w-full h-full object-contain"
-              />
-            </div>
+            <BrandLogo
+              size="md"
+              lang={lang}
+              className="group-hover:scale-105 transition-transform max-[360px]:w-8 max-[360px]:h-8"
+            />
             <div className="leading-none">
-              <span className="font-serif-display font-bold text-base sm:text-xl text-primary tracking-tight block whitespace-nowrap">
+              <span className="font-serif-display font-bold text-[13px] min-[360px]:text-base sm:text-xl text-primary tracking-tight block whitespace-nowrap">
                 {lang === 'ar' ? 'كوزي نيست' : 'CozyNest'}
               </span>
-              <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-on-surface-variant hidden sm:block mt-0.5">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-on-surface-variant hidden sm:block mt-0.5">
                 {lang === 'ar' ? 'الأحساء · الهفوف' : 'Al Hofuf · Al Ahsa'}
               </span>
             </div>
@@ -101,7 +94,7 @@ export const Header: React.FC = () => {
         {/* Center: Navigation Links */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden lg:flex items-center gap-4 xl:gap-6 text-[13px] xl:text-sm font-medium"
+          className="hidden xl:flex items-center gap-4 text-[13px] font-medium"
         >
           {navItems.map((item) => {
             const isActive =
@@ -144,7 +137,7 @@ export const Header: React.FC = () => {
             type="button"
             onClick={toggleLanguage}
             aria-label={lang === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'}
-            className="flex items-center justify-center gap-1 min-h-[44px] min-w-[44px] px-2.5 sm:px-3 rounded-full bg-surface-container hover:bg-surface-container-high text-xs font-bold text-primary transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            className="flex items-center justify-center gap-1 min-h-[44px] min-w-[44px] px-2 min-[360px]:px-2.5 sm:px-3 rounded-full bg-surface-container hover:bg-surface-container-high text-xs font-bold text-primary transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
             <Globe className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{lang === 'ar' ? 'EN' : 'AR'}</span>
@@ -156,7 +149,7 @@ export const Header: React.FC = () => {
             onClick={() => handleNav('visit-booking')}
             aria-label={lang === 'ar' ? 'حجز زيارة المتجر' : 'Book Store Visit'}
             title={lang === 'ar' ? 'حجز زيارة المتجر' : 'Book Store Visit'}
-            className={`hidden sm:flex min-w-[44px] min-h-[44px] rounded-full transition-colors cursor-pointer items-center justify-center ${
+            className={`hidden min-[520px]:flex min-w-[44px] min-h-[44px] rounded-full transition-colors cursor-pointer items-center justify-center ${
               route === 'visit-booking'
                 ? 'bg-secondary-fixed/50 text-secondary'
                 : 'hover:bg-surface-container text-on-surface-variant hover:text-primary'
@@ -171,7 +164,7 @@ export const Header: React.FC = () => {
             onClick={() => handleNav('customer-care')}
             aria-label={lang === 'ar' ? 'بوابة العميل والرعاية' : 'Customer Care Portal'}
             title={lang === 'ar' ? 'بوابة العميل والرعاية' : 'Customer Care Portal'}
-            className={`min-w-[44px] min-h-[44px] rounded-full transition-colors cursor-pointer flex items-center justify-center ${
+            className={`hidden min-[520px]:flex min-w-[44px] min-h-[44px] rounded-full transition-colors cursor-pointer items-center justify-center ${
               route === 'customer-care'
                 ? 'bg-primary-fixed/60 text-primary'
                 : 'hover:bg-surface-container text-on-surface-variant hover:text-primary'
@@ -185,7 +178,7 @@ export const Header: React.FC = () => {
             data-path="wishlist"
             onClick={() => handleNav('wishlist')}
             aria-label={lang === 'ar' ? `المفضلة (${wishlist.length})` : `Wishlist (${wishlist.length})`}
-            className={`relative min-w-[44px] min-h-[44px] rounded-full transition-colors cursor-pointer flex items-center justify-center ${
+            className={`relative hidden min-[520px]:flex min-w-[44px] min-h-[44px] rounded-full transition-colors cursor-pointer items-center justify-center ${
               route === 'wishlist'
                 ? 'bg-secondary-fixed/50 text-secondary'
                 : 'hover:bg-surface-container text-on-surface-variant hover:text-secondary'
@@ -193,7 +186,7 @@ export const Header: React.FC = () => {
           >
             <Heart className="w-5 h-5" aria-hidden="true" />
             {wishlist.length > 0 && (
-              <span className="absolute top-1 end-1 min-w-[18px] h-[18px] px-1 bg-secondary text-on-secondary text-[10px] font-bold rounded-full flex items-center justify-center tabular-nums">
+              <span className="absolute top-1 end-1 min-w-[18px] h-[18px] px-1 bg-secondary text-on-secondary text-[11px] font-bold rounded-full flex items-center justify-center tabular-nums">
                 {wishlist.length}
               </span>
             )}
@@ -204,7 +197,7 @@ export const Header: React.FC = () => {
             data-path="cart"
             onClick={() => handleNav('cart')}
             aria-label={lang === 'ar' ? `سلة التسوق (${cartCount})` : `Shopping Cart (${cartCount})`}
-            className="relative flex items-center justify-center gap-1.5 min-h-[44px] px-3 sm:px-3.5 rounded-full bg-primary text-on-primary hover:bg-primary-container transition-colors cursor-pointer shrink-0"
+            className="relative flex items-center justify-center gap-1.5 min-h-[44px] px-2.5 min-[360px]:px-3 sm:px-3.5 rounded-full bg-primary text-on-primary hover:bg-primary-container transition-colors cursor-pointer shrink-0"
           >
             <ShoppingBag className="w-4 h-4" aria-hidden="true" />
             <span className="text-xs font-bold tabular-nums">{cartCount}</span>
@@ -216,7 +209,7 @@ export const Header: React.FC = () => {
       {mobileMenuOpen && (
         <div
           id="mobile-nav-drawer"
-          className="lg:hidden bg-surface-container-low border-t border-outline-variant/30 px-4 py-4 space-y-1.5 max-h-[calc(100vh-68px)] overflow-y-auto"
+          className="xl:hidden bg-surface-container-low border-t border-outline-variant/30 px-4 py-4 space-y-1.5 max-h-[calc(100vh-68px)] overflow-y-auto"
         >
           {navItems.map((item) => {
             const isActive =

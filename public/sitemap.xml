@@ -1,155 +1,155 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>/</loc>
+    <loc>https://cozynest.example/</loc>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>/birds</loc>
+    <loc>https://cozynest.example/birds</loc>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>/birds/scarlet-macaw</loc>
+    <loc>https://cozynest.example/birds/scarlet-macaw</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>/birds/blue-gold-macaw</loc>
+    <loc>https://cozynest.example/birds/blue-gold-macaw</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>/birds/congo-african-grey</loc>
+    <loc>https://cozynest.example/birds/congo-african-grey</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>/birds/timneh-african-grey</loc>
+    <loc>https://cozynest.example/birds/timneh-african-grey</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>/birds/sun-conure</loc>
+    <loc>https://cozynest.example/birds/sun-conure</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>/birds/green-cheek-conure</loc>
+    <loc>https://cozynest.example/birds/green-cheek-conure</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>/birds/lutino-cockatiel</loc>
+    <loc>https://cozynest.example/birds/lutino-cockatiel</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>/birds/whiteface-cockatiel</loc>
+    <loc>https://cozynest.example/birds/whiteface-cockatiel</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>/fish</loc>
+    <loc>https://cozynest.example/fish</loc>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>/fish/fancy-guppy</loc>
+    <loc>https://cozynest.example/fish/fancy-guppy</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>/fish/neon-tetra</loc>
+    <loc>https://cozynest.example/fish/neon-tetra</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>/fish/sunburst-platy</loc>
+    <loc>https://cozynest.example/fish/sunburst-platy</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>/fish/black-sailfin-molly</loc>
+    <loc>https://cozynest.example/fish/black-sailfin-molly</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>/fish/harlequin-rasbora</loc>
+    <loc>https://cozynest.example/fish/harlequin-rasbora</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>/fish/crown-tail-betta</loc>
+    <loc>https://cozynest.example/fish/crown-tail-betta</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>/tortoises</loc>
+    <loc>https://cozynest.example/tortoises</loc>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>/tortoises/hermanns-tortoise</loc>
+    <loc>https://cozynest.example/tortoises/hermanns-tortoise</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>/tortoises/african-sulcata-tortoise</loc>
+    <loc>https://cozynest.example/tortoises/african-sulcata-tortoise</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>/food-nutrition</loc>
+    <loc>https://cozynest.example/food-nutrition</loc>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>/accessories</loc>
+    <loc>https://cozynest.example/accessories</loc>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>/pet-care</loc>
+    <loc>https://cozynest.example/pet-care</loc>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>/shop</loc>
+    <loc>https://cozynest.example/shop</loc>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>/products/brass-dome-aviary-cage</loc>
+    <loc>https://cozynest.example/products/brass-dome-aviary-cage</loc>
     <priority>0.75</priority>
   </url>
   <url>
-    <loc>/products/tropican-organic-pellets</loc>
+    <loc>https://cozynest.example/products/tropican-organic-pellets</loc>
     <priority>0.75</priority>
   </url>
   <url>
-    <loc>/products/natural-java-wood-perch</loc>
+    <loc>https://cozynest.example/products/natural-java-wood-perch</loc>
     <priority>0.75</priority>
   </url>
   <url>
-    <loc>/products/rainbow-foraging-toy</loc>
+    <loc>https://cozynest.example/products/rainbow-foraging-toy</loc>
     <priority>0.75</priority>
   </url>
   <url>
-    <loc>/products/avian-feather-mist-spray</loc>
+    <loc>https://cozynest.example/products/avian-feather-mist-spray</loc>
     <priority>0.75</priority>
   </url>
   <url>
-    <loc>/products/sun-ripened-millet-nut-mix</loc>
+    <loc>https://cozynest.example/products/sun-ripened-millet-nut-mix</loc>
     <priority>0.75</priority>
   </url>
   <url>
-    <loc>/products/panoramic-travel-carrier</loc>
+    <loc>https://cozynest.example/products/panoramic-travel-carrier</loc>
     <priority>0.75</priority>
   </url>
   <url>
-    <loc>/products/bamboo-sisal-swing</loc>
+    <loc>https://cozynest.example/products/bamboo-sisal-swing</loc>
     <priority>0.75</priority>
   </url>
   <url>
-    <loc>/products/calcium-mineral-block</loc>
+    <loc>https://cozynest.example/products/calcium-mineral-block</loc>
     <priority>0.75</priority>
   </url>
   <url>
-    <loc>/products/deep-teal-ceramic-bowl-set</loc>
+    <loc>https://cozynest.example/products/deep-teal-ceramic-bowl-set</loc>
     <priority>0.75</priority>
   </url>
   <url>
-    <loc>/about</loc>
+    <loc>https://cozynest.example/about</loc>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>/contact</loc>
+    <loc>https://cozynest.example/contact</loc>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>/visit-booking</loc>
+    <loc>https://cozynest.example/visit-booking</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>/vet-clinics</loc>
+    <loc>https://cozynest.example/vet-clinics</loc>
     <priority>0.8</priority>
   </url>
 </urlset>

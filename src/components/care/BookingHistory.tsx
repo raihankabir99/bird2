@@ -1,7 +1,18 @@
 import React, { useState } from 'react';
 import { Calendar, Clock, FileText, RefreshCw, Users, X, XCircle } from 'lucide-react';
 import { AppointmentStatus, StoreAppointment } from '../../types';
-import { STORE_VISIT_PURPOSES, STORE_VISIT_SLOTS, TODAY_ISO } from '../../data/careDemoData';
+import { STORE_VISIT_PURPOSES, TODAY_ISO } from '../../data/careDemoData';
+import {
+  addDaysISO,
+  getFirstBookableDate,
+  getVisitDateIssue,
+  getVisitSlotsForDate,
+  isSlotInPastToday,
+  STORE_INFO,
+  VISIT_ISSUE_MESSAGES,
+} from '../../data/storeInfo';
+import { formatDisplayDate } from '../../utils/datetime';
+import { useEscapeKey } from '../../utils/useEscapeKey';
 import { useStore } from '../../context/StoreContext';
 import { useCare } from '../../context/CareContext';
 
@@ -35,9 +46,13 @@ export const BookingHistory: React.FC<BookingHistoryProps> = ({ appointments }) 
   const { updateAppointmentStatus, rescheduleAppointment, isSlotTaken } = useCare();
   const [filterTab, setFilterTab] = useState<'upcoming' | 'previous'>('upcoming');
   const [rescheduleTarget, setRescheduleTarget] = useState<StoreAppointment | null>(null);
-  const [newDate, setNewDate] = useState(TODAY_ISO);
-  const [newSlot, setNewSlot] = useState(STORE_VISIT_SLOTS[0]);
+  const [newDate, setNewDate] = useState(getFirstBookableDate());
+  const [newSlot, setNewSlot] = useState('');
+  const [rescheduleError, setRescheduleError] = useState<string | null>(null);
   const [detailTarget, setDetailTarget] = useState<StoreAppointment | null>(null);
+
+  useEscapeKey(Boolean(rescheduleTarget), () => setRescheduleTarget(null));
+  useEscapeKey(Boolean(detailTarget), () => setDetailTarget(null));
 
   const upcoming = appointments.filter(
     (a) => a.date >= TODAY_ISO && a.status !== 'Completed' && a.status !== 'Cancelled'
@@ -49,18 +64,60 @@ export const BookingHistory: React.FC<BookingHistoryProps> = ({ appointments }) 
   const list = filterTab === 'upcoming' ? upcoming : previous;
 
   const openReschedule = (apt: StoreAppointment) => {
+    const preferredDate = !getVisitDateIssue(apt.date) ? apt.date : getFirstBookableDate();
+    const slots = getVisitSlotsForDate(preferredDate);
     setRescheduleTarget(apt);
-    setNewDate(apt.date >= TODAY_ISO ? apt.date : TODAY_ISO);
-    setNewSlot(apt.timeSlot);
+    setRescheduleError(null);
+    setNewDate(preferredDate);
+    setNewSlot(
+      slots.includes(apt.timeSlot)
+        ? apt.timeSlot
+        : slots.find(
+            (slot) => !isSlotTaken(preferredDate, slot, apt.id) && !isSlotInPastToday(preferredDate, slot)
+          ) ?? ''
+    );
+  };
+
+  const handleRescheduleDateChange = (nextDate: string) => {
+    setNewDate(nextDate);
+    setRescheduleError(null);
+    const slots = getVisitSlotsForDate(nextDate);
+    if (!slots.includes(newSlot)) {
+      setNewSlot(
+        slots.find(
+          (slot) =>
+            !isSlotTaken(nextDate, slot, rescheduleTarget?.id) && !isSlotInPastToday(nextDate, slot)
+        ) ?? ''
+      );
+    }
   };
 
   const handleConfirmReschedule = (e: React.FormEvent) => {
     e.preventDefault();
     if (!rescheduleTarget) return;
+    if (!newSlot) {
+      setRescheduleError(
+        lang === 'ar' ? 'يرجى اختيار وقت متاح.' : 'Please choose an available time slot.'
+      );
+      return;
+    }
     if (rescheduleAppointment(rescheduleTarget.id, newDate, newSlot)) {
       setRescheduleTarget(null);
+      setRescheduleError(null);
     }
   };
+
+  const handleCancelVisit = (apt: StoreAppointment) => {
+    const confirmed = window.confirm(
+      lang === 'ar'
+        ? `هل ترغب في إلغاء طلب زيارة المتجر ${apt.reference}؟ سيتم تحرير الوقت المحجوز.`
+        : `Cancel store visit request ${apt.reference}? This releases the reserved time slot.`
+    );
+    if (confirmed) updateAppointmentStatus(apt.id, 'Cancelled');
+  };
+
+  const rescheduleSlots = getVisitSlotsForDate(newDate);
+  const rescheduleDateIssue = getVisitDateIssue(newDate);
 
   return (
     <div className="space-y-5">
@@ -92,7 +149,7 @@ export const BookingHistory: React.FC<BookingHistoryProps> = ({ appointments }) 
       </div>
 
       {list.length === 0 ? (
-        <div className="bg-surface-container-low rounded-3xl p-8 text-center border border-outline-variant/25 space-y-2">
+        <div className="bg-surface-container-low rounded-3xl p-6 sm:p-8 text-center border border-outline-variant/25 space-y-2">
           <Calendar className="w-8 h-8 text-primary/40 mx-auto" />
           <p className="font-serif-display text-lg font-bold text-primary">
             {filterTab === 'upcoming'
@@ -143,7 +200,7 @@ export const BookingHistory: React.FC<BookingHistoryProps> = ({ appointments }) 
               <div className="grid grid-cols-2 gap-2 text-xs text-on-surface-variant tabular-nums">
                 <div className="flex items-center gap-1.5">
                   <Calendar className="w-3.5 h-3.5 text-secondary shrink-0" />
-                  <span>{apt.date}</span>
+                  <span>{formatDisplayDate(apt.date, lang)}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <Clock className="w-3.5 h-3.5 text-secondary shrink-0" />
@@ -187,7 +244,7 @@ export const BookingHistory: React.FC<BookingHistoryProps> = ({ appointments }) 
 
                     <button
                       type="button"
-                      onClick={() => updateAppointmentStatus(apt.id, 'Cancelled')}
+                      onClick={() => handleCancelVisit(apt)}
                       className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-error-container/40 hover:bg-error-container/70 text-error text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                     >
                       <XCircle className="w-3.5 h-3.5" />
@@ -238,10 +295,10 @@ export const BookingHistory: React.FC<BookingHistoryProps> = ({ appointments }) 
                 <span className="text-on-surface-variant">{lang === 'ar' ? 'الاسم' : 'Name'}</span>
                 <span className="font-bold text-primary">{detailTarget.customerName}</span>
               </div>
-              <div className="flex justify-between">
+              <div className="flex justify-between gap-3">
                 <span className="text-on-surface-variant">{lang === 'ar' ? 'التاريخ والوقت' : 'Date & Time'}</span>
-                <span className="font-bold text-primary tabular-nums">
-                  {detailTarget.date} · {detailTarget.timeSlot}
+                <span className="font-bold text-primary text-end tabular-nums">
+                  {formatDisplayDate(detailTarget.date, lang)} · {detailTarget.timeSlot}
                 </span>
               </div>
               <div className="flex justify-between">
@@ -292,8 +349,9 @@ export const BookingHistory: React.FC<BookingHistoryProps> = ({ appointments }) 
                 id="resched-date"
                 type="date"
                 min={TODAY_ISO}
+                max={addDaysISO(TODAY_ISO, STORE_INFO.bookingWindowDays)}
                 value={newDate}
-                onChange={(e) => setNewDate(e.target.value)}
+                onChange={(e) => handleRescheduleDateChange(e.target.value)}
                 className="w-full px-4 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/40 text-sm"
               />
             </div>
@@ -301,33 +359,60 @@ export const BookingHistory: React.FC<BookingHistoryProps> = ({ appointments }) 
               <span className="text-xs font-bold text-primary block">
                 {lang === 'ar' ? 'الوقت المتاح' : 'Available Time Slot'}
               </span>
-              <div className="grid grid-cols-3 gap-2">
-                {STORE_VISIT_SLOTS.map((slot) => {
-                  const taken = isSlotTaken(newDate, slot, rescheduleTarget.id);
-                  const active = newSlot === slot;
-                  return (
-                    <button
-                      key={slot}
-                      type="button"
-                      disabled={taken}
-                      onClick={() => setNewSlot(slot)}
-                      className={`min-h-[40px] px-2 py-2 rounded-xl text-xs font-bold border tabular-nums transition-colors ${
-                        taken
-                          ? 'bg-surface-container text-on-surface-variant/40 border-outline-variant/20 cursor-not-allowed line-through'
-                          : active
-                          ? 'bg-primary text-on-primary border-primary cursor-pointer'
-                          : 'bg-surface-container-low text-primary border-outline-variant/40 hover:border-primary cursor-pointer'
-                      }`}
-                    >
-                      {slot}
-                    </button>
-                  );
-                })}
-              </div>
+              {rescheduleSlots.length === 0 ? (
+                <p className="text-xs text-tertiary bg-tertiary-fixed/30 rounded-xl px-3 py-2.5 leading-relaxed">
+                  {rescheduleDateIssue === 'store-closed'
+                    ? lang === 'ar'
+                      ? 'المتجر مغلق في هذا اليوم. يرجى اختيار تاريخ آخر.'
+                      : 'The store is closed on this day. Please choose another date.'
+                    : lang === 'ar'
+                    ? 'لا توجد أوقات ضمن ساعات العمل في هذا اليوم.'
+                    : 'No visit times fall inside opening hours for this day.'}
+                </p>
+              ) : (
+                <div className="grid grid-cols-3 gap-2">
+                  {rescheduleSlots.map((slot) => {
+                    const taken = isSlotTaken(newDate, slot, rescheduleTarget.id);
+                    const passed = isSlotInPastToday(newDate, slot);
+                    const disabled = taken || passed;
+                    const active = newSlot === slot && !disabled;
+                    return (
+                      <button
+                        key={slot}
+                        type="button"
+                        disabled={disabled}
+                        aria-pressed={active}
+                        onClick={() => {
+                          setNewSlot(slot);
+                          setRescheduleError(null);
+                        }}
+                        className={`min-h-[40px] px-2 py-2 rounded-xl text-xs font-bold border tabular-nums transition-colors ${
+                          disabled
+                            ? 'bg-surface-container text-on-surface-variant/40 border-outline-variant/20 cursor-not-allowed line-through'
+                            : active
+                            ? 'bg-primary text-on-primary border-primary cursor-pointer'
+                            : 'bg-surface-container-low text-primary border-outline-variant/40 hover:border-primary cursor-pointer'
+                        }`}
+                      >
+                        {slot}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+              {rescheduleDateIssue && rescheduleDateIssue !== 'store-closed' && (
+                <p className="text-xs text-error">{VISIT_ISSUE_MESSAGES[rescheduleDateIssue][lang]}</p>
+              )}
+              {rescheduleError && (
+                <p role="alert" className="text-xs font-semibold text-error">
+                  {rescheduleError}
+                </p>
+              )}
             </div>
             <button
               type="submit"
-              className="w-full bg-secondary hover:bg-secondary-container text-on-secondary font-bold py-3 rounded-full text-sm cursor-pointer"
+              disabled={!newSlot || Boolean(rescheduleDateIssue)}
+              className="w-full bg-secondary hover:bg-secondary-container text-on-secondary font-bold py-3 rounded-full text-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {lang === 'ar' ? 'تأكيد طلب التعديل' : 'Confirm Reschedule Request'}
             </button>

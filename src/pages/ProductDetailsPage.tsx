@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import {
   Check,
   Heart,
-  MessageCircle,
   MessageSquare,
   Minus,
   Plus,
@@ -12,6 +11,7 @@ import {
   Star,
   Truck,
 } from 'lucide-react';
+import { WhatsAppIcon } from '../components/WhatsAppIcon';
 import { useStore } from '../context/StoreContext';
 import { useCare } from '../context/CareContext';
 import { PRODUCTS_CATALOG, buildWhatsAppUrl, formatSar } from '../data/catalog';
@@ -68,7 +68,7 @@ export const ProductDetailsPage: React.FC = () => {
   const related = PRODUCTS_CATALOG.filter((p) => p.id !== product.id).slice(0, 4);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 pb-28 space-y-16">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-12 pb-28 space-y-10">
       {/* Breadcrumb */}
       <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs font-medium text-on-surface-variant">
         <button
@@ -93,7 +93,7 @@ export const ProductDetailsPage: React.FC = () => {
       {/* Product Showcase Split */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
         <div className="lg:col-span-6">
-          <div className="rounded-[32px] overflow-hidden aspect-[4/3.6] bg-surface-container-low border border-outline-variant/25 shadow-sm">
+          <div className="rounded-3xl sm:rounded-[32px] overflow-hidden aspect-[4/3.6] bg-surface-container-low border border-outline-variant/25 shadow-sm">
             <ResilientImage
               src={product.image}
               priority
@@ -114,7 +114,7 @@ export const ProductDetailsPage: React.FC = () => {
               </span>
             </div>
 
-            <h1 className="font-serif-display text-3xl sm:text-4xl font-bold text-primary leading-tight">
+            <h1 className="font-serif-display text-2xl sm:text-3xl lg:text-4xl font-bold text-primary leading-tight">
               {product.name[lang]}
             </h1>
 
@@ -243,8 +243,8 @@ export const ProductDetailsPage: React.FC = () => {
             rel="noopener noreferrer"
             className="w-full bg-surface-container hover:bg-surface-container-high text-primary font-bold py-3 px-6 rounded-full flex items-center justify-center gap-2 text-xs transition-colors"
           >
-            <MessageCircle className="w-4 h-4 text-secondary" />
-            <span>{lang === 'ar' ? 'اطلب مباشرة عبر واتساب الهفوف' : 'Order Quickly via WhatsApp'}</span>
+            <WhatsAppIcon className="w-4 h-4 text-secondary" />
+            <span>{lang === 'ar' ? 'اطلب عبر واتساب' : 'Order via WhatsApp'}</span>
           </a>
 
           {/* 3 Feature Tiles */}
@@ -284,7 +284,7 @@ export const ProductDetailsPage: React.FC = () => {
       </div>
 
       {/* Specifications / Care / Delivery Tabs */}
-      <section className="bg-surface-container-low rounded-[32px] p-6 sm:p-10 border border-outline-variant/25 space-y-6">
+      <section className="bg-surface-container-low rounded-3xl sm:rounded-[32px] p-6 sm:p-10 border border-outline-variant/25 space-y-6">
         <div className="flex flex-wrap items-center gap-2 border-b border-outline-variant/25 pb-4">
           {(
             [
@@ -345,7 +345,7 @@ export const ProductDetailsPage: React.FC = () => {
 
       {/* Customer Reviews & Product Q&A (Moderated Demo Feed) */}
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div className="bg-surface-container-lowest rounded-[32px] p-6 sm:p-8 border border-outline-variant/25 space-y-5">
+        <div className="bg-surface-container-lowest rounded-3xl sm:rounded-[32px] p-6 sm:p-8 border border-outline-variant/25 space-y-5">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-serif-display text-2xl font-bold text-primary">
               {lang === 'ar' ? 'تقييمات المنتج (تجريبي)' : 'Customer Reviews (Demo)'}
@@ -447,7 +447,7 @@ export const ProductDetailsPage: React.FC = () => {
           </form>
         </div>
 
-        <div className="bg-surface-container-lowest rounded-[32px] p-6 sm:p-8 border border-outline-variant/25 space-y-5">
+        <div className="bg-surface-container-lowest rounded-3xl sm:rounded-[32px] p-6 sm:p-8 border border-outline-variant/25 space-y-5">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-serif-display text-2xl font-bold text-primary inline-flex items-center gap-2">
               <MessageSquare className="w-5 h-5 text-secondary" />
@@ -502,7 +502,7 @@ export const ProductDetailsPage: React.FC = () => {
       {/* Related Products */}
       <section className="space-y-6">
         <h2 className="font-serif-display text-2xl sm:text-3xl font-bold text-primary">
-          {lang === 'ar' ? 'مستلزمات متكاملة أخرى' : 'Complete Your Companion Setup'}
+          {lang === 'ar' ? 'أكمل تجهيزك' : 'Complete Your Setup'}
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {related.map((item) => (
@@ -521,7 +521,7 @@ export const ProductDetailsPage: React.FC = () => {
               </div>
               <div className="p-4">
                 <p className="text-[11px] text-on-surface-variant">{item.categoryLabel[lang]}</p>
-                <h3 className="font-serif-display font-bold text-primary mt-0.5 line-clamp-1">
+                <h3 className="font-serif-display font-bold text-primary mt-0.5 line-clamp-2">
                   {item.name[lang]}
                 </h3>
                 <div className="mt-1.5">
@@ -541,7 +541,7 @@ export const ProductDetailsPage: React.FC = () => {
       <div className="fixed bottom-0 inset-x-0 z-40 bg-surface-container-lowest/95 backdrop-blur-md border-t border-outline-variant/30 py-3 px-4">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
           <div className="min-w-0">
-            <p className="font-serif-display font-bold text-sm sm:text-base text-primary truncate">
+            <p className="font-serif-display font-bold text-sm sm:text-base text-primary leading-tight line-clamp-2">
               {product.name[lang]}
             </p>
             <div className="mt-0.5">

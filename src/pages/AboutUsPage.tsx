@@ -8,14 +8,14 @@ export const AboutUsPage: React.FC = () => {
   const { lang, navigate } = useStore();
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 space-y-20">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-16 space-y-12">
       {/* Split Hero */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
         <div className="lg:col-span-6 space-y-6">
           <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-secondary">
             {lang === 'ar' ? 'قصتنا في قلب الأحساء' : 'Our Heritage in Al Ahsa'}
           </span>
-          <h1 className="font-serif-display text-4xl sm:text-5xl font-bold text-primary leading-tight text-balance">
+          <h1 className="font-serif-display text-3xl sm:text-4xl lg:text-5xl font-bold text-primary leading-tight text-balance">
             {lang === 'ar'
               ? 'بوتيك متخصص لرفاهية الطيور، أسماك الزينة، والسلاحف البرية'
               : 'Gentle Specialist Care for Birds, Fish & Tortoises in Al Hofuf'}
@@ -29,7 +29,7 @@ export const AboutUsPage: React.FC = () => {
           <div className="grid grid-cols-2 gap-4 pt-2">
             <div className="bg-surface-container-low rounded-2xl p-5 border border-outline-variant/25">
               <p className="font-serif-display text-2xl sm:text-3xl font-bold text-primary">
-                {lang === 'ar' ? '3 فئات' : '3 Worlds'}
+                {lang === 'ar' ? '3 تخصصات' : '3 Specialties'}
               </p>
               <p className="text-xs text-on-surface-variant mt-1">
                 {lang === 'ar' ? 'طيور · أسماك صغيرة · سلاحف' : 'Birds · Small Fish · Tortoises'}
@@ -75,12 +75,12 @@ export const AboutUsPage: React.FC = () => {
       </section>
 
       {/* Ethical Sourcing & Nutritional Balance Donut Chart */}
-      <section className="bg-surface-container-low rounded-[32px] p-8 sm:p-12 border border-outline-variant/25 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <section className="bg-surface-container-low rounded-3xl sm:rounded-[32px] p-6 sm:p-12 border border-outline-variant/25 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
         <div className="lg:col-span-7 space-y-5">
           <span className="text-xs font-bold uppercase tracking-[0.18em] text-secondary">
             {lang === 'ar' ? 'فلسفة التغذية والرعاية' : 'Scientific Avian Nutrition'}
           </span>
-          <h2 className="font-serif-display text-3xl sm:text-4xl font-bold text-primary">
+          <h2 className="font-serif-display text-2xl sm:text-3xl lg:text-4xl font-bold text-primary">
             {lang === 'ar'
               ? 'معادلة التغذية اليومية 50 / 30 / 20 لصحة الريش والمناعة'
               : 'Our 50 / 30 / 20 Daily Avian Nutrition Philosophy'}
@@ -178,10 +178,10 @@ export const AboutUsPage: React.FC = () => {
           <span className="text-xs font-bold uppercase tracking-[0.2em] text-secondary">
             {lang === 'ar' ? 'معاييرنا ومبادئنا' : 'OUR STANDARDS'}
           </span>
-          <h2 className="font-serif-display text-3xl sm:text-4xl lg:text-5xl font-bold text-primary">
+          <h2 className="font-serif-display text-2xl sm:text-3xl lg:text-4xl lg:text-5xl font-bold text-primary">
             {lang === 'ar'
               ? 'معايير علمية لصحة ورفاهية رفيقك مدى الحياة'
-              : 'Crafted for Companion Longevity'}
+              : 'Scientific Standards, Built for Longevity'}
           </h2>
         </div>
 
@@ -219,7 +219,7 @@ export const AboutUsPage: React.FC = () => {
             return (
               <div
                 key={card.enTitle}
-                className="bg-surface-container-low rounded-[28px] sm:rounded-[32px] p-8 sm:p-9 border border-outline-variant/20 shadow-xs flex flex-col justify-start"
+                className="bg-surface-container-low rounded-[28px] sm:rounded-[32px] p-6 sm:p-9 border border-outline-variant/20 shadow-xs flex flex-col justify-start"
               >
                 <div className="w-12 h-12 rounded-2xl bg-primary text-on-primary flex items-center justify-center mb-6 shadow-xs">
                   <Icon className="w-6 h-6 text-white" />
@@ -237,21 +237,21 @@ export const AboutUsPage: React.FC = () => {
       </section>
 
       {/* Visit Us in Al Ahsa CTA Card */}
-      <section className="bg-primary text-on-primary rounded-[32px] p-8 sm:p-12 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+      <section className="bg-primary text-on-primary rounded-3xl sm:rounded-[32px] p-6 sm:p-12 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
         <div className="space-y-3 max-w-2xl">
           <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-tertiary-fixed">
             <Feather className="w-4 h-4" />
             <span>{lang === 'ar' ? 'زورونا في الأحساء' : 'Visit Us in Al Ahsa'}</span>
           </div>
-          <h2 className="font-serif-display text-3xl sm:text-4xl font-bold">
+          <h2 className="font-serif-display text-2xl sm:text-3xl lg:text-4xl font-bold">
             {lang === 'ar'
               ? 'تفضل بزيارة متجرنا في الهفوف'
-              : 'Visit Our Sunlit Al Hofuf Sanctuary'}
+              : 'Visit Our Al Hofuf Boutique'}
           </h2>
           <p className="text-sm sm:text-base text-primary-fixed-dim leading-relaxed">
             {lang === 'ar'
               ? 'استكشف تشكيلة الطيور وأسماك الزينة والسلاحف البرية، أو تواصل معنا لتحديد موعد زيارة على طريق الملك عبدالله.'
-              : 'Browse our Birds, Small Aquarium Fish, and Tortoises or schedule an afternoon visit on King Abdullah Road.'}
+              : 'Browse our birds, small aquarium fish, and tortoises, or message us to arrange a visit on King Abdullah Road.'}
           </p>
         </div>
 

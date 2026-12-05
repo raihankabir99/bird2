@@ -1,13 +1,15 @@
 import React from 'react';
-import { MessageCircle, ShieldCheck } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { buildWhatsAppUrl } from '../data/catalog';
+import { BrandLogo } from './BrandLogo';
+import { WhatsAppIcon } from './WhatsAppIcon';
 
 export const Footer: React.FC = () => {
   const { lang, navigate } = useStore();
 
   return (
-    <footer className="bg-primary text-on-primary pt-16 pb-8 overflow-hidden">
+    <footer className="bg-primary text-on-primary pt-12 sm:pt-16 pb-8 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 pb-12">
           {/* Brand Column (CozyNest · Al Hofuf Sanctuary identity) */}
@@ -18,13 +20,12 @@ export const Footer: React.FC = () => {
               onClick={() => navigate('home')}
               className="flex items-center gap-3 text-start cursor-pointer group"
             >
-              <div className="w-11 h-11 rounded-full bg-[#002826] border border-tertiary-fixed/35 flex items-center justify-center shadow-xs overflow-hidden p-1 shrink-0 group-hover:scale-105 transition-transform">
-                <img
-                  src="/assets/aistudio/Remove_dog_keep_cat_bird_52af5c48_dde03bcb.png"
-                  alt={lang === 'ar' ? 'شعار كوزي نيست' : 'CozyNest Logo'}
-                  className="w-full h-full object-contain"
-                />
-              </div>
+              <BrandLogo
+                size="lg"
+                tone="deep"
+                lang={lang}
+                className="shadow-xs group-hover:scale-105 transition-transform"
+              />
               <div>
                 <div className="font-serif-display font-bold text-2xl tracking-tight text-on-primary">
                   {lang === 'ar' ? 'كوزي نيست' : 'CozyNest'}
@@ -47,7 +48,7 @@ export const Footer: React.FC = () => {
             <h2 className="text-sm font-bold text-on-primary">
               {lang === 'ar' ? 'الأقسام' : 'Categories'}
             </h2>
-            <ul className="space-y-2 text-xs sm:text-sm text-primary-fixed-dim/80">
+            <ul className="space-y-2 text-xs sm:text-sm text-primary-fixed-dim/90">
               <li>
                 <button
                   type="button"
@@ -110,7 +111,7 @@ export const Footer: React.FC = () => {
             <h2 className="text-sm font-bold text-on-primary">
               {lang === 'ar' ? 'الرعاية والبوتيك' : 'Boutique & Care'}
             </h2>
-            <ul className="space-y-2 text-xs sm:text-sm text-primary-fixed-dim/80">
+            <ul className="space-y-2 text-xs sm:text-sm text-primary-fixed-dim/90">
               <li>
                 <button
                   type="button"
@@ -197,7 +198,7 @@ export const Footer: React.FC = () => {
             <h2 className="text-sm font-bold text-on-primary">
               {lang === 'ar' ? 'سياسات الرعاية والاستفسار' : 'Store Policies & Inquiry'}
             </h2>
-            <div className="bg-[#002826] border border-on-primary/15 rounded-2xl p-4 space-y-2.5 text-xs text-primary-fixed-dim/90 leading-relaxed">
+            <div className="bg-primary-deep border border-on-primary/15 rounded-2xl p-4 space-y-2.5 text-xs text-primary-fixed-dim/90 leading-relaxed">
               <div className="flex items-start gap-2">
                 <ShieldCheck className="w-4 h-4 text-tertiary-fixed shrink-0 mt-0.5" />
                 <span>
@@ -206,10 +207,15 @@ export const Footer: React.FC = () => {
                     : 'Live birds, fish, and tortoises are confirmed on inquiry for Al Hofuf pickup—never parcel-posted.'}
                 </span>
               </div>
-              <p className="text-[11px] text-primary-fixed-dim/75">
+              <p className="text-[11px] text-primary-fixed-dim/85">
                 {lang === 'ar'
                   ? 'التوصيل داخل الأحساء متاح للمستلزمات والأغذية (مجاني للطلبات فوق 250 ر.س).'
                   : 'Local Al Ahsa courier applies to physical supplies & nutrition (free over 250 SAR).'}
+              </p>
+              <p className="text-[11px] text-tertiary-fixed/85">
+                {lang === 'ar'
+                  ? 'رقم واتساب وروابط التواصل التجريبية بانتظار تأكيد المالك.'
+                  : 'WhatsApp contact uses a demo number pending owner confirmation.'}
               </p>
               <a
                 href={buildWhatsAppUrl(
@@ -219,7 +225,7 @@ export const Footer: React.FC = () => {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 text-tertiary-fixed hover:underline font-bold pt-1"
               >
-                <MessageCircle className="w-3.5 h-3.5" />
+                <WhatsAppIcon className="w-3.5 h-3.5" />
                 <span>{lang === 'ar' ? 'استفسار مباشر عبر واتساب' : 'Direct WhatsApp Inquiry'}</span>
               </a>
             </div>
@@ -227,14 +233,14 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Divider */}
-        <div className="border-t border-on-primary/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-primary-fixed-dim/75">
+        <div className="border-t border-on-primary/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-primary-fixed-dim/85">
           <p>
             {lang === 'ar'
               ? '© 2025 كوزي نيست (CozyNest) — الهفوف، الأحساء، المملكة العربية السعودية.'
               : '© 2025 CozyNest (كوزي نيست) — Al Hofuf, Al Ahsa, Saudi Arabia.'}
           </p>
 
-          <p className="text-[11px] text-primary-fixed-dim/70">
+          <p className="text-[11px] text-primary-fixed-dim/85">
             {lang === 'ar'
               ? 'الطيور · أسماك الزينة الصغيرة · السلاحف البرية'
               : 'Birds · Small Aquarium Fish · Terrestrial Tortoises'}

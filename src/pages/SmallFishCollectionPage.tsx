@@ -21,15 +21,15 @@ export const SmallFishCollectionPage: React.FC = () => {
   });
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-10">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-14 space-y-8">
       {/* Header Banner */}
-      <div className="bg-surface-container-low rounded-[32px] p-8 sm:p-12 border border-outline-variant/25 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <div className="bg-surface-container-low rounded-3xl sm:rounded-[32px] p-6 sm:p-12 border border-outline-variant/25 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <div className="lg:col-span-8 space-y-4">
           <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-secondary">
             <Waves className="w-4 h-4 text-secondary" />
             <span>{lang === 'ar' ? 'أسماك الزينة الصغيرة' : 'Small Ornamental Fish Sanctuary'}</span>
           </span>
-          <h1 className="font-serif-display text-3xl sm:text-4xl lg:text-5xl font-bold text-primary leading-tight">
+          <h1 className="font-serif-display text-2xl sm:text-3xl lg:text-4xl lg:text-5xl font-bold text-primary leading-tight">
             {lang === 'ar' ? 'عالم الأسماك الاستوائية وأحواض النانو' : 'Freshwater Aquatics & Nano Communities'}
           </h1>
           <p className="text-sm sm:text-base text-on-surface-variant leading-relaxed max-w-2xl">
@@ -108,7 +108,7 @@ export const SmallFishCollectionPage: React.FC = () => {
 
       {/* Fish Grid or Empty Reset */}
       {filteredFish.length === 0 ? (
-        <div className="bg-surface-container-low rounded-3xl p-12 text-center space-y-4">
+        <div className="bg-surface-container-low rounded-3xl p-8 sm:p-12 text-center space-y-4">
           <p className="font-serif-display text-2xl font-bold text-primary">
             {lang === 'ar' ? 'لا توجد أسماك تطابق التصفية المختارة' : 'No fish species match these active filters'}
           </p>
@@ -131,7 +131,7 @@ export const SmallFishCollectionPage: React.FC = () => {
             return (
               <div
                 key={fish.id}
-                className="bg-surface-container-lowest rounded-[32px] overflow-hidden border border-outline-variant/30 shadow-xs flex flex-col group hover:shadow-md transition-all"
+                className="bg-surface-container-lowest rounded-3xl sm:rounded-[32px] overflow-hidden border border-outline-variant/30 shadow-xs flex flex-col group hover:shadow-md transition-all"
               >
                 <div className="relative aspect-[4/3] bg-surface-container overflow-hidden">
                   <button
@@ -165,7 +165,7 @@ export const SmallFishCollectionPage: React.FC = () => {
                     <span>{fish.waterTemp[lang]}</span>
                   </div>
                   {isSolitary && (
-                    <span className="absolute top-4 start-4 bg-secondary/95 text-on-secondary text-[10px] font-bold px-2.5 py-1 rounded-full">
+                    <span className="absolute top-4 start-4 bg-secondary/95 text-on-secondary text-[11px] font-bold px-2.5 py-1 rounded-full">
                       {lang === 'ar' ? 'حوض منفرد' : 'Solitary Tank'}
                     </span>
                   )}
@@ -179,7 +179,7 @@ export const SmallFishCollectionPage: React.FC = () => {
                     <h2 className="font-serif-display text-xl font-bold text-primary">
                       {fish.name[lang]}
                     </h2>
-                    <p className="text-xs text-on-surface-variant line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-on-surface-variant line-clamp-3 leading-relaxed">
                       {fish.shortDesc[lang]}
                     </p>
                   </div>

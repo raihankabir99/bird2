@@ -17,15 +17,15 @@ export const TortoiseCollectionPage: React.FC = () => {
   });
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-10">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-14 space-y-8">
       {/* Header Banner */}
-      <div className="bg-surface-container-low rounded-[32px] p-8 sm:p-12 border border-outline-variant/25 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <div className="bg-surface-container-low rounded-3xl sm:rounded-[32px] p-6 sm:p-12 border border-outline-variant/25 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <div className="lg:col-span-8 space-y-4">
           <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-secondary">
             <Sun className="w-4 h-4 text-tertiary-fixed-dim" />
             <span>{lang === 'ar' ? 'محمية السلاحف البرية' : 'Specialist Tortoise Sanctuary'}</span>
           </span>
-          <h1 className="font-serif-display text-3xl sm:text-4xl lg:text-5xl font-bold text-primary leading-tight">
+          <h1 className="font-serif-display text-2xl sm:text-3xl lg:text-4xl lg:text-5xl font-bold text-primary leading-tight">
             {lang === 'ar' ? 'السلاحف البرية ومهد الرعاية المتخصصة' : 'Terrestrial Tortoises & Specialist Care Guides'}
           </h1>
           <p className="text-sm sm:text-base text-on-surface-variant leading-relaxed max-w-2xl">
@@ -83,7 +83,7 @@ export const TortoiseCollectionPage: React.FC = () => {
           return (
             <div
               key={tortoise.id}
-              className="bg-surface-container-lowest rounded-[32px] overflow-hidden border border-outline-variant/30 shadow-xs flex flex-col sm:flex-row group hover:shadow-md transition-all"
+              className="bg-surface-container-lowest rounded-3xl sm:rounded-[32px] overflow-hidden border border-outline-variant/30 shadow-xs flex flex-col sm:flex-row group hover:shadow-md transition-all"
             >
               <div className="relative sm:w-1/2 aspect-[4/3] sm:aspect-auto bg-surface-container overflow-hidden">
                 <button

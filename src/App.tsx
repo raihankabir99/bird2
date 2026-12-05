@@ -1,10 +1,11 @@
 import React, { Suspense, lazy } from 'react';
-import { CheckCircle2, MessageCircle } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import { StoreProvider, useStore } from './context/StoreContext';
 import { CareProvider } from './context/CareContext';
 import { buildWhatsAppUrl } from './data/catalog';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
+import { WhatsAppIcon } from './components/WhatsAppIcon';
 import { HomePage } from './pages/HomePage';
 
 const QuickViewModal = lazy(() =>
@@ -12,6 +13,9 @@ const QuickViewModal = lazy(() =>
 );
 const SearchModal = lazy(() =>
   import('./components/SearchModal').then((m) => ({ default: m.SearchModal }))
+);
+const NotFoundPage = lazy(() =>
+  import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage }))
 );
 const BirdsCollectionPage = lazy(() =>
   import('./pages/BirdsCollectionPage').then((m) => ({ default: m.BirdsCollectionPage }))
@@ -78,7 +82,7 @@ const RouteLoadingFallback: React.FC = () => (
     className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-6 animate-pulse"
   >
     <div className="h-8 w-48 rounded-full bg-surface-container" />
-    <div className="h-64 rounded-[32px] bg-surface-container-low border border-outline-variant/20" />
+    <div className="h-64 rounded-3xl sm:rounded-[32px] bg-surface-container-low border border-outline-variant/20" />
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
       <div className="h-64 rounded-3xl bg-surface-container-low" />
       <div className="h-64 rounded-3xl bg-surface-container-low" />
@@ -132,6 +136,8 @@ const AppShell: React.FC = () => {
         return <CustomerCarePortalPage />;
       case 'admin-dashboard':
         return <AdminDashboardPage />;
+      case 'not-found':
+        return <NotFoundPage />;
       default:
         return <HomePage />;
     }
@@ -154,7 +160,7 @@ const AppShell: React.FC = () => {
 
       <Footer />
 
-      {/* Floating WhatsApp Concierge Pill */}
+      {/* Floating WhatsApp Concierge — compact borderless circle */}
       <a
         href={buildWhatsAppUrl(
           'Hello CozyNest Al Hofuf! I would like quick assistance with a bird, fish, or tortoise order.'
@@ -162,14 +168,12 @@ const AppShell: React.FC = () => {
         target="_blank"
         rel="noopener noreferrer"
         aria-label={lang === 'ar' ? 'طلب سريع عبر واتساب' : 'Quick Order on WhatsApp'}
-        className={`fixed end-4 sm:end-5 z-40 bg-primary hover:bg-primary-container text-on-primary min-h-[44px] min-w-[44px] px-3.5 sm:px-4 py-2.5 rounded-full shadow-lg flex items-center justify-center gap-2 text-xs font-bold transition-all ${
+        title={lang === 'ar' ? 'طلب سريع عبر واتساب' : 'Quick Order on WhatsApp'}
+        className={`fixed end-4 sm:end-5 z-40 inline-flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-primary text-on-primary shadow-sm transition-colors hover:bg-primary-container focus-visible:bg-primary-container active:scale-95 ${
           route === 'product-details' ? 'bottom-24' : 'bottom-5 sm:bottom-6'
         }`}
       >
-        <MessageCircle className="w-4 h-4 text-tertiary-fixed shrink-0" aria-hidden="true" />
-        <span className="hidden sm:inline">
-          {lang === 'ar' ? 'طلب سريع' : 'Quick Order'}
-        </span>
+        <WhatsAppIcon className="h-5 w-5" />
       </a>
 
       {/* Interactive Lazy Modals */}

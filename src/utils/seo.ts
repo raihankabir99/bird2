@@ -5,6 +5,7 @@ import {
   PRODUCTS_CATALOG,
   TORTOISE_CATALOG,
 } from '../data/catalog';
+import { BRAND } from '../data/brand';
 import {
   BirdItem,
   FishItem,
@@ -82,6 +83,8 @@ export function getPathForRoute(
       return '/customer-care';
     case 'admin-dashboard':
       return '/admin';
+    case 'not-found':
+      return '/404';
     default:
       return '/';
   }
@@ -155,7 +158,7 @@ export function parseLocationPathname(pathname: string): ParsedLocationState {
     case 'admin-dashboard':
       return { route: 'admin-dashboard' };
     default:
-      return { route: 'home' };
+      return { route: 'not-found' };
   }
 }
 
@@ -221,7 +224,7 @@ export function syncPageSeo({
 
   let title = '';
   let description = '';
-  let ogImage: string = ASSETS.scarletMacaw;
+  let ogImage: string = '/assets/brand/og-card.jpg';
   let ogType = 'website';
   let robots = 'index, follow';
 
@@ -236,7 +239,7 @@ export function syncPageSeo({
       name: 'CozyNest',
       alternateName: 'كوزي نيست',
       url: origin,
-      logo: `${origin}/assets/aistudio/Remove_dog_keep_cat_bird_52af5c48_dde03bcb.png`,
+      logo: `${origin}${BRAND.logoLarge}`,
       address: {
         '@type': 'PostalAddress',
         streetAddress: 'King Abdullah Road',
@@ -266,7 +269,7 @@ export function syncPageSeo({
         lang === 'ar'
           ? 'متجر كوزي نيست المتخصص في الهفوف للطيور الاستوائية، أسماك الزينة الصغيرة، والسلاحف البرية مع التغذية المتوازنة والموائل وإرشادات الرعاية.'
           : 'Al Hofuf specialist boutique CozyNest for hand-raised birds, small freshwater aquarium fish, terrestrial tortoises, nutrition, and habitat equipment.';
-      ogImage = ASSETS.scarletMacaw;
+      ogImage = '/assets/brand/og-card.jpg';
       break;
 
     case 'birds-collection':
@@ -596,6 +599,15 @@ export function syncPageSeo({
         lang === 'ar'
           ? 'لوحة إدارة خفيفة لموظفي المتجر لمتابعة المواعيد، العملاء، المخزون والمحتوى.'
           : 'Lightweight staff dashboard for store visit appointments, customers, inventory, reviews moderation, and reports.';
+      robots = 'noindex, nofollow';
+      break;
+
+    case 'not-found':
+      title = lang === 'ar' ? '404 | كوزي نيست' : '404 | CozyNest';
+      description =
+        lang === 'ar'
+          ? 'الصفحة غير موجودة.'
+          : 'The page you are looking for could not be found.';
       robots = 'noindex, nofollow';
       break;
   }

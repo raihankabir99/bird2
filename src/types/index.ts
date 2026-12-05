@@ -22,7 +22,8 @@ export type PageRoute =
   | 'visit-booking'
   | 'vet-clinics'
   | 'customer-care'
-  | 'admin-dashboard';
+  | 'admin-dashboard'
+  | 'not-found';
 
 export type BirdSpeciesFilter =
   | 'all'

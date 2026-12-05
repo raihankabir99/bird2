@@ -10,7 +10,6 @@ import {
   Eye,
   Heart,
   MapPin,
-  MessageCircle,
   ShieldCheck,
   Sparkles,
   Stethoscope,
@@ -18,6 +17,7 @@ import {
   Truck,
   Waves,
 } from 'lucide-react';
+import { WhatsAppIcon } from '../components/WhatsAppIcon';
 import { useStore } from '../context/StoreContext';
 import {
   ASSETS,
@@ -74,15 +74,25 @@ export const HomePage: React.FC = () => {
   const activeTestimonial = TESTIMONIALS[testimonialIdx % TESTIMONIALS.length];
 
   return (
-    <div className="space-y-20 sm:space-y-24 pb-20">
+    <div className="space-y-12 sm:space-y-24 pb-12 sm:pb-20">
       {/* 1. Split Hero */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10">
-        <div className="bg-surface-container-low rounded-[32px] p-6 sm:p-10 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center border border-outline-variant/25">
-          <div className="lg:col-span-6 space-y-6">
+      <section className="max-w-7xl mx-auto px-0 sm:px-6 lg:px-8 pt-0 sm:pt-10">
+        <div className="relative bg-surface-container-low rounded-3xl sm:rounded-[32px] p-0 sm:p-10 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center border border-outline-variant/25 overflow-hidden min-h-0">
+          {/* Mobile-only hero background image */}
+          <div className="lg:hidden absolute inset-0 m-0 p-0" aria-hidden="true">
+            <ResilientImage
+              src={ASSETS.scarletMacaw}
+              priority
+              alt=""
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-surface-container-lowest/95 via-surface-container-lowest/75 to-surface-container-lowest/30" />
+          </div>
+          <div className="lg:col-span-6 space-y-4 sm:space-y-6 relative z-10 p-4 sm:p-0">
             <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-secondary">
               {lang === 'ar'
                 ? 'الطيور · أسماك الزينة · السلاحف البرية · الهفوف'
-                : 'Birds · Small Fish · Tortoises · Al Hofuf Sanctuary'}
+                : 'Birds · Small Fish · Tortoises · Al Hofuf'}
             </span>
 
             <h1 className="font-display-lg text-primary">
@@ -99,13 +109,13 @@ export const HomePage: React.FC = () => {
               )}
             </h1>
 
-            <p className="text-base sm:text-lg text-on-surface-variant leading-relaxed max-w-xl">
+            <p className="text-sm sm:text-base lg:text-lg text-on-surface-variant leading-relaxed max-w-xl">
               {lang === 'ar'
                 ? 'متجرك المتخصص في الهفوف للطيور الأليفة، أسماك الزينة الصغيرة، والسلاحف البرية—مع تغذية متوازنة وإرشادات رعاية دقيقة لكل فصيلة.'
                 : 'Al Hofuf’s specialist store for exotic parrots, peaceful freshwater aquarium fish, and terrestrial tortoises—paired with tailored habitats, nutrition, and honest husbandry guidance.'}
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3 pt-0.5 sm:pt-1">
               <button
                 type="button"
                 data-path="shop-all"
@@ -144,10 +154,10 @@ export const HomePage: React.FC = () => {
               </button>
             </div>
 
-            <div className="pt-4 border-t border-outline-variant/25 grid grid-cols-3 gap-4 max-w-lg">
+            <div className="pt-3 sm:pt-4 border-t border-outline-variant/25 grid grid-cols-3 gap-3 sm:gap-4 max-w-lg">
               <div>
                 <p className="text-lg sm:text-xl font-serif-display font-bold text-primary">
-                  {lang === 'ar' ? '3 فصائل' : '3 Worlds'}
+                  {lang === 'ar' ? '3 تخصصات' : '3 Specialties'}
                 </p>
                 <p className="text-xs text-on-surface-variant">
                   {lang === 'ar' ? 'طيور · أسماك · سلاحف' : 'Birds · Fish · Tortoises'}
@@ -158,7 +168,7 @@ export const HomePage: React.FC = () => {
                   {lang === 'ar' ? 'رعاية دقيقة' : 'Care First'}
                 </p>
                 <p className="text-xs text-on-surface-variant">
-                  {lang === 'ar' ? 'توافق ومعايير حقيقية' : 'Verified species specs'}
+                  {lang === 'ar' ? 'مواصفات دقيقة لكل فصيلة' : 'Species-specific specs'}
                 </p>
               </div>
               <div>
@@ -172,8 +182,8 @@ export const HomePage: React.FC = () => {
             </div>
           </div>
 
-          <div className="lg:col-span-6">
-            <div className="relative rounded-[28px] overflow-hidden aspect-[4/4.4] bg-surface-container shadow-lg">
+          <div className="lg:col-span-6 hidden lg:block m-0 p-0">
+            <div className="relative rounded-[28px] overflow-hidden aspect-[4/4.4] bg-surface-container shadow-lg m-0 p-0">
               <ResilientImage
                 src={ASSETS.scarletMacaw}
                 priority
@@ -198,7 +208,7 @@ export const HomePage: React.FC = () => {
                   onClick={() => navigate('bird-details', { birdId: 'scarlet-macaw' })}
                   className="shrink-0 px-4 py-2.5 rounded-xl bg-primary text-on-primary text-xs font-bold hover:bg-primary-container transition-colors cursor-pointer"
                 >
-                  {lang === 'ar' ? 'التفاصيل' : 'Inspect'}
+                  {lang === 'ar' ? 'التفاصيل' : 'View Details'}
                 </button>
               </div>
             </div>
@@ -237,10 +247,10 @@ export const HomePage: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-secondary mb-2">
-              {lang === 'ar' ? 'تصفح حسب الفصيلة' : 'Specialist Worlds'}
+              {lang === 'ar' ? 'تصفح حسب الفصيلة' : 'Browse by Species'}
             </p>
-            <h2 className="font-serif-display text-3xl sm:text-4xl font-bold text-primary">
-              {lang === 'ar' ? 'الأقسام الرئيسية الثلاثة' : 'Shop by Companion Category'}
+            <h2 className="font-serif-display text-2xl sm:text-3xl lg:text-4xl font-bold text-primary">
+              {lang === 'ar' ? 'تسوق حسب فئة الرفيق' : 'Shop by Companion Category'}
             </h2>
           </div>
           <button
@@ -289,7 +299,7 @@ export const HomePage: React.FC = () => {
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-on-surface/85 via-on-surface/20 to-transparent p-5 flex flex-col justify-end text-on-primary">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-tertiary-fixed">
+                <span className="text-[11px] font-bold uppercase tracking-widest text-tertiary-fixed">
                   {lang === 'ar' ? '6 أنواع عذبة' : '6 Freshwater Species'}
                 </span>
                 <h3 className="font-serif-display text-xl font-bold mt-0.5">
@@ -312,14 +322,14 @@ export const HomePage: React.FC = () => {
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-on-surface/85 via-on-surface/20 to-transparent p-5 flex flex-col justify-end text-on-primary">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-tertiary-fixed">
-                  {lang === 'ar' ? 'هيرمان وسولكاتا' : 'Specialist Care'}
+                <span className="text-[11px] font-bold uppercase tracking-widest text-tertiary-fixed">
+                  {lang === 'ar' ? 'هيرمان وسولكاتا' : 'Hermann’s & Sulcata'}
                 </span>
                 <h3 className="font-serif-display text-xl font-bold mt-0.5">
                   {lang === 'ar' ? 'السلاحف البرية' : 'Terrestrial Tortoises'}
                 </h3>
                 <p className="text-xs text-surface-container-low/90 mt-0.5">
-                  {lang === 'ar' ? 'إرشادات UVB، التدفئة والغذاء' : 'Hermann’s & Sulcata'}
+                  {lang === 'ar' ? 'إرشادات UVB، التدفئة والغذاء' : 'UVB, Heating & Diet'}
                 </p>
               </div>
             </button>
@@ -335,8 +345,8 @@ export const HomePage: React.FC = () => {
                 </p>
                 <h3 className="font-serif-display text-xl sm:text-2xl font-bold text-primary mt-1">
                   {lang === 'ar'
-                    ? 'الأقفاص، الحبيبات العضوية، وتجهيزات الأحواض والسلاحف'
-                    : 'Aviaries, Organic Diets & Species Gear Guides'}
+                    ? 'الأقفاص والتغذية وتجهيزات الأحواض والسلاحف'
+                    : 'Aviaries, Diets & Species Gear'}
                 </h3>
               </div>
               <div className="w-11 h-11 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0">
@@ -352,9 +362,9 @@ export const HomePage: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-secondary mb-2">
-              {lang === 'ar' ? 'مختارات متوفرة للطلب المباشر' : 'Stocked Essentials'}
+              {lang === 'ar' ? 'مختارات متوفرة للطلب المباشر' : 'Available to Order'}
             </p>
-            <h2 className="font-serif-display text-3xl sm:text-4xl font-bold text-primary">
+            <h2 className="font-serif-display text-2xl sm:text-3xl lg:text-4xl font-bold text-primary">
               {lang === 'ar' ? 'المستلزمات والتغذية المميزة' : 'Featured Supplies & Nutrition'}
             </h2>
           </div>
@@ -363,15 +373,15 @@ export const HomePage: React.FC = () => {
             {(
               [
                 { id: 'all', en: 'All', ar: 'الكل' },
-                { id: 'nutrition', en: 'Food & Care', ar: 'التغذية والعناية' },
-                { id: 'habitats', en: 'Cages & Toys', ar: 'الأقفاص والألعاب' },
+                { id: 'nutrition', en: 'Food', ar: 'التغذية' },
+                { id: 'habitats', en: 'Cages', ar: 'الأقفاص' },
               ] as const
             ).map((tab) => (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => setFeaturedTab(tab.id)}
-                className={`px-4 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                className={`px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
                   featuredTab === tab.id
                     ? 'bg-primary text-on-primary'
                     : 'text-on-surface-variant hover:text-primary'
@@ -405,7 +415,7 @@ export const HomePage: React.FC = () => {
                   </button>
 
                   {product.badgeLabel && (
-                    <span className="absolute top-2.5 start-2.5 bg-surface-container-lowest/95 text-primary text-[10px] sm:text-[11px] font-bold px-2 sm:px-2.5 py-1 rounded-lg shadow-xs">
+                    <span className="absolute top-2.5 start-2.5 bg-surface-container-lowest/95 text-primary text-[11px] sm:text-[11px] font-bold px-2 sm:px-2.5 py-1 rounded-lg shadow-xs">
                       {product.badgeLabel[lang]}
                     </span>
                   )}
@@ -473,15 +483,15 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* 5. Meet the Birds Carousel */}
-      <section className="bg-surface-container-low py-16 border-y border-outline-variant/20">
+      <section className="bg-surface-container-low py-12 sm:py-16 border-y border-outline-variant/20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-secondary mb-2">
                 {lang === 'ar' ? 'حضانة الهفوف للطيور' : 'Al Hofuf Avian Nursery'}
               </p>
-              <h2 className="font-serif-display text-3xl sm:text-4xl font-bold text-primary">
-                {lang === 'ar' ? 'تعرف على طيورنا الأليفة' : 'Meet Our Hand-Raised Parrots'}
+              <h2 className="font-serif-display text-2xl sm:text-3xl lg:text-4xl font-bold text-primary">
+                {lang === 'ar' ? 'تعرّف على ببغاواتنا المرباة يدوياً' : 'Meet Our Hand-Raised Parrots'}
               </h2>
             </div>
 
@@ -549,7 +559,7 @@ export const HomePage: React.FC = () => {
                         {bird.scientificName} · {bird.age[lang]}
                       </p>
 
-                      <p className="text-sm text-on-surface-variant mt-3 line-clamp-2 leading-relaxed">
+                      <p className="text-sm text-on-surface-variant mt-3 line-clamp-3 leading-relaxed">
                         {bird.shortDesc[lang]}
                       </p>
                     </div>
@@ -562,7 +572,7 @@ export const HomePage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => navigate('bird-details', { birdId: bird.id })}
-                        className="text-xs font-bold text-primary hover:text-secondary inline-flex items-center gap-1 cursor-pointer group"
+                        className="text-xs font-bold text-primary hover:text-secondary inline-flex items-center gap-1 cursor-pointer group whitespace-nowrap"
                       >
                         <span>{lang === 'ar' ? 'عرض الملف' : 'View Profile'}</span>
                         <ArrowRight className={`w-3.5 h-3.5 ${lang === 'ar' ? 'rotate-180' : ''} group-hover:translate-x-0.5 transition-transform`} />
@@ -586,7 +596,7 @@ export const HomePage: React.FC = () => {
                 <Waves className="w-3.5 h-3.5" />
                 <span>{lang === 'ar' ? 'أحواض المياه العذبة' : 'Freshwater Aquatics'}</span>
               </span>
-              <h2 className="font-serif-display text-3xl sm:text-4xl font-bold text-primary">
+              <h2 className="font-serif-display text-2xl sm:text-3xl lg:text-4xl font-bold text-primary">
                 {lang === 'ar' ? 'أسماك الزينة الصغيرة' : 'Small Aquarium Fish'}
               </h2>
             </div>
@@ -595,7 +605,7 @@ export const HomePage: React.FC = () => {
               onClick={() => navigate('small-fish-collection')}
               className="text-sm font-bold text-primary hover:text-secondary inline-flex items-center gap-1.5 cursor-pointer"
             >
-              <span>{lang === 'ar' ? 'عرض جميع الأنواع' : 'Explore All 6 Fish Species'}</span>
+              <span>{lang === 'ar' ? 'استعرض الأنواع الستة' : 'Explore All 6 Fish Species'}</span>
               <ArrowRight className={`w-4 h-4 ${lang === 'ar' ? 'rotate-180' : ''}`} />
             </button>
           </div>
@@ -641,7 +651,7 @@ export const HomePage: React.FC = () => {
                       <h3 className="font-serif-display text-xl font-bold text-primary mt-0.5">
                         {fish.name[lang]}
                       </h3>
-                      <p className="text-xs text-on-surface-variant mt-1.5 line-clamp-2 leading-relaxed">
+                      <p className="text-xs text-on-surface-variant mt-1.5 line-clamp-3 leading-relaxed">
                         {fish.shortDesc[lang]}
                       </p>
                     </div>
@@ -668,7 +678,7 @@ export const HomePage: React.FC = () => {
                 <Sun className="w-3.5 h-3.5" />
                 <span>{lang === 'ar' ? 'موائل السلاحف البرية' : 'Terrestrial Husbandry'}</span>
               </span>
-              <h2 className="font-serif-display text-3xl sm:text-4xl font-bold text-primary">
+              <h2 className="font-serif-display text-2xl sm:text-3xl lg:text-4xl font-bold text-primary">
                 {lang === 'ar' ? 'السلاحف البرية' : 'Terrestrial Tortoises'}
               </h2>
             </div>
@@ -780,10 +790,10 @@ export const HomePage: React.FC = () => {
             <span className="text-xs font-bold uppercase tracking-[0.2em] text-secondary">
               {lang === 'ar' ? 'رسالتنا في الأحساء' : 'Our Sanctuary Ethos'}
             </span>
-            <h2 className="font-serif-display text-3xl sm:text-4xl font-bold text-primary leading-tight">
+            <h2 className="font-serif-display text-2xl sm:text-3xl lg:text-4xl font-bold text-primary leading-tight">
               {lang === 'ar'
-                ? 'رعاية واعية تبدأ بفهم احتياجات كل كائن حي'
-                : 'Thoughtful Husbandry Rooted in Patience & Transparency'}
+                ? 'رعاية واعية تبدأ بالفهم والصبر'
+                : 'Thoughtful Care, Rooted in Understanding'}
             </h2>
             <p className="text-base text-on-surface-variant leading-relaxed">
               {lang === 'ar'
@@ -829,7 +839,7 @@ export const HomePage: React.FC = () => {
             {
               icon: Compass,
               enTitle: 'Three Focused Specialties',
-              arTitle: 'تخصص دقيق في 3 فئات',
+              arTitle: 'ثلاثة تخصصات مركزة',
               enDesc: 'Dedicated exclusively to exotic birds, small freshwater fish, and terrestrial tortoises.',
               arDesc: 'نركز حصرياً على الطيور الأليفة، أسماك الزينة الصغيرة، والسلاحف البرية.',
             },
@@ -878,12 +888,12 @@ export const HomePage: React.FC = () => {
 
       {/* 8. Promo Banner Card */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-primary text-on-primary rounded-[32px] overflow-hidden shadow-sm grid grid-cols-1 lg:grid-cols-12 items-center">
-          <div className="lg:col-span-7 p-8 sm:p-12 space-y-5">
+        <div className="bg-primary text-on-primary rounded-3xl sm:rounded-[32px] overflow-hidden shadow-sm grid grid-cols-1 lg:grid-cols-12 items-center">
+          <div className="lg:col-span-7 p-6 sm:p-12 space-y-5">
             <span className="inline-block bg-tertiary-fixed/25 text-tertiary-fixed text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-lg">
-              {lang === 'ar' ? 'تجهيز الموائل والغذاء' : 'HABITAT & NUTRITION ESSENTIALS'}
+              {lang === 'ar' ? 'تجهيز الموائل والغذاء' : 'Habitat & Nutrition Essentials'}
             </span>
-            <h2 className="font-serif-display text-3xl sm:text-4xl font-bold leading-tight">
+            <h2 className="font-serif-display text-2xl sm:text-3xl lg:text-4xl font-bold leading-tight">
               {lang === 'ar' ? 'كل ما يحتاجه رفيقك منذ اليوم الأول' : 'Prepare the Right Environment from Day One'}
             </h2>
             <p className="text-xs sm:text-sm text-primary-fixed-dim leading-relaxed max-w-xl">
@@ -905,7 +915,7 @@ export const HomePage: React.FC = () => {
                 rel="noopener noreferrer"
                 className="border border-on-primary/30 text-on-primary hover:bg-on-primary/10 font-bold px-6 py-3 rounded-full text-xs sm:text-sm transition-colors inline-flex items-center gap-2"
               >
-                <MessageCircle className="w-4 h-4 text-tertiary-fixed" />
+                <WhatsAppIcon className="w-4 h-4 text-tertiary-fixed" />
                 <span>{lang === 'ar' ? 'استشارة عبر واتساب' : 'Consult via WhatsApp'}</span>
               </a>
             </div>
@@ -990,12 +1000,12 @@ export const HomePage: React.FC = () => {
 
       {/* 10. Visit Our Flagship Boutique with Map (Above Footer) */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-surface-container-low rounded-[32px] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center border border-outline-variant/25 shadow-xs">
-          <div className="lg:col-span-6 p-8 sm:p-12 space-y-5">
+        <div className="bg-surface-container-low rounded-3xl sm:rounded-[32px] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center border border-outline-variant/25 shadow-xs">
+          <div className="lg:col-span-6 p-6 sm:p-12 space-y-5">
             <span className="text-xs font-bold uppercase tracking-[0.18em] text-secondary">
               {lang === 'ar' ? 'تفضل بزيارتنا في الهفوف' : 'VISIT OUR FLAGSHIP BOUTIQUE'}
             </span>
-            <h2 className="font-serif-display text-3xl sm:text-4xl font-bold text-primary leading-tight">
+            <h2 className="font-serif-display text-2xl sm:text-3xl lg:text-4xl font-bold text-primary leading-tight">
               {lang === 'ar'
                 ? 'طريق الملك عبدالله، الهفوف، الأحساء'
                 : 'King Abdullah Road, Al Hofuf, Al Ahsa'}

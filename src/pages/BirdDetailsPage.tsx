@@ -5,10 +5,10 @@ import {
   CheckCircle2,
   Heart,
   MapPin,
-  MessageCircle,
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
+import { WhatsAppIcon } from '../components/WhatsAppIcon';
 import { useStore } from '../context/StoreContext';
 import { BIRDS_CATALOG, buildWhatsAppUrl, formatSar } from '../data/catalog';
 import { ResilientImage } from '../components/ResilientImage';
@@ -39,7 +39,7 @@ export const BirdDetailsPage: React.FC = () => {
   const similarBirds = BIRDS_CATALOG.filter((b) => b.id !== bird.id).slice(0, 3);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-16">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-12 space-y-10">
       {/* Breadcrumb */}
       <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs font-medium text-on-surface-variant">
         <button
@@ -65,7 +65,7 @@ export const BirdDetailsPage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
         {/* Gallery Side */}
         <div className="lg:col-span-6 space-y-4">
-          <div className="relative rounded-[32px] overflow-hidden aspect-[4/4.4] bg-surface-container shadow-sm">
+          <div className="relative rounded-3xl sm:rounded-[32px] overflow-hidden aspect-[4/4.4] bg-surface-container shadow-sm">
             <ResilientImage
               src={activeMedia.image}
               priority
@@ -101,7 +101,7 @@ export const BirdDetailsPage: React.FC = () => {
 
         {/* Sticky Details Card */}
         <div className="lg:col-span-6 lg:sticky lg:top-24 space-y-6">
-          <div className="bg-surface-container-lowest rounded-[32px] p-6 sm:p-8 border border-outline-variant/25 shadow-sm space-y-6">
+          <div className="bg-surface-container-lowest rounded-3xl sm:rounded-[32px] p-6 sm:p-8 border border-outline-variant/25 shadow-sm space-y-6">
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold uppercase tracking-[0.18em] text-secondary">
@@ -112,12 +112,12 @@ export const BirdDetailsPage: React.FC = () => {
                 </span>
               </div>
 
-              <h1 className="font-serif-display text-4xl sm:text-5xl font-bold text-primary tracking-tight">
+              <h1 className="font-serif-display text-3xl sm:text-4xl lg:text-5xl font-bold text-primary tracking-tight">
                 {bird.name[lang]}
               </h1>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
-                <div className="flex items-baseline gap-1.5 font-serif font-bold text-3xl sm:text-4xl text-primary tabular-nums">
+                <div className="flex items-baseline gap-1.5 font-serif font-bold text-2xl sm:text-3xl lg:text-4xl text-primary tabular-nums">
                   <span>{bird.price.toLocaleString('en-US')}</span>
                   <span className="text-xl sm:text-2xl font-serif">{lang === 'ar' ? 'ر.س' : 'SAR'}</span>
                 </div>
@@ -199,7 +199,7 @@ export const BirdDetailsPage: React.FC = () => {
                 rel="noopener noreferrer"
                 className="flex-1 bg-primary hover:bg-primary-container text-on-primary font-bold py-3.5 px-6 rounded-full flex items-center justify-center gap-2 transition-colors shadow-sm"
               >
-                <MessageCircle className="w-4 h-4" />
+                <WhatsAppIcon className="w-4 h-4" />
                 <span>{lang === 'ar' ? 'احجز وتواصل عبر واتساب' : 'Reserve & Ask on WhatsApp'}</span>
               </a>
 
@@ -251,7 +251,7 @@ export const BirdDetailsPage: React.FC = () => {
       <section className="space-y-6">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-secondary mb-1.5">
-            {lang === 'ar' ? 'إرشادات الرعاية المعتمدة' : 'Avian Care Blueprint'}
+            {lang === 'ar' ? 'إرشادات الرعاية' : 'Care Guide'}
           </p>
           <h2 className="font-serif-display text-3xl font-bold text-primary">
             {lang === 'ar' ? 'متطلبات الموئل والتغذية والإثراء' : 'Habitat, Nutrition & Enrichment'}
@@ -341,14 +341,14 @@ export const BirdDetailsPage: React.FC = () => {
 
       {/* Similar Companions */}
       <section className="space-y-6 pt-4 border-t border-outline-variant/25">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3">
           <h2 className="font-serif-display text-2xl sm:text-3xl font-bold text-primary">
             {lang === 'ar' ? 'طيور مشابهة في الحضانة' : 'Similar Companions in Nursery'}
           </h2>
           <button
             type="button"
             onClick={() => navigate('birds-collection')}
-            className="text-xs font-bold text-secondary hover:underline cursor-pointer"
+            className="text-xs font-bold text-secondary hover:underline cursor-pointer whitespace-nowrap shrink-0"
           >
             {lang === 'ar' ? 'عرض التشكيلة كاملة' : 'View All Birds'}
           </button>

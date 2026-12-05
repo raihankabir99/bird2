@@ -1,6 +1,6 @@
 {
-  "name": "Bird Lovers — Tropical Aviculture Boutique",
-  "description": "Bilingual (EN / AR RTL) tropical editorial aviculture boutique in Al Hofuf, Al Ahsa offering hand-reared parrots, botanical avian nutrition, and architectural habitats.",
+  "name": "CozyNest — Birds, Small Aquarium Fish & Tortoises",
+  "description": "Bilingual (EN / AR RTL) CozyNest boutique in Al Hofuf, Al Ahsa for hand-raised birds, small freshwater aquarium fish, terrestrial tortoises, nutrition, and habitat supplies, with a local demo customer-care portal.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

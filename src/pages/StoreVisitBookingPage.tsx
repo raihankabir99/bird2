@@ -6,32 +6,58 @@ import {
   Clock,
   Info,
   MapPin,
-  MessageCircle,
   Stethoscope,
   Users,
 } from 'lucide-react';
+import { WhatsAppIcon } from '../components/WhatsAppIcon';
 import { useStore } from '../context/StoreContext';
 import { useCare } from '../context/CareContext';
+import { STORE_VISIT_PURPOSES } from '../data/careDemoData';
 import {
+  addDaysISO,
+  getStoreHoursForDate,
+  getStoreHoursLabel,
+  getVisitDateIssue,
+  getVisitSlotIssue,
+  getVisitSlotsForDate,
+  isSlotInPastToday,
   STORE_INFO,
-  STORE_VISIT_PURPOSES,
-  STORE_VISIT_SLOTS,
-  TODAY_ISO,
-} from '../data/careDemoData';
+  todayISODate,
+  VISIT_ISSUE_MESSAGES,
+} from '../data/storeInfo';
 import { buildWhatsAppUrl } from '../data/catalog';
+import { formatDisplayDate } from '../utils/datetime';
 import { StoreAppointment, VisitPurpose } from '../types';
 import { BookingHistory, getPurposeLabel } from '../components/care/BookingHistory';
+import { BrandLogo } from '../components/BrandLogo';
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** First date whose open slots are neither reserved nor already past. */
+function findFirstBookableDate(
+  isTaken: (date: string, slot: string) => boolean
+): { date: string; slots: string[] } {
+  const start = todayISODate();
+  for (let offset = 0; offset <= STORE_INFO.bookingWindowDays; offset += 1) {
+    const iso = addDaysISO(start, offset);
+    const freeSlots = getVisitSlotsForDate(iso).filter(
+      (slot) => !isTaken(iso, slot) && !isSlotInPastToday(iso, slot)
+    );
+    if (freeSlots.length > 0) return { date: iso, slots: freeSlots };
+  }
+  return { date: start, slots: [] };
+}
 
 export const StoreVisitBookingPage: React.FC = () => {
   const { lang, navigate } = useStore();
   const { appointments, isSlotTaken, bookAppointment, customerProfile } = useCare();
 
+  const [bookingSeed] = useState(() => findFirstBookableDate(isSlotTaken));
+
   const [step, setStep] = useState<'form' | 'review' | 'confirmed'>('form');
   const [purpose, setPurpose] = useState<VisitPurpose>('browse-birds');
-  const [date, setDate] = useState<string>(TODAY_ISO);
-  const [timeSlot, setTimeSlot] = useState<string>(() => {
-    return STORE_VISIT_SLOTS.find((s) => !isSlotTaken(TODAY_ISO, s)) || STORE_VISIT_SLOTS[0];
-  });
+  const [date, setDate] = useState<string>(bookingSeed.date);
+  const [timeSlot, setTimeSlot] = useState<string>(bookingSeed.slots[0] ?? '');
   const [customerName, setCustomerName] = useState(customerProfile.name);
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -40,14 +66,46 @@ export const StoreVisitBookingPage: React.FC = () => {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [createdAppointment, setCreatedAppointment] = useState<StoreAppointment | null>(null);
 
+  const daySlots = getVisitSlotsForDate(date);
+  const storeHours = getStoreHoursForDate(date);
+  const today = todayISODate();
+
   const handleReviewStep = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!customerName.trim() || !phone.trim() || !date || !timeSlot) {
+    if (customerName.trim().length < 2) {
       setErrorMsg(
         lang === 'ar'
-          ? 'يرجى اختيار التاريخ والوقت وإدخال الاسم ورقم الجوال.'
-          : 'Please pick a date and open time slot, and enter your name and mobile number.'
+          ? 'يرجى إدخال اسم الزائر الكامل.'
+          : 'Please enter the visitor’s full name.'
       );
+      return;
+    }
+    const digits = phone.replace(/\D/g, '');
+    if (digits.length < 7 || digits.length > 15) {
+      setErrorMsg(
+        lang === 'ar'
+          ? 'يرجى إدخال رقم جوال صحيح (7 إلى 15 رقماً).'
+          : 'Please enter a valid mobile number (7 to 15 digits).'
+      );
+      return;
+    }
+    if (email.trim() && !EMAIL_PATTERN.test(email.trim())) {
+      setErrorMsg(
+        lang === 'ar' ? 'صيغة البريد الإلكتروني غير صحيحة.' : 'Please enter a valid email address.'
+      );
+      return;
+    }
+    if (visitors < 1 || visitors > STORE_INFO.maxVisitors) {
+      setErrorMsg(
+        lang === 'ar'
+          ? `عدد الزوار يجب أن يكون بين 1 و ${STORE_INFO.maxVisitors}.`
+          : `Visitors must be between 1 and ${STORE_INFO.maxVisitors}.`
+      );
+      return;
+    }
+    const slotIssue = getVisitSlotIssue(date, timeSlot);
+    if (slotIssue) {
+      setErrorMsg(VISIT_ISSUE_MESSAGES[slotIssue][lang]);
       return;
     }
     if (isSlotTaken(date, timeSlot)) {
@@ -83,25 +141,42 @@ export const StoreVisitBookingPage: React.FC = () => {
   };
 
   const resetForAnother = () => {
+    const next = findFirstBookableDate(isSlotTaken);
+    setDate(next.date);
+    setTimeSlot(next.slots[0] ?? '');
     setNotes('');
     setStep('form');
     setCreatedAppointment(null);
   };
 
+  const handleDateChange = (nextDate: string) => {
+    setDate(nextDate);
+    setErrorMsg(null);
+    const slots = getVisitSlotsForDate(nextDate);
+    if (!slots.includes(timeSlot)) {
+      setTimeSlot(
+        slots.find((slot) => !isSlotTaken(nextDate, slot) && !isSlotInPastToday(nextDate, slot)) ?? ''
+      );
+    }
+  };
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-14">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-14 space-y-10">
       {/* Header Banner */}
-      <div className="bg-surface-container-low rounded-[32px] p-6 sm:p-10 border border-outline-variant/25 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+      <div className="bg-surface-container-low rounded-3xl sm:rounded-[32px] p-6 sm:p-10 border border-outline-variant/25 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
         <div className="lg:col-span-8 space-y-3">
-          <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-secondary">
-            <CalendarCheck className="w-4 h-4" />
-            <span>
-              {lang === 'ar'
-                ? 'حجز زيارة متجر كوزي نيست · الهفوف'
-                : 'Physical Store Visit Reservation · Al Hofuf'}
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+            <BrandLogo size="sm" lang={lang} decorative />
+            <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-secondary">
+              <CalendarCheck className="w-4 h-4" />
+              <span>
+                {lang === 'ar'
+                  ? 'حجز زيارة متجر كوزي نيست · الهفوف'
+                  : 'Physical Store Visit Reservation · Al Hofuf'}
+              </span>
             </span>
-          </span>
-          <h1 className="font-serif-display text-3xl sm:text-4xl lg:text-5xl font-bold text-primary leading-tight">
+          </div>
+          <h1 className="font-serif-display text-2xl sm:text-3xl lg:text-4xl lg:text-5xl font-bold text-primary leading-tight">
             {lang === 'ar'
               ? 'احجز موعداً لزيارة متجرنا'
               : 'Book a Visit to CozyNest Store'}
@@ -135,9 +210,9 @@ export const StoreVisitBookingPage: React.FC = () => {
 
       {/* Main Booking Flow + Store Location Panel */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <div className="lg:col-span-8 bg-surface-container-lowest rounded-[32px] p-6 sm:p-10 border border-outline-variant/25 shadow-xs">
+        <div className="lg:col-span-8 bg-surface-container-lowest rounded-3xl sm:rounded-[32px] p-6 sm:p-10 border border-outline-variant/25 shadow-xs">
           {step === 'confirmed' && createdAppointment ? (
-            <div className="py-6 text-center space-y-6">
+            <div className="py-6 text-center space-y-6" role="status" aria-live="polite">
               <div className="w-16 h-16 rounded-full bg-primary/10 text-primary mx-auto flex items-center justify-center">
                 <CheckCircle2 className="w-9 h-9 text-secondary" />
               </div>
@@ -170,11 +245,19 @@ export const StoreVisitBookingPage: React.FC = () => {
                 </div>
                 <div className="flex justify-between gap-4">
                   <span className="text-on-surface-variant">{lang === 'ar' ? 'التاريخ' : 'Visit Date'}</span>
-                  <span className="font-bold text-primary tabular-nums">{createdAppointment.date}</span>
+                  <span className="font-bold text-primary tabular-nums">
+                    {formatDisplayDate(createdAppointment.date, lang)}
+                  </span>
                 </div>
                 <div className="flex justify-between gap-4">
                   <span className="text-on-surface-variant">{lang === 'ar' ? 'الوقت' : 'Visit Time'}</span>
                   <span className="font-bold text-primary tabular-nums">{createdAppointment.timeSlot}</span>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <span className="text-on-surface-variant">{lang === 'ar' ? 'الحالة' : 'Status'}</span>
+                  <span className="font-bold text-primary">
+                    {lang === 'ar' ? 'قيد التأكيد' : 'Pending staff confirmation'}
+                  </span>
                 </div>
                 <div className="flex justify-between gap-4">
                   <span className="text-on-surface-variant">{lang === 'ar' ? 'غرض الزيارة' : 'Visit Purpose'}</span>
@@ -206,7 +289,7 @@ export const StoreVisitBookingPage: React.FC = () => {
                   rel="noopener noreferrer"
                   className="bg-secondary hover:bg-secondary-container text-on-secondary font-bold px-6 py-3 rounded-full text-xs sm:text-sm inline-flex items-center gap-2 transition-colors"
                 >
-                  <MessageCircle className="w-4 h-4" />
+                  <WhatsAppIcon className="w-4 h-4" />
                   <span>{lang === 'ar' ? 'تأكيد عبر واتساب' : 'Send Request via WhatsApp'}</span>
                 </a>
                 <button
@@ -234,10 +317,10 @@ export const StoreVisitBookingPage: React.FC = () => {
                   <span className="text-on-surface-variant">{lang === 'ar' ? 'الغرض من الزيارة' : 'Visit Purpose'}</span>
                   <span className="font-bold text-primary">{getPurposeLabel(purpose, lang)}</span>
                 </div>
-                <div className="flex justify-between">
+                <div className="flex justify-between gap-4">
                   <span className="text-on-surface-variant">{lang === 'ar' ? 'التاريخ والوقت' : 'Date & Time'}</span>
-                  <span className="font-bold text-primary tabular-nums">
-                    {date} · {timeSlot}
+                  <span className="font-bold text-primary text-end tabular-nums">
+                    {formatDisplayDate(date, lang)} · {timeSlot}
                   </span>
                 </div>
                 <div className="flex justify-between">
@@ -332,50 +415,85 @@ export const StoreVisitBookingPage: React.FC = () => {
                   <input
                     id="visit-date"
                     type="date"
-                    min={TODAY_ISO}
+                    min={today}
+                    max={addDaysISO(today, STORE_INFO.bookingWindowDays)}
                     value={date}
-                    onChange={(e) => {
-                      const nextDate = e.target.value;
-                      setDate(nextDate);
-                      if (isSlotTaken(nextDate, timeSlot)) {
-                        const firstFree = STORE_VISIT_SLOTS.find((s) => !isSlotTaken(nextDate, s));
-                        if (firstFree) setTimeSlot(firstFree);
-                      }
-                    }}
+                    onChange={(e) => handleDateChange(e.target.value)}
+                    aria-describedby="visit-date-help"
                     className="w-full px-4 py-3 rounded-2xl bg-surface-container-low border border-outline-variant/35 text-sm tabular-nums"
                   />
+                  <p id="visit-date-help" className="text-[11px] text-on-surface-variant leading-relaxed">
+                    {storeHours
+                      ? lang === 'ar'
+                        ? `ساعات العمل في هذا اليوم: ${getStoreHoursLabel(date, 'ar')}`
+                        : `Opening hours that day: ${getStoreHoursLabel(date, 'en')}`
+                      : lang === 'ar'
+                      ? 'المتجر مغلق في هذا اليوم حسب البيانات المتاحة.'
+                      : 'The store is documented as closed on this day.'}
+                    {' '}
+                    {!STORE_INFO.hoursVerified && (
+                      <span className="text-tertiary font-semibold">
+                        {lang === 'ar' ? '(بانتظار تأكيد المالك)' : '(hours pending owner confirmation)'}
+                      </span>
+                    )}
+                  </p>
                 </div>
 
                 <div className="sm:col-span-7 space-y-2">
                   <span className="block text-xs font-bold text-primary">
                     {lang === 'ar' ? '3. اختر الوقت المتاح' : '3. Available Time Slots'}
                   </span>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                    {STORE_VISIT_SLOTS.map((slot) => {
-                      const taken = isSlotTaken(date, slot);
-                      const active = timeSlot === slot && !taken;
-                      return (
-                        <button
-                          key={slot}
-                          type="button"
-                          disabled={taken}
-                          onClick={() => {
-                            setTimeSlot(slot);
-                            if (errorMsg) setErrorMsg(null);
-                          }}
-                          className={`min-h-[44px] px-2.5 py-2 rounded-xl text-xs font-bold border tabular-nums transition-colors ${
-                            taken
-                              ? 'bg-surface-container text-on-surface-variant/45 border-outline-variant/20 cursor-not-allowed line-through'
-                              : active
-                              ? 'bg-primary text-on-primary border-primary cursor-pointer'
-                              : 'bg-surface-container-low text-primary border-outline-variant/35 hover:border-primary cursor-pointer'
-                          }`}
-                        >
-                          {slot}
-                        </button>
-                      );
-                    })}
-                  </div>
+                  {daySlots.length === 0 ? (
+                    <p className="text-xs text-tertiary bg-tertiary-fixed/30 border border-tertiary-fixed-dim/50 rounded-xl px-3.5 py-3 leading-relaxed">
+                      {getVisitDateIssue(date) === 'store-closed'
+                        ? lang === 'ar'
+                          ? 'المتجر مغلق في هذا اليوم. يرجى اختيار تاريخ آخر.'
+                          : 'The store is closed on this day. Please choose another date.'
+                        : lang === 'ar'
+                        ? 'لا توجد أوقات زيارة ضمن ساعات العمل في هذا اليوم. يرجى اختيار تاريخ آخر.'
+                        : 'No visit times fall inside opening hours for this day. Please choose another date.'}
+                    </p>
+                  ) : (
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                      {daySlots.map((slot) => {
+                        const taken = isSlotTaken(date, slot);
+                        const passed = isSlotInPastToday(date, slot);
+                        const disabled = taken || passed;
+                        const active = timeSlot === slot && !disabled;
+                        return (
+                          <button
+                            key={slot}
+                            type="button"
+                            disabled={disabled}
+                            aria-pressed={active}
+                            onClick={() => {
+                              setTimeSlot(slot);
+                              if (errorMsg) setErrorMsg(null);
+                            }}
+                            className={`min-h-[44px] px-2.5 py-2 rounded-xl text-xs font-bold border tabular-nums transition-colors ${
+                              disabled
+                                ? 'bg-surface-container text-on-surface-variant/45 border-outline-variant/20 cursor-not-allowed line-through'
+                                : active
+                                ? 'bg-primary text-on-primary border-primary cursor-pointer'
+                                : 'bg-surface-container-low text-primary border-outline-variant/35 hover:border-primary cursor-pointer'
+                            }`}
+                          >
+                            {slot}
+                            {taken && (
+                              <span className="sr-only">
+                                {lang === 'ar' ? ' (محجوز)' : ' (already reserved)'}
+                              </span>
+                            )}
+                            {passed && !taken && (
+                              <span className="sr-only">
+                                {lang === 'ar' ? ' (انتهى)' : ' (time passed)'}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -432,7 +550,7 @@ export const StoreVisitBookingPage: React.FC = () => {
                       onChange={(e) => setVisitors(Number(e.target.value))}
                       className="w-full min-h-[44px] px-4 py-2.5 rounded-2xl bg-surface-container-low border border-outline-variant/35 text-sm tabular-nums"
                     >
-                      {[1, 2, 3, 4, 5].map((n) => (
+                      {Array.from({ length: STORE_INFO.maxVisitors }, (_, i) => i + 1).map((n) => (
                         <option key={n} value={n}>
                           {n} {lang === 'ar' ? 'زائر' : n === 1 ? 'Visitor' : 'Visitors'}
                         </option>
@@ -484,9 +602,14 @@ export const StoreVisitBookingPage: React.FC = () => {
               </div>
               <div className="flex items-start gap-2.5">
                 <Clock className="w-4 h-4 text-secondary shrink-0 mt-0.5" />
-                <div>
+                <div className="space-y-1">
                   <p>{lang === 'ar' ? STORE_INFO.hoursSatThuAr : STORE_INFO.hoursSatThuEn}</p>
                   <p>{lang === 'ar' ? STORE_INFO.hoursFriAr : STORE_INFO.hoursFriEn}</p>
+                  {!STORE_INFO.hoursVerified && (
+                    <p className="text-[11px] leading-relaxed text-tertiary bg-tertiary-fixed/25 rounded-lg px-2.5 py-2">
+                      {lang === 'ar' ? STORE_INFO.hoursNoteAr : STORE_INFO.hoursNoteEn}
+                    </p>
+                  )}
                 </div>
               </div>
             </div>

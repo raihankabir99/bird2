@@ -19,18 +19,10 @@ import {
   VisitPurpose,
 } from '../types';
 import { ASSETS, PRODUCTS_CATALOG } from './catalog';
+import { addDaysISO, STORE_INFO, todayISODate } from './storeInfo';
 
-export const STORE_INFO = {
-  nameEn: 'CozyNest',
-  nameAr: 'كوزي نيست',
-  addressEn: 'King Abdullah Road, Al Hofuf, Al Ahsa 36362, Eastern Province, Saudi Arabia',
-  addressAr: 'طريق الملك عبدالله، الهفوف، الأحساء 36362، المنطقة الشرقية، المملكة العربية السعودية',
-  hoursSatThuEn: 'Sat – Thu: 9:30 AM – 10:30 PM',
-  hoursSatThuAr: 'السبت – الخميس: 9:30 صباحاً – 10:30 مساءً',
-  hoursFriEn: 'Friday: 4:00 PM – 11:00 PM',
-  hoursFriAr: 'الجمعة: 4:00 عصراً – 11:00 مساءً',
-  mapsUrl: 'https://maps.google.com/?q=King+Abdullah+Road+Al+Hofuf+Al+Ahsa+Saudi+Arabia',
-};
+// Store address, hours and visit rules live in ONE place: src/data/storeInfo.ts
+export { STORE_INFO };
 
 export const STORE_VISIT_PURPOSES: {
   id: VisitPurpose;
@@ -46,26 +38,12 @@ export const STORE_VISIT_PURPOSES: {
   { id: 'general-visit', en: 'General Store Visit', ar: 'زيارة عامة للمتجر' },
 ];
 
-export const STORE_VISIT_SLOTS: string[] = [
-  '10:00 AM',
-  '11:30 AM',
-  '01:30 PM',
-  '04:30 PM',
-  '06:00 PM',
-  '07:30 PM',
-  '09:00 PM',
-];
+// Kept for existing imports; always mirrors the central store configuration.
 
-function formatDateOffset(days: number): string {
-  const d = new Date();
-  d.setDate(d.getDate() + days);
-  return d.toISOString().split('T')[0];
-}
-
-export const TODAY_ISO = formatDateOffset(0);
-export const TOMORROW_ISO = formatDateOffset(1);
-export const IN_THREE_DAYS_ISO = formatDateOffset(3);
-export const PAST_ISO = formatDateOffset(-6);
+export const TODAY_ISO = todayISODate();
+export const TOMORROW_ISO = addDaysISO(TODAY_ISO, 1);
+export const IN_THREE_DAYS_ISO = addDaysISO(TODAY_ISO, 3);
+export const PAST_ISO = addDaysISO(TODAY_ISO, -6);
 
 export const DEMO_CUSTOMER_PROFILE: CustomerProfile = {
   id: 'cust-demo-1',
@@ -102,7 +80,7 @@ export const DEMO_ADDITIONAL_CUSTOMERS: CustomerProfile[] = [
 export const DEMO_APPOINTMENTS: StoreAppointment[] = [
   {
     id: 'apt-1',
-    reference: 'BLV-1042',
+    reference: 'CN-1042',
     purpose: 'browse-birds',
     date: TODAY_ISO,
     timeSlot: '04:30 PM',
@@ -118,7 +96,7 @@ export const DEMO_APPOINTMENTS: StoreAppointment[] = [
   },
   {
     id: 'apt-2',
-    reference: 'BLV-1043',
+    reference: 'CN-1043',
     purpose: 'browse-fish',
     date: TODAY_ISO,
     timeSlot: '06:00 PM',
@@ -133,7 +111,7 @@ export const DEMO_APPOINTMENTS: StoreAppointment[] = [
   },
   {
     id: 'apt-3',
-    reference: 'BLV-1044',
+    reference: 'CN-1044',
     purpose: 'explore-supplies',
     date: TOMORROW_ISO,
     timeSlot: '07:30 PM',
@@ -147,7 +125,7 @@ export const DEMO_APPOINTMENTS: StoreAppointment[] = [
   },
   {
     id: 'apt-4',
-    reference: 'BLV-1019',
+    reference: 'CN-1019',
     purpose: 'general-visit',
     date: PAST_ISO,
     timeSlot: '04:30 PM',
@@ -723,8 +701,8 @@ export const DEMO_NOTIFICATIONS: CareNotification[] = [
       ar: 'تذكير بموعد زيارة المتجر (تجريبي)',
     },
     body: {
-      en: 'Your demo store visit BLV-1042 for Browse Birds is scheduled at 04:30 PM at King Abdullah Road, Al Hofuf.',
-      ar: 'موعد زيارتك التجريبي رقم BLV-1042 لاستكشاف الطيور مجدول الساعة 4:30 عصراً في طريق الملك عبدالله، الهفوف.',
+      en: 'Your demo store visit CN-1042 for Browse Birds is scheduled at 04:30 PM at King Abdullah Road, Al Hofuf.',
+      ar: 'موعد زيارتك التجريبي رقم CN-1042 لاستكشاف الطيور مجدول الساعة 4:30 عصراً في طريق الملك عبدالله، الهفوف.',
     },
     date: TODAY_ISO,
     read: false,

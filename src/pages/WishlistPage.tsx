@@ -2,11 +2,11 @@ import React, { useMemo, useState } from 'react';
 import {
   ArrowRight,
   Heart,
-  MessageCircle,
   ShieldCheck,
   ShoppingBag,
   Trash2,
 } from 'lucide-react';
+import { WhatsAppIcon } from '../components/WhatsAppIcon';
 import { useStore } from '../context/StoreContext';
 import {
   BIRDS_CATALOG,
@@ -115,14 +115,14 @@ export const WishlistPage: React.FC = () => {
     filteredProducts.length > 0;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-10">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-14 space-y-8">
       {/* Header + Registry Summary Card */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <div className="lg:col-span-7 space-y-3">
           <span className="text-xs font-bold uppercase tracking-[0.2em] text-secondary">
             {lang === 'ar' ? 'سجل الاختيارات المفضلة' : 'Personal Companion Registry'}
           </span>
-          <h1 className="font-serif-display text-4xl sm:text-5xl font-bold text-primary">
+          <h1 className="font-serif-display text-3xl sm:text-4xl lg:text-5xl font-bold text-primary">
             {lang === 'ar' ? 'قائمة أمنياتك المحفوظة' : 'Your Saved Companions & Supplies'}
           </h1>
           <p className="text-sm sm:text-base text-on-surface-variant max-w-xl">
@@ -173,7 +173,7 @@ export const WishlistPage: React.FC = () => {
               rel="noopener noreferrer"
               className="px-4 py-3 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-primary hover:border-primary text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
             >
-              <MessageCircle className="w-4 h-4 text-secondary" />
+              <WhatsAppIcon className="w-4 h-4 text-secondary" />
               <span>{lang === 'ar' ? 'مشاركة واتساب' : 'Share via WhatsApp'}</span>
             </a>
           </div>
@@ -208,7 +208,7 @@ export const WishlistPage: React.FC = () => {
       </div>
 
       {!hasVisibleItems ? (
-        <div className="bg-surface-container-low rounded-3xl p-12 text-center space-y-4">
+        <div className="bg-surface-container-low rounded-3xl p-8 sm:p-12 text-center space-y-4">
           <Heart className="w-10 h-10 text-secondary/60 mx-auto" />
           <h2 className="font-serif-display text-2xl font-bold text-primary">
             {lang === 'ar' ? 'لا توجد عناصر محفوظة في هذا القسم' : 'No saved items in this category yet'}
@@ -303,7 +303,7 @@ export const WishlistPage: React.FC = () => {
                           onClick={() => navigate('bird-details', { birdId: bird.id })}
                           className="bg-primary text-on-primary text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer inline-flex items-center gap-1"
                         >
-                          <span>{lang === 'ar' ? 'التفاصيل' : 'Inspect'}</span>
+                          <span>{lang === 'ar' ? 'التفاصيل' : 'View Details'}</span>
                           <ArrowRight className={`w-3.5 h-3.5 ${lang === 'ar' ? 'rotate-180' : ''}`} />
                         </button>
                         <a
@@ -314,7 +314,7 @@ export const WishlistPage: React.FC = () => {
                           rel="noopener noreferrer"
                           className="bg-surface-container text-primary text-xs font-bold px-4 py-2.5 rounded-xl inline-flex items-center gap-1.5"
                         >
-                          <MessageCircle className="w-3.5 h-3.5 text-secondary" />
+                          <WhatsAppIcon className="w-3.5 h-3.5 text-secondary" />
                           <span>{lang === 'ar' ? 'استفسار واتساب' : 'Inquire'}</span>
                         </a>
                       </div>
@@ -393,7 +393,7 @@ export const WishlistPage: React.FC = () => {
                           rel="noopener noreferrer"
                           className="bg-surface-container text-primary text-xs font-bold px-4 py-2.5 rounded-xl inline-flex items-center gap-1.5"
                         >
-                          <MessageCircle className="w-3.5 h-3.5 text-secondary" />
+                          <WhatsAppIcon className="w-3.5 h-3.5 text-secondary" />
                           <span>{lang === 'ar' ? 'استفسار التوفر' : 'Ask Availability'}</span>
                         </a>
                       </div>
@@ -472,7 +472,7 @@ export const WishlistPage: React.FC = () => {
                           rel="noopener noreferrer"
                           className="bg-surface-container text-primary text-xs font-bold px-4 py-2.5 rounded-xl inline-flex items-center gap-1.5"
                         >
-                          <MessageCircle className="w-3.5 h-3.5 text-secondary" />
+                          <WhatsAppIcon className="w-3.5 h-3.5 text-secondary" />
                           <span>{lang === 'ar' ? 'استفسار التوفر' : 'Ask Availability'}</span>
                         </a>
                       </div>

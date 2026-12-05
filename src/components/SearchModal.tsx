@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { ArrowRight, Search, X } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import {
@@ -9,6 +9,7 @@ import {
   formatSar,
 } from '../data/catalog';
 import { ResilientImage } from './ResilientImage';
+import { useEscapeKey } from '../utils/useEscapeKey';
 import { ProductPriceDisplay } from './ProductPriceDisplay';
 
 const SEARCH_SUGGESTIONS = [
@@ -24,14 +25,7 @@ export const SearchModal: React.FC = () => {
   const { lang, searchOpen, setSearchOpen, navigate } = useStore();
   const [query, setQuery] = useState('');
 
-  useEffect(() => {
-    if (!searchOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSearchOpen(false);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [searchOpen, setSearchOpen]);
+  useEscapeKey(searchOpen, () => setSearchOpen(false));
 
   const { birds, fish, tortoises, products } = useMemo(() => {
     const q = query.trim().toLowerCase();

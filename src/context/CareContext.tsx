@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AdminCoupon,
   AppointmentStatus,
@@ -39,8 +39,14 @@ import {
   DEMO_QUESTIONS,
   DEMO_REMINDERS,
   DEMO_REVIEWS,
+  STORE_VISIT_PURPOSES,
   TODAY_ISO,
 } from '../data/careDemoData';
+import {
+  getVisitSlotIssue,
+  STORE_INFO,
+  VISIT_ISSUE_MESSAGES,
+} from '../data/storeInfo';
 import { PRODUCTS_CATALOG } from '../data/catalog';
 import { useStore } from './StoreContext';
 
@@ -91,20 +97,264 @@ const DEFAULT_CARE_STATE: PersistedCareState = {
   activeStaffRole: 'Owner / Admin',
 };
 
+/* --- Corrupted / outdated localStorage protection ------------------------- */
+
+const APPOINTMENT_STATUS_VALUES: AppointmentStatus[] = [
+  'Pending',
+  'Confirmed',
+  'Arrived',
+  'Completed',
+  'Cancelled',
+];
+const ORDER_STATUS_VALUES: OrderStatus[] = [
+  'Pending',
+  'Confirmed',
+  'Processing',
+  'Ready for Pickup',
+  'Completed',
+  'Cancelled',
+];
+const ANIMAL_KIND_VALUES = ['bird', 'fish', 'tortoise'];
+const STAFF_ROLE_VALUES: StaffRole[] = [
+  'Owner / Admin',
+  'Store Manager',
+  'Store Staff',
+  'Content Moderator',
+];
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isString(value: unknown): value is string {
+  return typeof value === 'string';
+}
+
+function hasStringFields(value: unknown, fields: string[]): boolean {
+  return isRecord(value) && fields.every((field) => isString(value[field]));
+}
+
+function sanitizeList<T>(
+  value: unknown,
+  isValid: (item: unknown) => boolean,
+  fallback: T[]
+): T[] {
+  if (!Array.isArray(value)) return fallback;
+  return value.filter(isValid) as T[];
+}
+
+function sanitizeProfile(value: unknown, fallback: CustomerProfile): CustomerProfile {
+  if (!isRecord(value)) return fallback;
+  if (!isString(value.id) || !isString(value.name) || !isString(value.phone)) return fallback;
+  return {
+    id: value.id,
+    name: value.name,
+    phone: value.phone,
+    email: isString(value.email) ? value.email : '',
+    city: isString(value.city) ? value.city : '',
+    joinedDate: isString(value.joinedDate) ? value.joinedDate : fallback.joinedDate,
+    isDemo: true,
+  };
+}
+
+/**
+ * Rebuilds the persisted state from scratch, keeping only well-formed known keys.
+ * Any corrupted, partial or unexpected value falls back to the demo default for
+ * that section instead of crashing the portal.
+ */
+function sanitizeCareState(raw: unknown): PersistedCareState {
+  if (!isRecord(raw)) return DEFAULT_CARE_STATE;
+
+  const isAppointment = (item: unknown) =>
+    hasStringFields(item, [
+      'id',
+      'reference',
+      'purpose',
+      'date',
+      'timeSlot',
+      'customerName',
+      'phone',
+      'status',
+    ]) &&
+    isRecord(item) &&
+    typeof item.visitors === 'number' &&
+    APPOINTMENT_STATUS_VALUES.includes(item.status as AppointmentStatus);
+
+  const isPet = (item: unknown) =>
+    hasStringFields(item, ['id', 'customerId', 'name', 'species', 'category', 'photo']) &&
+    isRecord(item) &&
+    ANIMAL_KIND_VALUES.includes(item.category as string);
+
+  const isOrder = (item: unknown) =>
+    hasStringFields(item, ['id', 'orderNumber', 'customerName', 'status']) &&
+    Array.isArray((item as CustomerOrderRecord).items) &&
+    typeof (item as CustomerOrderRecord).totalSar === 'number' &&
+    ORDER_STATUS_VALUES.includes((item as CustomerOrderRecord).status);
+
+  const isNotification = (item: unknown) =>
+    hasStringFields(item, ['id', 'date']) &&
+    isRecord(item) &&
+    isRecord(item.title) &&
+    isRecord(item.body) &&
+    typeof item.read === 'boolean';
+
+  return {
+    appointments: sanitizeList(raw.appointments, isAppointment, DEFAULT_CARE_STATE.appointments),
+    customerProfile: sanitizeProfile(raw.customerProfile, DEFAULT_CARE_STATE.customerProfile),
+    customers: sanitizeList(
+      raw.customers,
+      (item) => hasStringFields(item, ['id', 'name', 'phone']),
+      DEFAULT_CARE_STATE.customers
+    ),
+    pets: sanitizeList(raw.pets, isPet, DEFAULT_CARE_STATE.pets),
+    journalEntries: sanitizeList(
+      raw.journalEntries,
+      (item) => hasStringFields(item, ['id', 'petId', 'date', 'category', 'notes']),
+      DEFAULT_CARE_STATE.journalEntries
+    ),
+    reminders: sanitizeList(
+      raw.reminders,
+      (item) =>
+        hasStringFields(item, ['id', 'title', 'type', 'petId', 'date', 'time', 'repeat']) &&
+        isRecord(item) &&
+        typeof item.completed === 'boolean',
+      DEFAULT_CARE_STATE.reminders
+    ),
+    healthRecords: sanitizeList(
+      raw.healthRecords,
+      (item) => hasStringFields(item, ['id', 'petId', 'type', 'date', 'title']),
+      DEFAULT_CARE_STATE.healthRecords
+    ),
+    savedGuideIds: Array.isArray(raw.savedGuideIds)
+      ? raw.savedGuideIds.filter(isString)
+      : DEFAULT_CARE_STATE.savedGuideIds,
+    questions: sanitizeList(
+      raw.questions,
+      (item) => hasStringFields(item, ['id', 'authorName', 'category', 'question', 'date', 'status']),
+      DEFAULT_CARE_STATE.questions
+    ),
+    reviews: sanitizeList(
+      raw.reviews,
+      (item) =>
+        hasStringFields(item, ['id', 'authorName', 'productId', 'title', 'body', 'date', 'status']) &&
+        isRecord(item) &&
+        typeof item.rating === 'number',
+      DEFAULT_CARE_STATE.reviews
+    ),
+    photoShares: sanitizeList(
+      raw.photoShares,
+      (item) =>
+        hasStringFields(item, ['id', 'authorName', 'animalCategory', 'caption', 'imageUrl', 'date', 'status']) &&
+        isRecord(item) &&
+        ANIMAL_KIND_VALUES.includes(item.animalCategory as string),
+      DEFAULT_CARE_STATE.photoShares
+    ),
+    orders: sanitizeList(raw.orders, isOrder, DEFAULT_CARE_STATE.orders),
+    inventory: sanitizeList(
+      raw.inventory,
+      (item) =>
+        hasStringFields(item, ['productId', 'sku', 'status']) &&
+        isRecord(item) &&
+        typeof item.demoStockCount === 'number',
+      DEFAULT_CARE_STATE.inventory
+    ),
+    adminProducts: sanitizeList(
+      raw.adminProducts,
+      (item) =>
+        hasStringFields(item, ['id', 'slug']) &&
+        isRecord(item) &&
+        isRecord(item.name) &&
+        typeof item.price === 'number',
+      DEFAULT_CARE_STATE.adminProducts
+    ),
+    coupons: sanitizeList(
+      raw.coupons,
+      (item) =>
+        hasStringFields(item, ['id', 'code', 'discountType', 'startDate', 'expiryDate']) &&
+        isRecord(item) &&
+        typeof item.discountValue === 'number',
+      DEFAULT_CARE_STATE.coupons
+    ),
+    inquiries: sanitizeList(
+      raw.inquiries,
+      (item) => hasStringFields(item, ['id', 'category', 'customerName', 'phone', 'date', 'message', 'status']),
+      DEFAULT_CARE_STATE.inquiries
+    ),
+    notifications: sanitizeList(raw.notifications, isNotification, DEFAULT_CARE_STATE.notifications),
+    careGuides: sanitizeList(
+      raw.careGuides,
+      (item) =>
+        hasStringFields(item, ['id', 'category', 'animalType']) &&
+        isRecord(item) &&
+        isRecord(item.title),
+      DEFAULT_CARE_STATE.careGuides
+    ),
+    activeStaffRole: STAFF_ROLE_VALUES.includes(raw.activeStaffRole as StaffRole)
+      ? (raw.activeStaffRole as StaffRole)
+      : DEFAULT_CARE_STATE.activeStaffRole,
+  };
+}
+
 function loadInitialCareState(): PersistedCareState {
+  if (typeof window === 'undefined') return DEFAULT_CARE_STATE;
   try {
     const raw =
       localStorage.getItem(CARE_STORAGE_KEY) ??
       localStorage.getItem(LEGACY_CARE_STORAGE_KEY);
     if (!raw) return DEFAULT_CARE_STATE;
-    const parsed = JSON.parse(raw) as Partial<PersistedCareState>;
-    return {
-      ...DEFAULT_CARE_STATE,
-      ...parsed,
-    };
+    return sanitizeCareState(JSON.parse(raw));
   } catch {
+    // Unreadable/corrupted JSON: continue with demo defaults; the next save
+    // replaces the broken payload with a valid one.
     return DEFAULT_CARE_STATE;
   }
+}
+
+/* --- Shared appointment validation --------------------------------------- */
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function validateAppointmentInput(
+  payload: {
+    purpose: StoreAppointment['purpose'];
+    date: string;
+    timeSlot: string;
+    customerName: string;
+    phone: string;
+    email?: string;
+    visitors: number;
+  },
+  lang: 'en' | 'ar'
+): string | null {
+  if (payload.customerName.trim().length < 2) {
+    return lang === 'ar'
+      ? 'يرجى إدخال اسم الزائر الكامل (حرفان على الأقل).'
+      : 'Please enter the visitor’s full name (at least 2 characters).';
+  }
+  const digits = payload.phone.replace(/\D/g, '');
+  if (digits.length < 7 || digits.length > 15) {
+    return lang === 'ar'
+      ? 'يرجى إدخال رقم جوال صحيح (7 إلى 15 رقماً).'
+      : 'Please enter a valid mobile number (7 to 15 digits).';
+  }
+  if (payload.email && !EMAIL_PATTERN.test(payload.email)) {
+    return lang === 'ar' ? 'صيغة البريد الإلكتروني غير صحيحة.' : 'Please enter a valid email address.';
+  }
+  if (
+    !Number.isInteger(payload.visitors) ||
+    payload.visitors < 1 ||
+    payload.visitors > STORE_INFO.maxVisitors
+  ) {
+    return lang === 'ar'
+      ? `عدد الزوار يجب أن يكون بين 1 و ${STORE_INFO.maxVisitors}.`
+      : `Visitors must be between 1 and ${STORE_INFO.maxVisitors}.`;
+  }
+  if (!STORE_VISIT_PURPOSES.some((purpose) => purpose.id === payload.purpose)) {
+    return lang === 'ar' ? 'يرجى اختيار غرض زيارة صحيح.' : 'Please choose a valid visit purpose.';
+  }
+  const slotIssue = getVisitSlotIssue(payload.date, payload.timeSlot);
+  if (slotIssue) return VISIT_ISSUE_MESSAGES[slotIssue][lang];
+  return null;
 }
 
 interface CareContextValue {
@@ -131,7 +381,7 @@ interface CareContextValue {
 
   // Care Journal
   journalEntries: CareJournalEntry[];
-  addJournalEntry: (entry: Omit<CareJournalEntry, 'id' | 'createdAt'>) => CareJournalEntry;
+  addJournalEntry: (entry: Omit<CareJournalEntry, 'id' | 'createdAt'>) => CareJournalEntry | null;
   updateJournalEntry: (id: string, patch: Partial<CareJournalEntry>) => void;
   deleteJournalEntry: (id: string) => void;
 
@@ -229,13 +479,24 @@ export const CareProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const { lang, showToast, lastOrder } = useStore();
   const [state, setState] = useState<PersistedCareState>(() => loadInitialCareState());
 
+  const storageWarningShownRef = useRef(false);
+
   useEffect(() => {
     try {
       localStorage.setItem(CARE_STORAGE_KEY, JSON.stringify(state));
     } catch {
-      // ignore storage quota errors on large demo photo previews
+      // Large local photo previews can exceed the browser quota. Warn once instead
+      // of failing silently, and never claim the data was saved elsewhere.
+      if (!storageWarningShownRef.current) {
+        storageWarningShownRef.current = true;
+        showToast(
+          lang === 'ar'
+            ? 'تعذر حفظ البيانات المحلية: مساحة المتصفح ممتلئة. احذف بعض صور المعاينة.'
+            : 'Local demo data could not be saved: browser storage is full. Remove some preview photos.'
+        );
+      }
     }
-  }, [state]);
+  }, [state, lang]);
 
   // Reflect any new checkout order created in ShoppingCartPage into Customer Orders history cleanly
   useEffect(() => {
@@ -281,6 +542,12 @@ export const CareProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const bookAppointment: CareContextValue['bookAppointment'] = (payload) => {
+    const validationError = validateAppointmentInput(payload, lang);
+    if (validationError) {
+      showToast(validationError);
+      return { ok: false, error: validationError };
+    }
+
     if (isSlotTaken(payload.date, payload.timeSlot)) {
       const msg =
         lang === 'ar'
@@ -290,7 +557,7 @@ export const CareProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return { ok: false, error: msg };
     }
 
-    const reference = `BLV-${Math.floor(2000 + Math.random() * 7999)}`;
+    const reference = `CN-${Math.floor(2000 + Math.random() * 7999)}`;
     const newAppointment: StoreAppointment = {
       ...payload,
       id: `apt-${Date.now()}`,
@@ -335,6 +602,7 @@ export const CareProvider: React.FC<{ children: React.ReactNode }> = ({ children
     status: AppointmentStatus,
     staffNotes?: string
   ) => {
+    if (!APPOINTMENT_STATUS_VALUES.includes(status)) return;
     setState((prev) => ({
       ...prev,
       appointments: prev.appointments.map((a) =>
@@ -353,6 +621,21 @@ export const CareProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const rescheduleAppointment = (id: string, newDate: string, newTimeSlot: string): boolean => {
+    const target = state.appointments.find((a) => a.id === id);
+    if (!target) return false;
+    if (target.status === 'Completed' || target.status === 'Cancelled') {
+      showToast(
+        lang === 'ar'
+          ? 'لا يمكن تعديل موعد مكتمل أو ملغي. يرجى حجز زيارة جديدة.'
+          : 'A completed or cancelled visit cannot be rescheduled. Please book a new visit.'
+      );
+      return false;
+    }
+    const slotIssue = getVisitSlotIssue(newDate, newTimeSlot);
+    if (slotIssue) {
+      showToast(VISIT_ISSUE_MESSAGES[slotIssue][lang]);
+      return false;
+    }
     if (isSlotTaken(newDate, newTimeSlot, id)) {
       showToast(
         lang === 'ar'
@@ -391,6 +674,25 @@ export const CareProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const updateCustomerProfile = (patch: Partial<CustomerProfile>) => {
+    if (patch.name !== undefined && patch.name.trim().length < 2) {
+      showToast(lang === 'ar' ? 'يرجى إدخال الاسم الكامل.' : 'Please enter your full name.');
+      return;
+    }
+    if (patch.phone !== undefined) {
+      const digits = patch.phone.replace(/\D/g, '');
+      if (digits.length < 7 || digits.length > 15) {
+        showToast(
+          lang === 'ar' ? 'يرجى إدخال رقم جوال صحيح.' : 'Please enter a valid phone number.'
+        );
+        return;
+      }
+    }
+    if (patch.email && !EMAIL_PATTERN.test(patch.email)) {
+      showToast(
+        lang === 'ar' ? 'صيغة البريد الإلكتروني غير صحيحة.' : 'Please enter a valid email address.'
+      );
+      return;
+    }
     setState((prev) => {
       const updated = { ...prev.customerProfile, ...patch };
       return {
@@ -403,6 +705,19 @@ export const CareProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const addPet: CareContextValue['addPet'] = (pet) => {
+    const existing = state.pets.find(
+      (p) =>
+        p.name.trim().toLowerCase() === pet.name.trim().toLowerCase() &&
+        p.species.trim().toLowerCase() === pet.species.trim().toLowerCase()
+    );
+    if (existing) {
+      showToast(
+        lang === 'ar'
+          ? `يوجد بالفعل ملف بالاسم نفسه (${pet.name}).`
+          : `A pet profile for ${pet.name} already exists.`
+      );
+      return existing;
+    }
     const next: PetProfile = {
       ...pet,
       id: `pet-${Date.now()}`,
@@ -422,14 +737,43 @@ export const CareProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const deletePet = (id: string) => {
+    // Remove dependent records so nothing is left pointing at a deleted pet.
     setState((prev) => ({
       ...prev,
       pets: prev.pets.filter((p) => p.id !== id),
+      journalEntries: prev.journalEntries.filter((j) => j.petId !== id),
+      reminders: prev.reminders.filter((r) => r.petId !== id),
+      healthRecords: prev.healthRecords.filter((h) => h.petId !== id),
     }));
-    showToast(lang === 'ar' ? 'تم حذف الملف' : 'Pet profile removed');
+    showToast(
+      lang === 'ar'
+        ? 'تم حذف الملف وسجلات الرعاية المرتبطة به'
+        : 'Pet profile and its care records removed'
+    );
   };
 
   const addJournalEntry: CareContextValue['addJournalEntry'] = (entry) => {
+    if (!state.pets.some((pet) => pet.id === entry.petId)) {
+      showToast(
+        lang === 'ar' ? 'يرجى اختيار حيوان أليف صحيح.' : 'Please choose a valid pet profile.'
+      );
+      return null;
+    }
+    const duplicate = state.journalEntries.find(
+      (j) =>
+        j.petId === entry.petId &&
+        j.date === entry.date &&
+        j.category === entry.category &&
+        j.notes.trim().toLowerCase() === entry.notes.trim().toLowerCase()
+    );
+    if (duplicate) {
+      showToast(
+        lang === 'ar'
+          ? 'توجد تدوينة مطابقة لهذا اليوم بالفعل.'
+          : 'A matching journal entry already exists for that day.'
+      );
+      return null;
+    }
     const next: CareJournalEntry = {
       ...entry,
       id: `jrn-${Date.now()}`,
@@ -457,6 +801,23 @@ export const CareProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const addReminder: CareContextValue['addReminder'] = (rem) => {
+    if (!state.pets.some((pet) => pet.id === rem.petId)) {
+      showToast(lang === 'ar' ? 'يرجى اختيار حيوان أليف صحيح.' : 'Please choose a valid pet profile.');
+      return;
+    }
+    const duplicate = state.reminders.find(
+      (r) =>
+        r.petId === rem.petId &&
+        r.date === rem.date &&
+        r.time === rem.time &&
+        r.title.trim().toLowerCase() === rem.title.trim().toLowerCase()
+    );
+    if (duplicate) {
+      showToast(
+        lang === 'ar' ? 'يوجد تذكير مطابق بالفعل.' : 'A matching reminder already exists.'
+      );
+      return;
+    }
     const next: CareReminder = { ...rem, id: `rem-${Date.now()}`, completed: false };
     setState((prev) => ({ ...prev, reminders: [next, ...prev.reminders] }));
     showToast(lang === 'ar' ? 'تمت إضافة التذكير' : 'Care reminder added');
@@ -476,6 +837,10 @@ export const CareProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const addHealthRecord: CareContextValue['addHealthRecord'] = (rec) => {
+    if (!state.pets.some((pet) => pet.id === rec.petId)) {
+      showToast(lang === 'ar' ? 'يرجى اختيار حيوان أليف صحيح.' : 'Please choose a valid pet profile.');
+      return;
+    }
     const next: HealthRecord = { ...rec, id: `hr-${Date.now()}` };
     setState((prev) => ({ ...prev, healthRecords: [next, ...prev.healthRecords] }));
     showToast(lang === 'ar' ? 'تمت إضافة السجل الشخصي' : 'Personal health record saved');

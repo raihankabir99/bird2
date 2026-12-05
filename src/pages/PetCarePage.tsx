@@ -18,15 +18,15 @@ export const PetCarePage: React.FC = () => {
   const { careGuides, savedGuideIds, toggleSaveGuide } = useCare();
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-12">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-14 space-y-8">
       {/* Banner */}
-      <div className="bg-surface-container-low rounded-[32px] p-8 sm:p-12 border border-outline-variant/25 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <div className="bg-surface-container-low rounded-3xl sm:rounded-[32px] p-6 sm:p-12 border border-outline-variant/25 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <div className="lg:col-span-8 space-y-4">
           <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-secondary">
             <BookOpen className="w-4 h-4 text-secondary" />
             <span>{lang === 'ar' ? 'مركز المعرفة والرعاية المتخصصة' : 'Companion Husbandry & Care Center'}</span>
           </span>
-          <h1 className="font-serif-display text-3xl sm:text-4xl lg:text-5xl font-bold text-primary leading-tight">
+          <h1 className="font-serif-display text-2xl sm:text-3xl lg:text-4xl lg:text-5xl font-bold text-primary leading-tight">
             {lang === 'ar'
               ? 'دليلك الشامل لرفاهية طيورك، أسماكك، وسلاحفك'
               : 'Practical Care Guides for Birds, Fish & Tortoises'}
@@ -73,7 +73,7 @@ export const PetCarePage: React.FC = () => {
           return (
             <article
               key={g.id}
-              className="bg-surface-container-lowest rounded-[32px] overflow-hidden border border-outline-variant/30 shadow-xs flex flex-col group hover:shadow-md transition-all"
+              className="bg-surface-container-lowest rounded-3xl sm:rounded-[32px] overflow-hidden border border-outline-variant/30 shadow-xs flex flex-col group hover:shadow-md transition-all"
             >
               <div className="relative aspect-[16/10] bg-surface-container overflow-hidden">
                 <ResilientImage
@@ -87,7 +87,15 @@ export const PetCarePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => toggleSaveGuide(g.id)}
-                  aria-label={isSaved ? 'Remove from saved guides' : 'Save care guide'}
+                  aria-label={
+                    isSaved
+                      ? lang === 'ar'
+                        ? 'إزالة من الأدلة المحفوظة'
+                        : 'Remove from saved guides'
+                      : lang === 'ar'
+                      ? 'حفظ دليل الرعاية'
+                      : 'Save care guide'
+                  }
                   className={`absolute top-3.5 end-3.5 min-h-[36px] px-3 py-1 rounded-full text-[11px] font-bold inline-flex items-center gap-1 shadow-xs cursor-pointer ${
                     isSaved
                       ? 'bg-primary text-on-primary'

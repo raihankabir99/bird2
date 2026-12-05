@@ -28,13 +28,13 @@ export const ClinicCard: React.FC<ClinicCardProps> = ({ clinic, selected, onSele
         <div className="space-y-1">
           <p className="text-[11px] font-bold uppercase tracking-wider text-secondary">
             {clinic.specialtyLabel[lang]} ·{' '}
-            {clinic.verified
-              ? lang === 'ar'
-                ? 'بيانات موثقة'
-                : 'Verified'
-              : lang === 'ar'
-              ? 'نموذج تجريبي'
-              : 'Sample Directory Entry'}
+            {clinic.verified ? (
+              <span className="text-primary">{lang === 'ar' ? 'بيانات موثقة' : 'Verified'}</span>
+            ) : (
+              <span className="text-tertiary">
+                {lang === 'ar' ? 'تجريبي · غير موثق' : 'DEMO · NOT VERIFIED'}
+              </span>
+            )}
           </p>
           <button type="button" onClick={onSelect} className="text-start cursor-pointer">
             <h3 className="font-serif-display text-lg font-bold text-primary hover:text-secondary transition-colors">
@@ -129,7 +129,9 @@ export const ClinicMap: React.FC<ClinicMapProps> = ({
       <div className="p-4 sm:p-5 border-b border-outline-variant/20 flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-wider text-secondary">
-            {lang === 'ar' ? 'خريطة استرشادية · جاهزة لربط API الخرائط' : 'Map-Ready Directory Preview'}
+            {lang === 'ar'
+              ? 'خريطة توضيحية · المواقع ليست إحداثيات حقيقية'
+              : 'Illustrative Map · Pins Are Not Real Coordinates'}
           </p>
           <h2 className="font-serif-display text-lg font-bold text-primary">
             {lang === 'ar' ? 'موقع البحث في الأحساء والشرقية' : 'Al Ahsa & Regional Clinic Map'}
@@ -178,7 +180,7 @@ export const ClinicMap: React.FC<ClinicMapProps> = ({
             </text>
           </g>
 
-          {/* Clinic Demo Pins */}
+          {/* Clinic Demo Pins — decorative placement, NOT geographic coordinates */}
           {clinics.map((c, idx) => {
             const positions = [
               { x: 165, y: 115 },
@@ -193,7 +195,17 @@ export const ClinicMap: React.FC<ClinicMapProps> = ({
                 key={c.id}
                 transform={`translate(${pos.x}, ${pos.y})`}
                 onClick={() => onSelectClinic(c.id)}
-                className="cursor-pointer"
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    onSelectClinic(c.id);
+                  }
+                }}
+                role="button"
+                tabIndex={0}
+                aria-pressed={isSel}
+                aria-label={c.name[lang]}
+                className="cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2"
               >
                 <circle
                   r={isSel ? 13 : 10}
@@ -226,6 +238,16 @@ export const ClinicMap: React.FC<ClinicMapProps> = ({
           })}
         </svg>
 
+        {clinics.length === 0 && (
+          <div className="absolute inset-4 rounded-2xl bg-surface-container-lowest/92 border border-outline-variant/40 flex items-center justify-center p-6 text-center">
+            <p className="text-xs sm:text-sm font-semibold text-primary leading-relaxed max-w-xs">
+              {lang === 'ar'
+                ? 'لا توجد سجلات تجريبية مطابقة للخريطة. استخدم "بحث حي في خرائط جوجل" للعيادات الحقيقية.'
+                : 'No demo listings match the map filter. Use “Live Google Maps Search” for real clinics.'}
+            </p>
+          </div>
+        )}
+
         {userCoords && (
           <div className="absolute bottom-6 start-6 bg-surface-container-lowest/95 px-3 py-1.5 rounded-full text-[11px] font-bold text-primary border border-outline-variant/40 shadow-xs tabular-nums inline-flex items-center gap-1.5">
             <MapPin className="w-3.5 h-3.5 text-secondary" />
@@ -236,16 +258,23 @@ export const ClinicMap: React.FC<ClinicMapProps> = ({
         )}
       </div>
 
-      {activeClinic && (
-        <div className="p-4 bg-surface-container-lowest border-t border-outline-variant/20 flex items-start gap-2.5 text-xs text-on-surface-variant">
-          <ShieldAlert className="w-4 h-4 text-secondary shrink-0 mt-0.5" />
+      <div className="p-4 bg-surface-container-lowest border-t border-outline-variant/20 flex items-start gap-2.5 text-xs text-on-surface-variant">
+        <ShieldAlert className="w-4 h-4 text-secondary shrink-0 mt-0.5" />
+        <div className="space-y-1 leading-relaxed">
+          {activeClinic ? (
+            <p>
+              {lang === 'ar'
+                ? `العنصر المحدد: ${activeClinic.name.ar} — سجل تجريبي غير موثق. المواقع على الخريطة توضيحية وليست إحداثيات حقيقية.`
+                : `Selected: ${activeClinic.name.en} — demo listing, not verified. Map pins are illustrative and are not real coordinates.`}
+            </p>
+          ) : null}
           <p>
             {lang === 'ar'
-              ? `العنصر المحدد: ${activeClinic.name.ar}. لا تتوفر بيانات عيادات حية بدون مفتاح API للخرائط — اضغط "بحث حي في خرائط جوجل" للحصول على العيادات الحقيقية المفتوحة الآن.`
-              : `Selected: ${activeClinic.name.en}. Live clinic records require a map API integration; tap "Live Google Maps Search" above for verified nearby clinics.`}
+              ? 'لا تتوفر بيانات عيادات حية بدون خدمة خرائط — اضغط "بحث حي في خرائط جوجل" للحصول على العيادات الحقيقية المفتوحة الآن.'
+              : 'Live clinic records need a map service integration; tap “Live Google Maps Search” for verified clinics open now.'}
           </p>
         </div>
-      )}
+      </div>
     </div>
   );
 };

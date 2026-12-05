@@ -2,8 +2,11 @@ import React, { useState } from 'react';
 import { Edit3, Plus, Trash2, Upload, X } from 'lucide-react';
 import { AnimalKind, PetGender, PetProfile } from '../../types';
 import { ASSETS } from '../../data/catalog';
+import { useEscapeKey } from '../../utils/useEscapeKey';
 import { useStore } from '../../context/StoreContext';
 import { useCare } from '../../context/CareContext';
+
+const MAX_PHOTO_BYTES = 1_500_000;
 
 const SAMPLE_PHOTOS: Record<AnimalKind, { label: string; url: string }[]> = {
   bird: [
@@ -29,7 +32,7 @@ const ANIMAL_LABELS: Record<AnimalKind, { en: string; ar: string }> = {
 };
 
 export const PetProfilesSection: React.FC = () => {
-  const { lang } = useStore();
+  const { lang, showToast } = useStore();
   const { pets, addPet, updatePet, deletePet } = useCare();
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -42,6 +45,8 @@ export const PetProfilesSection: React.FC = () => {
   const [gender, setGender] = useState<PetGender>('unknown');
   const [photo, setPhoto] = useState<string>(ASSETS.africanGrey);
   const [careNotes, setCareNotes] = useState('');
+
+  useEscapeKey(modalOpen, () => setModalOpen(false));
 
   const openCreate = () => {
     setEditingId(null);
@@ -78,6 +83,15 @@ export const PetProfilesSection: React.FC = () => {
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !file.type.startsWith('image/')) return;
+    if (file.size > MAX_PHOTO_BYTES) {
+      showToast(
+        lang === 'ar'
+          ? 'حجم الصورة كبير جداً للعرض التجريبي (الحد ١.٥ ميجابايت).'
+          : 'That photo is too large for the local demo (1.5 MB limit).'
+      );
+      e.target.value = '';
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') setPhoto(reader.result);
@@ -87,7 +101,14 @@ export const PetProfilesSection: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !species.trim()) return;
+    if (!name.trim() || !species.trim()) {
+      showToast(
+        lang === 'ar'
+          ? 'يرجى إدخال اسم الحيوان ونوعه.'
+          : 'Please enter the pet name and species.'
+      );
+      return;
+    }
     const payload = {
       name: name.trim(),
       category,
@@ -130,7 +151,7 @@ export const PetProfilesSection: React.FC = () => {
       </div>
 
       {pets.length === 0 ? (
-        <div className="bg-surface-container-low rounded-3xl p-8 text-center border border-outline-variant/25 space-y-3">
+        <div className="bg-surface-container-low rounded-3xl p-6 sm:p-8 text-center border border-outline-variant/25 space-y-3">
           <p className="font-serif-display text-lg font-bold text-primary">
             {lang === 'ar' ? 'لا توجد ملفات حيوانات أليفة بعد' : 'No pet profiles yet'}
           </p>
@@ -195,7 +216,14 @@ export const PetProfilesSection: React.FC = () => {
                   </button>
                   <button
                     type="button"
-                    onClick={() => deletePet(pet.id)}
+                    onClick={() => {
+                      const confirmed = window.confirm(
+                        lang === 'ar'
+                          ? `حذف ملف ${pet.name} وسجلات الرعاية والتذكيرات المرتبطة به؟`
+                          : `Delete ${pet.name}'s profile along with its care journal, reminders and health records?`
+                      );
+                      if (confirmed) deletePet(pet.id);
+                    }}
                     className="min-h-[40px] px-3 py-2 rounded-xl bg-error-container/40 hover:bg-error-container/70 text-error text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                     aria-label={lang === 'ar' ? `حذف ${pet.name}` : `Delete ${pet.name}`}
                   >
@@ -369,6 +397,7 @@ export const PetProfilesSection: React.FC = () => {
               <textarea
                 id="pet-notes"
                 rows={3}
+                maxLength={500}
                 value={careNotes}
                 onChange={(e) => setCareNotes(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/40 text-sm"

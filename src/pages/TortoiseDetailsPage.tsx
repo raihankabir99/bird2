@@ -1,5 +1,6 @@
 import React from 'react';
-import { ArrowLeft, Heart, MessageCircle, ShieldAlert, Sun } from 'lucide-react';
+import { ArrowLeft, Heart, ShieldAlert, Sun } from 'lucide-react';
+import { WhatsAppIcon } from '../components/WhatsAppIcon';
 import { useStore } from '../context/StoreContext';
 import { buildWhatsAppUrl } from '../data/catalog';
 import { ResilientImage } from '../components/ResilientImage';
@@ -17,7 +18,7 @@ export const TortoiseDetailsPage: React.FC = () => {
   const saved = isWishlisted('tortoise', tortoise.id);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-12">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-14 space-y-8">
       {/* Breadcrumb + Back button */}
       <nav aria-label="Breadcrumb" className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-xs font-medium text-on-surface-variant">
@@ -45,7 +46,7 @@ export const TortoiseDetailsPage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
         {/* Left: Gallery */}
         <div className="lg:col-span-6 space-y-4">
-          <div className="rounded-[32px] overflow-hidden aspect-[4/3] bg-surface-container border border-outline-variant/30 shadow-sm">
+          <div className="rounded-3xl sm:rounded-[32px] overflow-hidden aspect-[4/3] bg-surface-container border border-outline-variant/30 shadow-sm">
             <ResilientImage
               src={tortoise.image}
               priority
@@ -62,7 +63,7 @@ export const TortoiseDetailsPage: React.FC = () => {
               onClick={() => navigate('accessories')}
               className="font-bold text-secondary hover:underline shrink-0 cursor-pointer"
             >
-              {lang === 'ar' ? 'مستلزمات السلاحف' : 'Tortoise Gear →'}
+              {lang === 'ar' ? 'مستلزمات السلاحف' : 'Tortoise Gear'}
             </button>
           </div>
         </div>
@@ -74,7 +75,7 @@ export const TortoiseDetailsPage: React.FC = () => {
               <Sun className="w-3.5 h-3.5" />
               <span>{tortoise.scientificName}</span>
             </div>
-            <h1 className="font-serif-display text-4xl sm:text-5xl font-bold text-primary">
+            <h1 className="font-serif-display text-3xl sm:text-4xl lg:text-5xl font-bold text-primary">
               {tortoise.name[lang]}
             </h1>
             <p className="text-sm font-semibold text-on-surface-variant">
@@ -135,7 +136,7 @@ export const TortoiseDetailsPage: React.FC = () => {
               rel="noopener noreferrer"
               className="flex-1 bg-secondary hover:bg-secondary-container text-on-secondary font-bold py-4 px-8 rounded-full text-sm transition-colors shadow-sm inline-flex items-center justify-center gap-2"
             >
-              <MessageCircle className="w-5 h-5" />
+              <WhatsAppIcon className="w-5 h-5" />
               <span>{lang === 'ar' ? 'استفسار عن التوفر عبر واتساب' : 'Inquire Availability via WhatsApp'}</span>
             </a>
 

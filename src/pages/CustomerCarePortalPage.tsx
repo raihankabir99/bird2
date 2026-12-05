@@ -26,6 +26,10 @@ import {
   SavedCareGuidesSection,
 } from '../components/care/CommunityAndGuidesSection';
 import { OrderHistorySection } from '../components/care/OrderHistorySection';
+import { BrandLogo } from '../components/BrandLogo';
+import { formatDisplayDate } from '../utils/datetime';
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 type CarePortalTab =
   | 'overview'
@@ -60,6 +64,7 @@ export const CustomerCarePortalPage: React.FC = () => {
   const [phone, setPhone] = useState(customerProfile.phone);
   const [email, setEmail] = useState(customerProfile.email);
   const [city, setCity] = useState(customerProfile.city);
+  const [profileError, setProfileError] = useState<string | null>(null);
 
   const customerNotifications = notifications.filter((n) => n.audience === 'customer');
   const unreadCount = customerNotifications.filter((n) => !n.read).length;
@@ -83,7 +88,28 @@ export const CustomerCarePortalPage: React.FC = () => {
 
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !phone.trim()) return;
+    if (name.trim().length < 2) {
+      setProfileError(
+        lang === 'ar' ? 'يرجى إدخال الاسم الكامل.' : 'Please enter your full name.'
+      );
+      return;
+    }
+    const digits = phone.replace(/\D/g, '');
+    if (digits.length < 7 || digits.length > 15) {
+      setProfileError(
+        lang === 'ar'
+          ? 'يرجى إدخال رقم جوال صحيح (7 إلى 15 رقماً).'
+          : 'Please enter a valid phone number (7 to 15 digits).'
+      );
+      return;
+    }
+    if (email.trim() && !EMAIL_PATTERN.test(email.trim())) {
+      setProfileError(
+        lang === 'ar' ? 'صيغة البريد الإلكتروني غير صحيحة.' : 'Please enter a valid email address.'
+      );
+      return;
+    }
+    setProfileError(null);
     updateCustomerProfile({
       name: name.trim(),
       phone: phone.trim(),
@@ -95,20 +121,23 @@ export const CustomerCarePortalPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-12 space-y-6">
       {/* Header Banner */}
-      <header className="bg-surface-container-lowest rounded-[32px] p-6 sm:p-8 border border-outline-variant/25 shadow-xs space-y-5">
+      <header className="bg-surface-container-lowest rounded-3xl sm:rounded-[32px] p-6 sm:p-8 border border-outline-variant/25 shadow-xs space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-primary-fixed/45 text-primary text-[11px] font-bold">
-              <Info className="w-3.5 h-3.5" />
-              <span>
-                {lang === 'ar'
-                  ? 'حساب عميل تجريبي بالواجهة فقط — تُحفظ بياناتك محلياً في المتصفح'
-                  : 'Frontend Demo Customer Care Portal — Stored Locally in Your Browser'}
-              </span>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <BrandLogo size="sm" lang={lang} decorative />
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-primary-fixed/45 text-primary text-[11px] font-bold">
+                <Info className="w-3.5 h-3.5" />
+                <span>
+                  {lang === 'ar'
+                    ? 'حساب عميل تجريبي — تُحفظ البيانات محلياً في هذا المتصفح فقط ولا تتزامن بين الأجهزة'
+                    : 'Frontend Demo — data is stored only in this browser and is not synced across devices'}
+                </span>
+              </div>
             </div>
-            <h1 className="font-serif-display text-3xl sm:text-4xl font-bold text-primary">
+            <h1 className="font-serif-display text-2xl sm:text-3xl lg:text-4xl font-bold text-primary">
               {lang === 'ar'
                 ? `مرحباً بك في بوابة الرعاية، ${customerProfile.name}`
                 : `Welcome to Your Care Portal, ${customerProfile.name}`}
@@ -262,28 +291,47 @@ export const CustomerCarePortalPage: React.FC = () => {
 
                 {editingProfile ? (
                   <form onSubmit={handleSaveProfile} className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    {profileError && (
+                      <p role="alert" className="sm:col-span-2 text-xs font-semibold text-error bg-error/10 border border-error/25 rounded-xl px-3.5 py-2.5">
+                        {profileError}
+                      </p>
+                    )}
                     <input
                       required
+                      aria-label={lang === 'ar' ? 'الاسم الكامل' : 'Full Name'}
                       value={name}
-                      onChange={(e) => setName(e.target.value)}
+                      onChange={(e) => {
+                        setName(e.target.value);
+                        if (profileError) setProfileError(null);
+                      }}
                       placeholder={lang === 'ar' ? 'الاسم الكامل' : 'Full Name'}
                       className="px-4 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/40 text-sm"
                     />
                     <input
                       required
+                      type="tel"
+                      aria-label={lang === 'ar' ? 'رقم الجوال' : 'Phone Number'}
                       value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
+                      onChange={(e) => {
+                        setPhone(e.target.value);
+                        if (profileError) setProfileError(null);
+                      }}
                       placeholder={lang === 'ar' ? 'رقم الجوال' : 'Phone Number'}
                       className="px-4 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/40 text-sm tabular-nums"
                     />
                     <input
                       type="email"
+                      aria-label={lang === 'ar' ? 'البريد الإلكتروني' : 'Email'}
                       value={email}
-                      onChange={(e) => setEmail(e.target.value)}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        if (profileError) setProfileError(null);
+                      }}
                       placeholder={lang === 'ar' ? 'البريد الإلكتروني' : 'Email'}
                       className="px-4 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/40 text-sm"
                     />
                     <input
+                      aria-label={lang === 'ar' ? 'المدينة' : 'City / Area'}
                       value={city}
                       onChange={(e) => setCity(e.target.value)}
                       placeholder={lang === 'ar' ? 'المدينة' : 'City / Area'}
@@ -343,7 +391,16 @@ export const CustomerCarePortalPage: React.FC = () => {
                   </button>
                   <button
                     type="button"
-                    onClick={resetDemoCareData}
+                    onClick={() => {
+                      if (
+                        window.confirm(
+                          lang === 'ar'
+                            ? 'استعادة جميع بيانات العرض التجريبي؟ سيتم فقدان تعديلاتك المحلية.'
+                            : 'Reset all local demo data? Your local changes will be lost.'
+                        )
+                      )
+                        resetDemoCareData();
+                    }}
                     className="min-h-[42px] px-4 py-2.5 rounded-xl border border-outline-variant/40 hover:border-secondary text-on-surface-variant hover:text-secondary text-xs font-bold inline-flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
@@ -393,6 +450,13 @@ export const CustomerCarePortalPage: React.FC = () => {
             <h2 className="font-serif-display text-2xl font-bold text-primary">
               {lang === 'ar' ? 'الإشعارات والتنبيهات (تجريبي)' : 'Care & Store Notifications (Demo)'}
             </h2>
+            {customerNotifications.length === 0 && (
+              <div className="bg-surface-container-low rounded-3xl p-6 sm:p-8 text-center border border-outline-variant/25">
+                <p className="font-serif-display text-lg font-bold text-primary">
+                  {lang === 'ar' ? 'لا توجد إشعارات حالياً' : 'No notifications yet'}
+                </p>
+              </div>
+            )}
             {customerNotifications.map((item) => (
               <div
                 key={item.id}
@@ -404,9 +468,9 @@ export const CustomerCarePortalPage: React.FC = () => {
               >
                 <div className="space-y-1 max-w-2xl">
                   <div className="flex items-center gap-2 text-xs text-on-surface-variant tabular-nums">
-                    <span>{item.date}</span>
+                    <span>{formatDisplayDate(item.date, lang)}</span>
                     {!item.read && (
-                      <span className="px-2 py-0.5 rounded-full bg-secondary text-on-secondary text-[10px] font-bold">
+                      <span className="px-2 py-0.5 rounded-full bg-secondary text-on-secondary text-[11px] font-bold">
                         {lang === 'ar' ? 'جديد' : 'New'}
                       </span>
                     )}

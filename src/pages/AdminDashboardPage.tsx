@@ -28,6 +28,9 @@ import {
 } from '../types';
 import { ADMIN_ROLE_PERMISSIONS, TODAY_ISO } from '../data/careDemoData';
 import { ASSETS, formatSar } from '../data/catalog';
+import { formatDisplayDate } from '../utils/datetime';
+import { useEscapeKey } from '../utils/useEscapeKey';
+import { BrandLogo } from '../components/BrandLogo';
 import { useStore } from '../context/StoreContext';
 import { useCare } from '../context/CareContext';
 import {
@@ -67,7 +70,7 @@ const ORDER_STATUSES: OrderStatus[] = [
 ];
 
 export const AdminDashboardPage: React.FC = () => {
-  const { lang, navigate } = useStore();
+  const { lang, navigate, showToast } = useStore();
   const {
     activeStaffRole,
     setActiveStaffRole,
@@ -100,6 +103,8 @@ export const AdminDashboardPage: React.FC = () => {
 
   // Product Add/Edit Modal state
   const [prodModalOpen, setProdModalOpen] = useState(false);
+
+  useEscapeKey(prodModalOpen, () => setProdModalOpen(false));
   const [editingProd, setEditingProd] = useState<ProductItem | null>(null);
   const [pNameEn, setPNameEn] = useState('');
   const [pNameAr, setPNameAr] = useState('');
@@ -117,6 +122,11 @@ export const AdminDashboardPage: React.FC = () => {
   const [cType, setCType] = useState<'percentage' | 'fixed'>('percentage');
   const [cVal, setCVal] = useState('10');
   const [cEnd, setCEnd] = useState('2026-12-31');
+
+  // Staff list filters
+  const [customerSearch, setCustomerSearch] = useState('');
+  const [orderSearch, setOrderSearch] = useState('');
+  const [orderStatusFilter, setOrderStatusFilter] = useState<OrderStatus | 'all'>('all');
 
   const navItems: { id: AdminTab; en: string; ar: string; icon: React.ReactNode }[] = [
     { id: 'overview', en: 'Overview', ar: 'نظرة عامة', icon: <LayoutDashboard className="w-4 h-4" /> },
@@ -234,11 +244,44 @@ export const AdminDashboardPage: React.FC = () => {
 
   const handleAddCoupon = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!cCode.trim()) return;
+    const code = cCode.trim().toUpperCase();
+    if (!/^[A-Z0-9-]{3,20}$/.test(code)) {
+      showToast(
+        lang === 'ar'
+          ? 'رمز القسيمة يجب أن يكون 3-20 حرفاً إنجليزياً أو رقماً أو شرطة.'
+          : 'Coupon code must be 3–20 letters, digits or hyphens.'
+      );
+      return;
+    }
+    if (coupons.some((coupon) => coupon.code.toUpperCase() === code)) {
+      showToast(
+        lang === 'ar' ? 'رمز القسيمة مستخدم بالفعل.' : 'That coupon code already exists.'
+      );
+      return;
+    }
+    const value = Number(cVal);
+    if (!Number.isFinite(value) || value <= 0) {
+      showToast(lang === 'ar' ? 'قيمة الخصم غير صحيحة.' : 'Enter a valid discount value.');
+      return;
+    }
+    if (cType === 'percentage' && value > 100) {
+      showToast(
+        lang === 'ar' ? 'نسبة الخصم لا يمكن أن تتجاوز 100%.' : 'A percentage discount cannot exceed 100%.'
+      );
+      return;
+    }
+    if (!cEnd || cEnd < TODAY_ISO) {
+      showToast(
+        lang === 'ar'
+          ? 'تاريخ الانتهاء يجب أن يكون اليوم أو لاحقاً.'
+          : 'The expiry date must be today or later.'
+      );
+      return;
+    }
     addCoupon({
-      code: cCode.trim().toUpperCase(),
+      code,
       discountType: cType,
-      discountValue: Math.max(1, Number(cVal) || 10),
+      discountValue: value,
       startDate: TODAY_ISO,
       expiryDate: cEnd,
       active: true,
@@ -246,19 +289,44 @@ export const AdminDashboardPage: React.FC = () => {
     setCCode('');
   };
 
+  const filteredCustomers = customers.filter((customer) => {
+    const query = customerSearch.trim().toLowerCase();
+    if (!query) return true;
+    return (
+      customer.name.toLowerCase().includes(query) ||
+      customer.phone.toLowerCase().includes(query) ||
+      customer.email.toLowerCase().includes(query) ||
+      customer.city.toLowerCase().includes(query)
+    );
+  });
+
+  const filteredOrders = orders.filter((order) => {
+    if (orderStatusFilter !== 'all' && order.status !== orderStatusFilter) return false;
+    const query = orderSearch.trim().toLowerCase();
+    if (!query) return true;
+    return (
+      order.orderNumber.toLowerCase().includes(query) ||
+      order.customerName.toLowerCase().includes(query) ||
+      order.phone.toLowerCase().includes(query)
+    );
+  });
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6">
       {/* Top Staff Banner & Demo Role Switcher */}
       <header className="bg-surface-container-lowest rounded-[28px] p-5 sm:p-6 border border-outline-variant/25 shadow-xs space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-tertiary-fixed/40 text-tertiary text-[11px] font-bold">
-              <Info className="w-3.5 h-3.5" />
-              <span>
-                {lang === 'ar'
-                  ? 'وضع المعاينة الإدارية التجريبي (بدون خادم أو صلاحيات أمان حقيقية)'
-                  : 'Demo Staff Dashboard Mode — Frontend Role Preview Only (No Backend Auth)'}
-              </span>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <BrandLogo size="sm" lang={lang} decorative />
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-tertiary-fixed/40 text-tertiary text-[11px] font-bold">
+                <Info className="w-3.5 h-3.5" />
+                <span>
+                  {lang === 'ar'
+                    ? 'وضع المعاينة الإدارية التجريبي (بدون خادم أو صلاحيات أمان حقيقية)'
+                    : 'Demo Staff Dashboard Mode — Frontend Role Preview Only (No Backend Auth)'}
+                </span>
+              </div>
             </div>
             <h1 className="font-serif-display text-2xl sm:text-3xl font-bold text-primary">
               {lang === 'ar' ? 'لوحة إدارة متجر كوزي نيست' : 'CozyNest — Staff Dashboard'}
@@ -388,11 +456,25 @@ export const AdminDashboardPage: React.FC = () => {
 
           {activeTab === 'customers' && (
             <div className="space-y-4">
-              <h2 className="font-serif-display text-2xl font-bold text-primary">
-                {lang === 'ar' ? 'قائمة العملاء (تجريبي)' : 'Customers Directory (Demo)'}
-              </h2>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="font-serif-display text-2xl font-bold text-primary">
+                  {lang === 'ar' ? 'قائمة العملاء (تجريبي)' : 'Customers Directory (Demo)'}
+                </h2>
+                <input
+                  value={customerSearch}
+                  onChange={(e) => setCustomerSearch(e.target.value)}
+                  aria-label={lang === 'ar' ? 'بحث العملاء' : 'Search customers'}
+                  placeholder={lang === 'ar' ? 'بحث بالاسم أو الجوال...' : 'Search name, phone or city...'}
+                  className="px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs w-full sm:w-64"
+                />
+              </div>
+              {filteredCustomers.length === 0 && (
+                <p className="text-xs text-on-surface-variant bg-surface-container-low rounded-2xl p-4">
+                  {lang === 'ar' ? 'لا يوجد عملاء مطابقون للبحث.' : 'No customers match that search.'}
+                </p>
+              )}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {customers.map((c) => {
+                {filteredCustomers.map((c) => {
                   const petCount = pets.filter((p) => p.customerId === c.id).length;
                   return (
                     <div
@@ -444,15 +526,42 @@ export const AdminDashboardPage: React.FC = () => {
               <h2 className="font-serif-display text-2xl font-bold text-primary">
                 {lang === 'ar' ? 'إدارة الطلبات' : 'Orders Management (Demo + Session)'}
               </h2>
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  value={orderSearch}
+                  onChange={(e) => setOrderSearch(e.target.value)}
+                  aria-label={lang === 'ar' ? 'بحث الطلبات' : 'Search orders'}
+                  placeholder={lang === 'ar' ? 'بحث برقم الطلب أو العميل...' : 'Search order number or customer...'}
+                  className="px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs flex-1 min-w-[180px]"
+                />
+                <select
+                  value={orderStatusFilter}
+                  onChange={(e) => setOrderStatusFilter(e.target.value as OrderStatus | 'all')}
+                  aria-label={lang === 'ar' ? 'تصفية حالة الطلب' : 'Filter order status'}
+                  className="px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs font-bold text-primary"
+                >
+                  <option value="all">{lang === 'ar' ? 'كل الحالات' : 'All statuses'}</option>
+                  {ORDER_STATUSES.map((status) => (
+                    <option key={status} value={status}>
+                      {status}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              {filteredOrders.length === 0 && (
+                <p className="text-xs text-on-surface-variant bg-surface-container-low rounded-2xl p-4">
+                  {lang === 'ar' ? 'لا توجد طلبات مطابقة.' : 'No orders match this filter.'}
+                </p>
+              )}
               <div className="space-y-3">
-                {orders.map((ord) => (
+                {filteredOrders.map((ord) => (
                   <div
                     key={ord.id}
                     className="bg-surface-container-lowest rounded-2xl p-4 border border-outline-variant/25 flex flex-wrap items-center justify-between gap-4"
                   >
                     <div className="space-y-1">
                       <p className="text-xs font-bold text-secondary tabular-nums">
-                        {ord.orderNumber} · {ord.date} · {formatSar(ord.totalSar, lang)}
+                        {ord.orderNumber} · {formatDisplayDate(ord.date, lang)} · {formatSar(ord.totalSar, lang)}
                       </p>
                       <p className="font-bold text-sm text-primary">
                         {ord.customerName} ({ord.fulfillment === 'pickup' ? 'Store Pickup' : 'Courier'})
@@ -571,6 +680,11 @@ export const AdminDashboardPage: React.FC = () => {
               </form>
 
               <div className="space-y-3">
+                {careGuides.length === 0 && (
+                  <p className="text-xs text-on-surface-variant bg-surface-container-low rounded-2xl p-4">
+                    {lang === 'ar' ? 'لا توجد أدلة رعاية منشورة.' : 'No care guides published yet.'}
+                  </p>
+                )}
                 {careGuides.map((g) => (
                   <div
                     key={g.id}
@@ -590,6 +704,11 @@ export const AdminDashboardPage: React.FC = () => {
               <h2 className="font-serif-display text-2xl font-bold text-primary">
                 {lang === 'ar' ? 'إشعارات الفريق' : 'Staff & Store Notifications'}
               </h2>
+              {notifications.length === 0 && (
+                <p className="text-xs text-on-surface-variant bg-surface-container-low rounded-2xl p-4">
+                  {lang === 'ar' ? 'لا توجد إشعارات للفريق.' : 'No staff notifications yet.'}
+                </p>
+              )}
               {notifications.map((n) => (
                 <div
                   key={n.id}
@@ -597,7 +716,7 @@ export const AdminDashboardPage: React.FC = () => {
                 >
                   <div className="space-y-1">
                     <p className="text-[11px] font-bold text-secondary uppercase">
-                      {n.audience} · {n.date}
+                      {n.audience} · {formatDisplayDate(n.date, lang)}
                     </p>
                     <h3 className="font-bold text-sm text-primary">{n.title[lang]}</h3>
                     <p className="text-xs text-on-surface-variant">{n.body[lang]}</p>
@@ -739,7 +858,16 @@ export const AdminDashboardPage: React.FC = () => {
                 </div>
                 <button
                   type="button"
-                  onClick={resetDemoCareData}
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        lang === 'ar'
+                          ? 'استعادة جميع البيانات التجريبية؟ سيتم فقدان تعديلات هذه الجلسة.'
+                          : 'Reset all local demo data? Changes made in this session will be lost.'
+                      )
+                    )
+                      resetDemoCareData();
+                  }}
                   className="min-h-[40px] px-4 py-2 rounded-full border border-secondary text-secondary text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" /> Reset Demo Data

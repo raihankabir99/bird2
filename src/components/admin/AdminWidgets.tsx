@@ -16,6 +16,7 @@ import {
 } from '../../types';
 import { TODAY_ISO } from '../../data/careDemoData';
 import { formatSar } from '../../data/catalog';
+import { formatDisplayDate } from '../../utils/datetime';
 import { useStore } from '../../context/StoreContext';
 import { useCare } from '../../context/CareContext';
 import {
@@ -102,8 +103,8 @@ export const AppointmentManagerSection: React.FC = () => {
               onClick={() => setSearch('')}
               className="px-3.5 py-2 rounded-2xl bg-surface-container-low border border-outline-variant/25 text-xs font-semibold text-primary tabular-nums"
             >
-              <span>{dateStr}</span>
-              <span className="ms-2 px-2 py-0.5 rounded-full bg-primary text-on-primary text-[10px] font-bold">
+              <span>{formatDisplayDate(dateStr, lang)}</span>
+              <span className="ms-2 px-2 py-0.5 rounded-full bg-primary text-on-primary text-[11px] font-bold">
                 {count} {lang === 'ar' ? 'زيارة' : count === 1 ? 'visit' : 'visits'}
               </span>
             </button>
@@ -153,6 +154,18 @@ export const AppointmentManagerSection: React.FC = () => {
 
       {/* Appointments List */}
       <div className="space-y-4">
+        {filtered.length === 0 && (
+          <div className="bg-surface-container-low rounded-3xl p-6 sm:p-8 text-center border border-outline-variant/25">
+            <p className="font-serif-display text-lg font-bold text-primary">
+              {lang === 'ar' ? 'لا توجد مواعيد مطابقة للتصفية' : 'No appointments match this filter'}
+            </p>
+            <p className="text-xs text-on-surface-variant mt-1">
+              {lang === 'ar'
+                ? 'جرّب "الكل" أو امسح عبارة البحث.'
+                : 'Try “All Visits” or clear the search box.'}
+            </p>
+          </div>
+        )}
         {filtered.map((apt) => {
           const noteValue = noteDrafts[apt.id] ?? apt.staffNotes ?? '';
           return (
@@ -165,7 +178,7 @@ export const AppointmentManagerSection: React.FC = () => {
                   <div className="flex flex-wrap items-center gap-2 text-xs text-on-surface-variant tabular-nums">
                     <span className="font-bold text-secondary">{apt.reference}</span>
                     <span>·</span>
-                    <span>{apt.date}</span>
+                    <span>{formatDisplayDate(apt.date, lang)}</span>
                     <span>·</span>
                     <span>{apt.timeSlot}</span>
                     <span>·</span>
@@ -375,6 +388,29 @@ export const ModerationAndInquiriesSection: React.FC = () => {
   } = useCare();
 
   const [answerDrafts, setAnswerDrafts] = useState<Record<string, string>>({});
+  const [moderationSearch, setModerationSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<ModerationStatus | 'all'>('all');
+
+  const query = moderationSearch.trim().toLowerCase();
+  const visibleReviews = reviews.filter((rev) => {
+    if (statusFilter !== 'all' && rev.status !== statusFilter) return false;
+    if (!query) return true;
+    return (
+      rev.authorName.toLowerCase().includes(query) ||
+      rev.title.toLowerCase().includes(query) ||
+      rev.body.toLowerCase().includes(query)
+    );
+  });
+  const visibleQuestions = questions.filter((q) => {
+    if (statusFilter !== 'all' && q.status !== statusFilter) return false;
+    if (!query) return true;
+    return q.authorName.toLowerCase().includes(query) || q.question.toLowerCase().includes(query);
+  });
+  const visiblePhotos = photoShares.filter((pho) => {
+    if (statusFilter !== 'all' && pho.status !== statusFilter) return false;
+    if (!query) return true;
+    return pho.authorName.toLowerCase().includes(query) || pho.caption.toLowerCase().includes(query);
+  });
 
   const statusBadge = (status: ModerationStatus) => {
     const styles: Record<ModerationStatus, string> = {
@@ -392,13 +428,41 @@ export const ModerationAndInquiriesSection: React.FC = () => {
 
   return (
     <div className="space-y-8">
+      {/* Search & status filters for all moderation queues */}
+      <div className="flex flex-wrap items-center gap-2 bg-surface-container-lowest p-4 rounded-2xl border border-outline-variant/25">
+        <input
+          value={moderationSearch}
+          onChange={(e) => setModerationSearch(e.target.value)}
+          aria-label={lang === 'ar' ? 'بحث في المحتوى' : 'Search moderation content'}
+          placeholder={lang === 'ar' ? 'بحث بالاسم أو النص...' : 'Search author or text...'}
+          className="flex-1 min-w-[180px] px-3.5 py-2 rounded-xl bg-surface-container-low border border-outline-variant/40 text-xs sm:text-sm"
+        />
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value as ModerationStatus | 'all')}
+          aria-label={lang === 'ar' ? 'تصفية الحالة' : 'Filter by status'}
+          className="px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant/40 text-xs font-bold text-primary"
+        >
+          <option value="all">{lang === 'ar' ? 'كل الحالات' : 'All statuses'}</option>
+          <option value="pending">{lang === 'ar' ? 'قيد المراجعة' : 'Pending'}</option>
+          <option value="approved">{lang === 'ar' ? 'معتمد' : 'Approved'}</option>
+          <option value="hidden">{lang === 'ar' ? 'مخفي' : 'Hidden'}</option>
+          <option value="rejected">{lang === 'ar' ? 'مرفوض' : 'Rejected'}</option>
+        </select>
+      </div>
+
       {/* Reviews Queue */}
       <section className="space-y-4">
         <h2 className="font-serif-display text-2xl font-bold text-primary">
           {lang === 'ar' ? 'مراجعة التقييمات' : 'Reviews Moderation'} ({reviews.length})
         </h2>
         <div className="space-y-3">
-          {reviews.map((rev) => (
+          {visibleReviews.length === 0 && (
+            <p className="text-xs text-on-surface-variant bg-surface-container-low rounded-2xl p-4">
+              {lang === 'ar' ? 'لا توجد تقييمات مطابقة للتصفية.' : 'No reviews match this filter.'}
+            </p>
+          )}
+          {visibleReviews.map((rev) => (
             <div
               key={rev.id}
               className="bg-surface-container-lowest rounded-2xl p-4 border border-outline-variant/25 flex flex-wrap items-start justify-between gap-4"
@@ -419,29 +483,38 @@ export const ModerationAndInquiriesSection: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => moderateReview(rev.id, 'approved')}
-                  className="min-h-[36px] px-3 py-1 rounded-xl bg-primary-fixed/60 text-primary text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                  className="min-h-[40px] px-3 py-1 rounded-xl bg-primary-fixed/60 text-primary text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
                 >
                   <Check className="w-3.5 h-3.5" /> Approve
                 </button>
                 <button
                   type="button"
                   onClick={() => moderateReview(rev.id, 'hidden')}
-                  className="min-h-[36px] px-3 py-1 rounded-xl bg-surface-container text-on-surface-variant text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                  className="min-h-[40px] px-3 py-1 rounded-xl bg-surface-container text-on-surface-variant text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
                 >
                   <EyeOff className="w-3.5 h-3.5" /> Hide
                 </button>
                 <button
                   type="button"
                   onClick={() => moderateReview(rev.id, 'rejected')}
-                  className="min-h-[36px] px-3 py-1 rounded-xl bg-error-container/40 text-error text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                  className="min-h-[40px] px-3 py-1 rounded-xl bg-error-container/40 text-error text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" /> Reject
                 </button>
                 <button
                   type="button"
-                  onClick={() => deleteReview(rev.id)}
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        lang === 'ar'
+                          ? 'حذف هذا التقييم نهائياً من البيانات التجريبية؟'
+                          : 'Permanently delete this review from the demo data?'
+                      )
+                    )
+                      deleteReview(rev.id);
+                  }}
                   aria-label="Delete review"
-                  className="min-h-[36px] px-2.5 py-1 rounded-xl bg-error-container/25 text-error text-xs font-bold cursor-pointer"
+                  className="min-h-[40px] px-2.5 py-1 rounded-xl bg-error-container/25 text-error text-xs font-bold cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
@@ -457,7 +530,12 @@ export const ModerationAndInquiriesSection: React.FC = () => {
           {lang === 'ar' ? 'الأسئلة والأجوبة' : 'Customer Q&A Moderation'} ({questions.length})
         </h2>
         <div className="space-y-3">
-          {questions.map((q) => {
+          {visibleQuestions.length === 0 && (
+            <p className="text-xs text-on-surface-variant bg-surface-container-low rounded-2xl p-4">
+              {lang === 'ar' ? 'لا توجد أسئلة مطابقة للتصفية.' : 'No questions match this filter.'}
+            </p>
+          )}
+          {visibleQuestions.map((q) => {
             const draft = answerDrafts[q.id] ?? q.answer ?? '';
             return (
               <div
@@ -476,21 +554,30 @@ export const ModerationAndInquiriesSection: React.FC = () => {
                       onClick={() =>
                         answerOrModerateQuestion(q.id, { answer: draft, status: 'approved' })
                       }
-                      className="min-h-[36px] px-3 py-1 rounded-xl bg-primary text-on-primary text-xs font-bold cursor-pointer"
+                      className="min-h-[40px] px-3 py-1 rounded-xl bg-primary text-on-primary text-xs font-bold cursor-pointer"
                     >
                       Save Reply & Approve
                     </button>
                     <button
                       type="button"
                       onClick={() => answerOrModerateQuestion(q.id, { status: 'hidden' })}
-                      className="min-h-[36px] px-3 py-1 rounded-xl bg-surface-container text-primary text-xs font-bold cursor-pointer"
+                      className="min-h-[40px] px-3 py-1 rounded-xl bg-surface-container text-primary text-xs font-bold cursor-pointer"
                     >
                       Hide
                     </button>
                     <button
                       type="button"
-                      onClick={() => deleteQuestion(q.id)}
-                      className="min-h-[36px] px-2.5 py-1 rounded-xl bg-error-container/40 text-error text-xs font-bold cursor-pointer"
+                      onClick={() => {
+                        if (
+                          window.confirm(
+                            lang === 'ar'
+                              ? 'حذف هذا السؤال نهائياً من البيانات التجريبية؟'
+                              : 'Permanently delete this customer question from the demo data?'
+                          )
+                        )
+                          deleteQuestion(q.id);
+                      }}
+                      className="min-h-[40px] px-2.5 py-1 rounded-xl bg-error-container/40 text-error text-xs font-bold cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -515,7 +602,12 @@ export const ModerationAndInquiriesSection: React.FC = () => {
           {lang === 'ar' ? 'مراجعات الصور المرفوعة' : 'Customer Pet Photos Moderation'} ({photoShares.length})
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {photoShares.map((pho) => (
+          {visiblePhotos.length === 0 && (
+            <p className="text-xs text-on-surface-variant bg-surface-container-low rounded-2xl p-4 sm:col-span-2 lg:col-span-3">
+              {lang === 'ar' ? 'لا توجد صور مطابقة للتصفية.' : 'No photos match this filter.'}
+            </p>
+          )}
+          {visiblePhotos.map((pho) => (
             <div
               key={pho.id}
               className="bg-surface-container-lowest rounded-2xl overflow-hidden border border-outline-variant/25 flex flex-col"
@@ -546,7 +638,16 @@ export const ModerationAndInquiriesSection: React.FC = () => {
                   </button>
                   <button
                     type="button"
-                    onClick={() => deletePhotoShare(pho.id)}
+                    onClick={() => {
+                      if (
+                        window.confirm(
+                          lang === 'ar'
+                            ? 'حذف صورة العميل نهائياً؟'
+                            : 'Permanently delete this customer photo?'
+                        )
+                      )
+                        deletePhotoShare(pho.id);
+                    }}
                     className="px-2.5 py-1 rounded-lg bg-surface-container text-error text-[11px] font-bold cursor-pointer"
                   >
                     Remove
@@ -567,6 +668,11 @@ export const ModerationAndInquiriesSection: React.FC = () => {
           </h2>
         </div>
         <div className="space-y-3">
+          {inquiries.length === 0 && (
+            <p className="text-xs text-on-surface-variant bg-surface-container-low rounded-2xl p-4">
+              {lang === 'ar' ? 'لا توجد استفسارات واردة حالياً.' : 'No contact-form inquiries yet.'}
+            </p>
+          )}
           {inquiries.map((inq) => (
             <div
               key={inq.id}
@@ -580,14 +686,14 @@ export const ModerationAndInquiriesSection: React.FC = () => {
                   <span>·</span>
                   <span className="font-semibold text-secondary">{inq.category}</span>
                   <span>·</span>
-                  <span>{inq.date}</span>
+                  <span>{formatDisplayDate(inq.date, lang)}</span>
                 </div>
                 <p className="text-xs sm:text-sm text-primary">{inq.message}</p>
               </div>
               <button
                 type="button"
                 onClick={() => resolveInquiry(inq.id)}
-                className={`min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-bold cursor-pointer ${
+                className={`min-h-[40px] px-3.5 py-1.5 rounded-full text-xs font-bold cursor-pointer ${
                   inq.status === 'Resolved'
                     ? 'bg-primary-fixed/50 text-primary'
                     : 'bg-secondary text-on-secondary'

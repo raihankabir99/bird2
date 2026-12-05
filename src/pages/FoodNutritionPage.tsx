@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, Leaf, MessageCircle, Sun, Utensils, Waves } from 'lucide-react';
+import { ArrowRight, Leaf, Sun, Utensils, Waves } from 'lucide-react';
+import { WhatsAppIcon } from '../components/WhatsAppIcon';
 import { useStore } from '../context/StoreContext';
 import { PRODUCTS_CATALOG, buildWhatsAppUrl, formatSar } from '../data/catalog';
 import { ResilientImage } from '../components/ResilientImage';
@@ -39,15 +40,15 @@ export const FoodNutritionPage: React.FC = () => {
   }[tab];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-10">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-14 space-y-8">
       {/* Banner */}
-      <div className="bg-primary text-on-primary rounded-[32px] p-8 sm:p-12 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <div className="bg-primary text-on-primary rounded-3xl sm:rounded-[32px] p-6 sm:p-12 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <div className="lg:col-span-8 space-y-4">
           <span className="inline-flex items-center gap-2 bg-tertiary-fixed/25 text-tertiary-fixed text-xs font-bold uppercase tracking-wider px-3.5 py-1.5 rounded-lg">
             <Utensils className="w-4 h-4" />
             <span>{lang === 'ar' ? 'التغذية المتخصصة لكل فصيلة' : 'Species-Specific Nutrition'}</span>
           </span>
-          <h1 className="font-serif-display text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">
+          <h1 className="font-serif-display text-2xl sm:text-3xl lg:text-4xl lg:text-5xl font-bold leading-tight">
             {lang === 'ar' ? 'التغذية السليمة للطيور والأسماك والسلاحف' : 'Balanced Diets for Birds, Fish & Tortoises'}
           </h1>
           <p className="text-sm sm:text-base text-primary-fixed-dim leading-relaxed max-w-2xl">
@@ -141,7 +142,7 @@ export const FoodNutritionPage: React.FC = () => {
           ))}
         </div>
       ) : (
-        <div className="bg-surface-container-low rounded-[32px] p-8 sm:p-12 border border-outline-variant/25 space-y-6">
+        <div className="bg-surface-container-low rounded-3xl sm:rounded-[32px] p-6 sm:p-12 border border-outline-variant/25 space-y-6">
           <div className="flex items-start gap-4">
             <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
               {tab === 'fish' ? <Waves className="w-6 h-6" /> : <Sun className="w-6 h-6" />}
@@ -246,7 +247,7 @@ export const FoodNutritionPage: React.FC = () => {
               rel="noopener noreferrer"
               className="bg-secondary hover:bg-secondary-container text-on-secondary font-bold px-6 py-3 rounded-full text-xs sm:text-sm inline-flex items-center gap-2 transition-colors"
             >
-              <MessageCircle className="w-4 h-4" />
+              <WhatsAppIcon className="w-4 h-4" />
               <span>{lang === 'ar' ? 'استفسر عن التوفر عبر واتساب' : 'Check Stock via WhatsApp'}</span>
             </a>
 

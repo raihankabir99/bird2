@@ -1,9 +1,10 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, CalendarCheck, Compass, ExternalLink, Search, Stethoscope } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { DEMO_VET_CLINICS } from '../data/careDemoData';
 import { VetSpecialty } from '../types';
 import { ClinicCard, ClinicMap } from '../components/care/ClinicMapAndCards';
+import { BrandLogo } from '../components/BrandLogo';
 
 export const NearbyVetClinicsPage: React.FC = () => {
   const { lang, navigate } = useStore();
@@ -24,10 +25,23 @@ export const NearbyVetClinicsPage: React.FC = () => {
         c.name.ar.includes(searchQuery.trim()) ||
         c.area.en.toLowerCase().includes(q) ||
         c.area.ar.includes(searchQuery.trim()) ||
-        c.specialtyLabel.en.toLowerCase().includes(q)
+        c.specialtyLabel.en.toLowerCase().includes(q) ||
+        c.specialtyLabel.ar.includes(searchQuery.trim()) ||
+        c.address.en.toLowerCase().includes(q) ||
+        c.address.ar.includes(searchQuery.trim()) ||
+        c.notes.en.toLowerCase().includes(q) ||
+        c.notes.ar.includes(searchQuery.trim())
       );
     });
   }, [specialty, searchQuery]);
+
+  // Keep the highlighted card and the map detail panel pointing at a visible clinic.
+  useEffect(() => {
+    if (filteredClinics.length === 0) return;
+    if (!filteredClinics.some((clinic) => clinic.id === selectedClinicId)) {
+      setSelectedClinicId(filteredClinics[0].id);
+    }
+  }, [filteredClinics, selectedClinicId]);
 
   const requestUserLocation = () => {
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
@@ -65,15 +79,18 @@ export const NearbyVetClinicsPage: React.FC = () => {
   }, [specialty, searchQuery, userCoords]);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-10">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-14 space-y-8">
       {/* Header Banner */}
-      <div className="bg-surface-container-low rounded-[32px] p-6 sm:p-10 border border-outline-variant/25 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+      <div className="bg-surface-container-low rounded-3xl sm:rounded-[32px] p-6 sm:p-10 border border-outline-variant/25 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
         <div className="lg:col-span-8 space-y-3">
-          <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-secondary">
-            <Stethoscope className="w-4 h-4" />
-            <span>{lang === 'ar' ? 'دليل العيادات البيطرية الخارجية' : 'External Veterinary Directory'}</span>
-          </span>
-          <h1 className="font-serif-display text-3xl sm:text-4xl lg:text-5xl font-bold text-primary leading-tight">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+            <BrandLogo size="sm" lang={lang} decorative />
+            <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-secondary">
+              <Stethoscope className="w-4 h-4" />
+              <span>{lang === 'ar' ? 'دليل العيادات البيطرية الخارجية' : 'External Veterinary Directory'}</span>
+            </span>
+          </div>
+          <h1 className="font-serif-display text-2xl sm:text-3xl lg:text-4xl lg:text-5xl font-bold text-primary leading-tight">
             {lang === 'ar' ? 'العيادات البيطرية القريبة' : 'Nearby Veterinary Clinics'}
           </h1>
           <p className="text-sm sm:text-base text-on-surface-variant leading-relaxed max-w-2xl">
@@ -155,8 +172,8 @@ export const NearbyVetClinicsPage: React.FC = () => {
                       : 'Location enabled'
                     : locationStatus === 'denied'
                     ? lang === 'ar'
-                      ? 'تم رفض الإذن — استخدم البحث اليدوي أعلاه'
-                      : 'Location denied — use manual area search'
+                      ? 'تعذر تحديد الموقع أو تم رفض الإذن — استخدم البحث اليدوي أعلاه'
+                      : 'Location unavailable or denied — use the manual area search above'
                     : lang === 'ar'
                     ? 'هل تسمح بمشاركة موقعك لإعداد بحث خرائط جوجل؟'
                     : 'Allow browser location to prefill nearby search?'}
@@ -200,6 +217,7 @@ export const NearbyVetClinicsPage: React.FC = () => {
               key={f.id}
               type="button"
               onClick={() => setSpecialty(f.id)}
+              aria-pressed={specialty === f.id}
               className={`min-h-[40px] px-4 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
                 specialty === f.id
                   ? 'bg-primary text-on-primary'
@@ -216,7 +234,7 @@ export const NearbyVetClinicsPage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-6 space-y-4">
           {filteredClinics.length === 0 ? (
-            <div className="bg-surface-container-low rounded-3xl p-8 text-center space-y-3 border border-outline-variant/25">
+            <div className="bg-surface-container-low rounded-3xl p-6 sm:p-8 text-center space-y-3 border border-outline-variant/25">
               <p className="font-serif-display text-lg font-bold text-primary">
                 {lang === 'ar'
                   ? 'لم يطابق البحث أي سجل تجريبي، ابحث مباشرة عبر خرائط جوجل'
@@ -246,7 +264,7 @@ export const NearbyVetClinicsPage: React.FC = () => {
 
         <div className="lg:col-span-6 lg:sticky lg:top-24">
           <ClinicMap
-            clinics={filteredClinics.length > 0 ? filteredClinics : DEMO_VET_CLINICS}
+            clinics={filteredClinics}
             selectedId={selectedClinicId}
             onSelectClinic={setSelectedClinicId}
             userCoords={userCoords}

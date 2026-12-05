@@ -2,10 +2,10 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   Eye,
   Heart,
-  MessageCircle,
   RotateCcw,
   SlidersHorizontal,
 } from 'lucide-react';
+import { WhatsAppIcon } from '../components/WhatsAppIcon';
 import { useStore } from '../context/StoreContext';
 import { PRODUCTS_CATALOG, buildWhatsAppUrl, formatSar } from '../data/catalog';
 import { AnimalKind, ProductCategory } from '../types';
@@ -87,7 +87,7 @@ export const ShopAllPage: React.FC = () => {
   }, [selectedAnimal, selectedCategories, maxPrice, expressOnly, quickTab, sortBy]);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-10">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-14 space-y-8">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-outline-variant/25 pb-8">
         <div className="space-y-3">
@@ -96,7 +96,7 @@ export const ShopAllPage: React.FC = () => {
               ? 'المستلزمات والتغذية والموائل المتوفرة للطلب'
               : 'Stocked Supplies, Habitats & Nutrition'}
           </span>
-          <h1 className="font-serif-display text-4xl sm:text-5xl font-bold text-primary">
+          <h1 className="font-serif-display text-3xl sm:text-4xl lg:text-5xl font-bold text-primary">
             {lang === 'ar' ? 'تصفح مستلزمات المتجر' : 'Shop All Supplies'}
           </h1>
           <p className="text-xs sm:text-sm text-on-surface-variant max-w-2xl">
@@ -241,8 +241,8 @@ export const ShopAllPage: React.FC = () => {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 bg-secondary hover:bg-secondary-container text-on-secondary text-xs font-bold px-4 py-2.5 rounded-xl transition-colors"
             >
-              <MessageCircle className="w-4 h-4" />
-              <span>{lang === 'ar' ? 'استشر فريقنا عبر واتساب' : 'Ask Our Store Team'}</span>
+              <WhatsAppIcon className="w-4 h-4" />
+              <span>{lang === 'ar' ? 'اسأل فريقنا عبر واتساب' : 'Ask Our Team on WhatsApp'}</span>
             </a>
           </div>
         </aside>
@@ -251,7 +251,7 @@ export const ShopAllPage: React.FC = () => {
         <div className="lg:col-span-9 space-y-6">
           {/* Quick Tabs + Sort */}
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {(
                 [
                   { id: 'all', en: 'All Supplies', ar: 'الكل' },
@@ -263,7 +263,7 @@ export const ShopAllPage: React.FC = () => {
                   key={tab.id}
                   type="button"
                   onClick={() => setQuickTab(tab.id)}
-                  className={`px-4 py-2 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                  className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
                     quickTab === tab.id
                       ? 'bg-primary text-on-primary'
                       : 'bg-surface-container-low text-on-surface-variant hover:text-primary'
@@ -292,7 +292,7 @@ export const ShopAllPage: React.FC = () => {
           </div>
 
           {filteredProducts.length === 0 ? (
-            <div className="bg-surface-container-low rounded-3xl p-12 text-center space-y-4">
+            <div className="bg-surface-container-low rounded-3xl p-8 sm:p-12 text-center space-y-4">
               <p className="font-serif-display text-2xl font-bold text-primary">
                 {selectedAnimal === 'fish' || selectedAnimal === 'tortoise'
                   ? lang === 'ar'
@@ -357,7 +357,7 @@ export const ShopAllPage: React.FC = () => {
                       </button>
 
                       {product.badgeLabel && (
-                        <span className="absolute top-2.5 start-2.5 bg-surface-container-lowest/95 text-primary text-[10px] sm:text-[11px] font-bold px-2 sm:px-2.5 py-1 rounded-lg shadow-xs">
+                        <span className="absolute top-2.5 start-2.5 bg-surface-container-lowest/95 text-primary text-[11px] sm:text-[11px] font-bold px-2 sm:px-2.5 py-1 rounded-lg shadow-xs">
                           {product.badgeLabel[lang]}
                         </span>
                       )}
@@ -397,7 +397,7 @@ export const ShopAllPage: React.FC = () => {
                           onClick={() => navigate('product-details', { productId: product.id })}
                           className="text-start mt-1 cursor-pointer group"
                         >
-                          <h2 className="font-serif-display text-base sm:text-lg font-bold text-primary group-hover:text-secondary transition-colors line-clamp-2">
+                          <h2 className="font-serif-display text-base sm:text-lg font-bold text-primary group-hover:text-secondary transition-colors line-clamp-3 sm:line-clamp-2">
                             {product.name[lang]}
                           </h2>
                         </button>

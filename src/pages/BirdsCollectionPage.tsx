@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { Heart, MessageCircle, ShieldCheck, Sparkles } from 'lucide-react';
+import { Heart, ShieldCheck, Sparkles } from 'lucide-react';
+import { WhatsAppIcon } from '../components/WhatsAppIcon';
 import { useStore } from '../context/StoreContext';
 import { BIRDS_CATALOG, buildWhatsAppUrl, formatSar } from '../data/catalog';
 import { BirdSpeciesFilter } from '../types';
@@ -24,7 +25,7 @@ export const BirdsCollectionPage: React.FC = () => {
   }, [filter]);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-12">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-14 space-y-8">
       {/* Editorial Header + Sanctuary Standard Card */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
         <div className="lg:col-span-7 space-y-4">
@@ -33,8 +34,8 @@ export const BirdsCollectionPage: React.FC = () => {
               ? 'حضانة الهفوف · تربية يدوية وألفة مضمونة'
               : 'Al Hofuf Nursery · Ethical Aviculture'}
           </span>
-          <h1 className="font-serif-display text-4xl sm:text-5xl font-bold text-primary leading-tight text-balance">
-            {lang === 'ar' ? 'تشكيلة الطيور الاستوائية' : 'Live Parrots & Winged Companions'}
+          <h1 className="font-serif-display text-3xl sm:text-4xl lg:text-5xl font-bold text-primary leading-tight text-balance">
+            {lang === 'ar' ? 'تشكيلة الطيور الاستوائية' : 'Parrots & Companion Birds'}
           </h1>
           <p className="text-base text-on-surface-variant leading-relaxed max-w-2xl">
             {lang === 'ar'
@@ -184,7 +185,7 @@ export const BirdsCollectionPage: React.FC = () => {
                     rel="noopener noreferrer"
                     className="px-4 py-3 rounded-xl bg-surface-container hover:bg-surface-container-high text-primary text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
                   >
-                    <MessageCircle className="w-4 h-4" />
+                    <WhatsAppIcon className="w-4 h-4" />
                     <span>{lang === 'ar' ? 'استفسار' : 'Reserve'}</span>
                   </a>
                 </div>
@@ -195,7 +196,7 @@ export const BirdsCollectionPage: React.FC = () => {
       </div>
 
       {/* Private Bonding Session CTA */}
-      <section className="bg-primary text-on-primary rounded-[32px] p-8 sm:p-12 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+      <section className="bg-primary text-on-primary rounded-3xl sm:rounded-[32px] p-6 sm:p-12 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
         <div className="space-y-2 max-w-2xl">
           <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-tertiary-fixed">
             <Sparkles className="w-4 h-4" />

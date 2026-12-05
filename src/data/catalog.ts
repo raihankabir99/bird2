@@ -21,6 +21,16 @@ export const ASSETS = {
 export const WHATSAPP_NUMBER =
   (import.meta.env?.VITE_WHATSAPP_NUMBER as string | undefined) || '966501234567';
 
+/**
+ * The fallback above is a DEMO placeholder, not a confirmed store line.
+ * Set VITE_WHATSAPP_NUMBER to the owner-confirmed number before launch.
+ * Until then every contact surface must show the unverified-contact notice.
+ */
+export const WHATSAPP_NUMBER_CONFIGURED = Boolean(
+  import.meta.env?.VITE_WHATSAPP_NUMBER as string | undefined
+);
+export const WHATSAPP_NUMBER_IS_VERIFIED = false;
+
 export function buildWhatsAppUrl(message: string): string {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 }
@@ -805,7 +815,7 @@ export const PRODUCTS_CATALOG: ProductItem[] = [
     badge: 'best-seller',
     badgeLabel: { en: 'Best Seller', ar: 'الأكثر مبيعاً' },
     shortDesc: {
-      en: 'Golden spray millet stalks blended with raw almonds, walnuts, and pumpkin seeds.',
+      en: 'Spray millet blended with raw almonds, walnuts, and pumpkin seeds.',
       ar: 'سنابل الدخن الذهبية ممزوجة باللوز والجوز وبذور اليقطين النيئة.',
     },
     fullDesc: {
@@ -971,7 +981,7 @@ export const PRODUCTS_CATALOG: ProductItem[] = [
     categoryLabel: { en: 'Natural Perches', ar: 'تجهيزات الأقفاص' },
     price: 110,
     shortDesc: {
-      en: 'Heavy stoneware prevents accidental tipping; non-porous hygienic glaze cleans effortlessly.',
+      en: 'Heavy stoneware resists tipping; non-porous glaze wipes clean.',
       ar: 'سيراميك ثقيل مقاوم للقلب بطلاء صحي غير مسامي سهل التنظيف.',
     },
     fullDesc: {
@@ -1240,7 +1250,7 @@ export const TORTOISE_CATALOG: TortoiseItem[] = [
       ar: 'يتم تأكيد التوفر والمستندات المطلوبة عند الاستفسار في المتجر. التزام رعاية طويل الأمد (أكثر من 50 عاماً).',
     },
     shortDesc: {
-      en: 'Compact Mediterranean herbivore with crisp yellow and black patterned carapace.',
+      en: 'Compact Mediterranean herbivore with yellow-black patterned shell.',
       ar: 'سلحفاة متوسطية صغيرة الحجم بنقوش صفراء وسوداء واضحة على الصدفة.',
     },
     fullDesc: {
@@ -1276,7 +1286,7 @@ export const TORTOISE_CATALOG: TortoiseItem[] = [
       ar: 'فصيلة ضخمة تتطلب مساحة خارجية واسعة والتزاماً طويل الأمد. يرجى تأكيد التوفر الحالي عبر واتساب.',
     },
     shortDesc: {
-      en: 'Powerful grassland tortoise with sculpted golden-amber dome and prominent leg spurs.',
+      en: 'Powerful grassland tortoise with golden-amber dome and leg spurs.',
       ar: 'سلحفاة المراعي القوية بدرع ذهبي منحوت وقوائم شوكية بارزة.',
     },
     fullDesc: {
