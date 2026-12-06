@@ -127,6 +127,9 @@ const EMPTY_WISHLIST: WishlistEntry[] = [];
 /** Per-line quantity ceiling; also enforced by the cart steppers. */
 export const MAX_CART_QUANTITY = 20;
 
+/** Orders at or above this subtotal ship free within Al Ahsa (pickup is always free). */
+export const FREE_SHIPPING_THRESHOLD = 250;
+
 function clampQuantity(value: unknown): number {
   const parsed = typeof value === 'number' ? value : Number(value);
   if (!Number.isFinite(parsed)) return 1;
@@ -533,7 +536,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const shippingFee = useMemo(() => {
     if (cart.length === 0) return 0;
     if (fulfillment === 'pickup') return 0;
-    return cartSubtotal >= 250 ? 0 : 28;
+    return cartSubtotal >= FREE_SHIPPING_THRESHOLD ? 0 : 28;
   }, [cart.length, fulfillment, cartSubtotal]);
 
   const discountAmount = useMemo(() => {

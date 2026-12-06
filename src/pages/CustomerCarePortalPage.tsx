@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Bell,
   Bookmark,
@@ -86,6 +86,29 @@ export const CustomerCarePortalPage: React.FC = () => {
     },
   ];
 
+  const tabRefs = useRef<Partial<Record<CarePortalTab, HTMLButtonElement | null>>>({});
+
+  // Arrow keys move between tabs (RTL-aware), Home/End jump to the edges.
+  const handleTabKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+    const { key } = event;
+    if (key !== 'ArrowRight' && key !== 'ArrowLeft' && key !== 'Home' && key !== 'End') return;
+    event.preventDefault();
+    const currentIndex = tabs.findIndex((tab) => tab.id === activeTab);
+    let nextIndex = currentIndex;
+    if (key === 'Home') {
+      nextIndex = 0;
+    } else if (key === 'End') {
+      nextIndex = tabs.length - 1;
+    } else {
+      const step = key === 'ArrowRight' ? (lang === 'ar' ? -1 : 1) : lang === 'ar' ? 1 : -1;
+      nextIndex = (currentIndex + step + tabs.length) % tabs.length;
+    }
+    const nextTab = tabs[nextIndex];
+    if (!nextTab) return;
+    setActiveTab(nextTab.id);
+    tabRefs.current[nextTab.id]?.focus();
+  };
+
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
     if (name.trim().length < 2) {
@@ -171,7 +194,9 @@ export const CustomerCarePortalPage: React.FC = () => {
 
         {/* Navigation Tabs */}
         <nav
+          role="tablist"
           aria-label={lang === 'ar' ? 'أقسام بوابة العميل' : 'Customer Care Navigation'}
+          onKeyDown={handleTabKeyDown}
           className="flex items-center gap-2 overflow-x-auto pb-1 pt-2 border-t border-outline-variant/20"
         >
           {tabs.map((tab) => {
@@ -179,9 +204,17 @@ export const CustomerCarePortalPage: React.FC = () => {
             return (
               <button
                 key={tab.id}
+                ref={(element) => {
+                  tabRefs.current[tab.id] = element;
+                }}
                 type="button"
+                role="tab"
+                id={`care-tab-${tab.id}`}
+                aria-selected={active}
+                aria-controls={`care-panel-${tab.id}`}
+                tabIndex={active ? 0 : -1}
                 onClick={() => setActiveTab(tab.id)}
-                className={`min-h-[40px] px-3.5 py-2 rounded-full text-xs font-bold inline-flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer ${
+                className={`min-h-[40px] px-3.5 py-2 rounded-full text-xs font-bold inline-flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                   active
                     ? 'bg-primary text-on-primary shadow-xs'
                     : 'bg-surface-container-low text-on-surface-variant hover:text-primary hover:bg-surface-container'
@@ -196,7 +229,13 @@ export const CustomerCarePortalPage: React.FC = () => {
       </header>
 
       {/* Active Tab Content */}
-      <section>
+      <section
+        role="tabpanel"
+        id={`care-panel-${activeTab}`}
+        aria-labelledby={`care-tab-${activeTab}`}
+        tabIndex={0}
+        className="focus:outline-none"
+      >
         {activeTab === 'overview' && (
           <div className="space-y-6">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -447,9 +486,26 @@ export const CustomerCarePortalPage: React.FC = () => {
 
         {activeTab === 'notifications' && (
           <div className="space-y-4">
-            <h2 className="font-serif-display text-2xl font-bold text-primary">
-              {lang === 'ar' ? 'الإشعارات والتنبيهات (تجريبي)' : 'Care & Store Notifications (Demo)'}
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="font-serif-display text-2xl font-bold text-primary">
+                {lang === 'ar' ? 'الإشعارات والتنبيهات (تجريبي)' : 'Care & Store Notifications (Demo)'}
+              </h2>
+              {unreadCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    customerNotifications
+                      .filter((item) => !item.read)
+                      .forEach((item) => markNotificationRead(item.id))
+                  }
+                  className="min-h-[38px] px-4 py-1.5 rounded-xl bg-surface-container hover:bg-surface-container-high text-primary text-xs font-bold cursor-pointer"
+                >
+                  {lang === 'ar'
+                    ? `تعليم الكل كمقروء (${unreadCount})`
+                    : `Mark all as read (${unreadCount})`}
+                </button>
+              )}
+            </div>
             {customerNotifications.length === 0 && (
               <div className="bg-surface-container-low rounded-3xl p-6 sm:p-8 text-center border border-outline-variant/25">
                 <p className="font-serif-display text-lg font-bold text-primary">

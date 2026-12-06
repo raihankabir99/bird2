@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   BarChart3,
   Bell,
@@ -30,6 +30,7 @@ import { ADMIN_ROLE_PERMISSIONS, TODAY_ISO } from '../data/careDemoData';
 import { ASSETS, formatSar } from '../data/catalog';
 import { formatDisplayDate } from '../utils/datetime';
 import { useEscapeKey } from '../utils/useEscapeKey';
+import { useDialogA11y } from '../utils/useDialogA11y';
 import { BrandLogo } from '../components/BrandLogo';
 import { useStore } from '../context/StoreContext';
 import { useCare } from '../context/CareContext';
@@ -103,8 +104,10 @@ export const AdminDashboardPage: React.FC = () => {
 
   // Product Add/Edit Modal state
   const [prodModalOpen, setProdModalOpen] = useState(false);
+  const prodDialogRef = useRef<HTMLFormElement>(null);
 
   useEscapeKey(prodModalOpen, () => setProdModalOpen(false));
+  useDialogA11y(prodModalOpen, prodDialogRef);
   const [editingProd, setEditingProd] = useState<ProductItem | null>(null);
   const [pNameEn, setPNameEn] = useState('');
   const [pNameAr, setPNameAr] = useState('');
@@ -374,7 +377,7 @@ export const AdminDashboardPage: React.FC = () => {
         {/* Responsive Sidebar */}
         <aside className="lg:col-span-3 bg-surface-container-lowest rounded-3xl p-3 border border-outline-variant/25">
           <nav
-            aria-label="Admin sections"
+            aria-label={lang === 'ar' ? 'أقسام لوحة الإدارة' : 'Admin sections'}
             className="flex lg:flex-col gap-1.5 overflow-x-auto lg:overflow-visible pb-1 lg:pb-0"
           >
             {navItems
@@ -386,6 +389,7 @@ export const AdminDashboardPage: React.FC = () => {
                     key={item.id}
                     type="button"
                     onClick={() => setSelectedTab(item.id)}
+                    aria-current={isActive ? 'page' : undefined}
                     className={`min-h-[42px] px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold inline-flex items-center gap-2.5 shrink-0 transition-colors cursor-pointer ${
                       isActive
                         ? 'bg-primary text-on-primary shadow-xs'
@@ -623,7 +627,8 @@ export const AdminDashboardPage: React.FC = () => {
                       onClick={() => openEditProduct(prod)}
                       className="min-h-[36px] px-3 py-1.5 rounded-xl bg-surface-container text-primary text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
                     >
-                      <Edit3 className="w-3.5 h-3.5" /> Edit
+                      <Edit3 className="w-3.5 h-3.5" />
+                      {lang === 'ar' ? 'تعديل' : 'Edit'}
                     </button>
                   </div>
                 ))}
@@ -727,7 +732,7 @@ export const AdminDashboardPage: React.FC = () => {
                       onClick={() => markNotificationRead(n.id)}
                       className="px-3 py-1.5 rounded-xl bg-surface-container text-primary text-xs font-bold cursor-pointer"
                     >
-                      Mark Read
+                      {lang === 'ar' ? 'تعليم كمقروء' : 'Mark Read'}
                     </button>
                   )}
                 </div>
@@ -786,6 +791,7 @@ export const AdminDashboardPage: React.FC = () => {
                 <form onSubmit={handleAddCoupon} className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
                   <input
                     required
+                    aria-label={lang === 'ar' ? 'رمز القسيمة' : 'Coupon code'}
                     value={cCode}
                     onChange={(e) => setCCode(e.target.value)}
                     placeholder="CODE2026"
@@ -802,6 +808,7 @@ export const AdminDashboardPage: React.FC = () => {
                   <input
                     type="number"
                     min="1"
+                    aria-label={lang === 'ar' ? 'قيمة الخصم' : 'Discount value'}
                     value={cVal}
                     onChange={(e) => setCVal(e.target.value)}
                     className="px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant/40 text-xs tabular-nums"
@@ -817,7 +824,7 @@ export const AdminDashboardPage: React.FC = () => {
                     type="submit"
                     className="min-h-[38px] px-4 py-2 rounded-xl bg-secondary text-on-secondary text-xs font-bold cursor-pointer col-span-2 sm:col-span-1"
                   >
-                    Add Coupon
+                    {lang === 'ar' ? 'إضافة قسيمة' : 'Add Coupon'}
                   </button>
                 </form>
 
@@ -853,7 +860,9 @@ export const AdminDashboardPage: React.FC = () => {
                     {lang === 'ar' ? 'استعادة بيانات العرض التجريبية' : 'Reset Local Demo State'}
                   </h3>
                   <p className="text-xs text-on-surface-variant">
-                    Restores original demo appointments, pets, reviews, and stock counts in localStorage.
+                    {lang === 'ar'
+                      ? 'يعيد المواعيد والحيوانات والمراجعات وأرصدة المخزون التجريبية الأصلية المحفوظة في هذا المتصفح.'
+                      : 'Restores original demo appointments, pets, reviews, and stock counts in localStorage.'}
                   </p>
                 </div>
                 <button
@@ -870,7 +879,8 @@ export const AdminDashboardPage: React.FC = () => {
                   }}
                   className="min-h-[40px] px-4 py-2 rounded-full border border-secondary text-secondary text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                 >
-                  <RotateCcw className="w-3.5 h-3.5" /> Reset Demo Data
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  {lang === 'ar' ? 'استعادة البيانات التجريبية' : 'Reset Demo Data'}
                 </button>
               </div>
             </div>
@@ -887,20 +897,31 @@ export const AdminDashboardPage: React.FC = () => {
           onClick={() => setProdModalOpen(false)}
         >
           <form
+            ref={prodDialogRef}
             onSubmit={handleSaveProduct}
             onClick={(e) => e.stopPropagation()}
+            aria-labelledby="admin-product-dialog-title"
             className="bg-surface-container-lowest rounded-[28px] max-w-md w-full p-6 space-y-4 border border-outline-variant/30 shadow-xl relative"
           >
             <button
               type="button"
               onClick={() => setProdModalOpen(false)}
-              aria-label="Close"
+              aria-label={lang === 'ar' ? 'إغلاق' : 'Close'}
               className="absolute top-4 end-4 w-10 h-10 rounded-full hover:bg-surface-container flex items-center justify-center text-on-surface-variant cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
-            <h3 className="font-serif-display text-xl font-bold text-primary">
-              {editingProd ? 'Edit Product (Demo)' : 'Add Product (Demo)'}
+            <h3
+              id="admin-product-dialog-title"
+              className="font-serif-display text-xl font-bold text-primary"
+            >
+              {editingProd
+                ? lang === 'ar'
+                  ? 'تعديل منتج (تجريبي)'
+                  : 'Edit Product (Demo)'
+                : lang === 'ar'
+                  ? 'إضافة منتج (تجريبي)'
+                  : 'Add Product (Demo)'}
             </h3>
             <input
               required
@@ -950,7 +971,13 @@ export const AdminDashboardPage: React.FC = () => {
               type="submit"
               className="w-full min-h-[42px] bg-secondary text-on-secondary rounded-full text-xs font-bold cursor-pointer"
             >
-              {editingProd ? 'Save Product Changes' : 'Create Demo Product'}
+              {editingProd
+                ? lang === 'ar'
+                  ? 'حفظ تغييرات المنتج'
+                  : 'Save Product Changes'
+                : lang === 'ar'
+                  ? 'إنشاء منتج تجريبي'
+                  : 'Create Demo Product'}
             </button>
           </form>
         </div>

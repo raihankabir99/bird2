@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   CalendarCheck,
@@ -65,6 +65,13 @@ export const StoreVisitBookingPage: React.FC = () => {
   const [notes, setNotes] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [createdAppointment, setCreatedAppointment] = useState<StoreAppointment | null>(null);
+
+  const reviewHeadingRef = useRef<HTMLHeadingElement>(null);
+
+  // Move focus to the review heading so keyboard and screen-reader users land on step 2.
+  useEffect(() => {
+    if (step === 'review') reviewHeadingRef.current?.focus();
+  }, [step]);
 
   const daySlots = getVisitSlotsForDate(date);
   const storeHours = getStoreHoursForDate(date);
@@ -307,7 +314,11 @@ export const StoreVisitBookingPage: React.FC = () => {
                 <p className="text-xs font-bold uppercase tracking-wider text-secondary">
                   {lang === 'ar' ? 'الخطوة 2 من 2 · مراجعة الحجز' : 'Step 2 of 2 · Review Store Visit'}
                 </p>
-                <h2 className="font-serif-display text-2xl sm:text-3xl font-bold text-primary mt-1">
+                <h2
+                  ref={reviewHeadingRef}
+                  tabIndex={-1}
+                  className="font-serif-display text-2xl sm:text-3xl font-bold text-primary mt-1 focus:outline-none"
+                >
                   {lang === 'ar' ? 'مراجعة تفاصيل زيارتك' : 'Confirm Your Visit Summary'}
                 </h2>
               </div>
@@ -375,7 +386,11 @@ export const StoreVisitBookingPage: React.FC = () => {
               </div>
 
               {errorMsg && (
-                <p role="alert" className="text-xs font-semibold text-error bg-error/10 border border-error/25 rounded-2xl px-4 py-3">
+                <p
+                  id="visit-form-error"
+                  role="alert"
+                  className="text-xs font-semibold text-error bg-error/10 border border-error/25 rounded-2xl px-4 py-3"
+                >
                   {errorMsg}
                 </p>
               )}
@@ -393,6 +408,7 @@ export const StoreVisitBookingPage: React.FC = () => {
                         key={p.id}
                         type="button"
                         onClick={() => setPurpose(p.id)}
+                        aria-pressed={active}
                         className={`min-h-[42px] px-4 py-2 rounded-full text-xs font-bold transition-colors cursor-pointer ${
                           active
                             ? 'bg-primary text-on-primary shadow-xs'
@@ -509,6 +525,8 @@ export const StoreVisitBookingPage: React.FC = () => {
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
                     placeholder={lang === 'ar' ? 'الاسم الكامل' : 'Full name'}
+                    aria-invalid={Boolean(errorMsg && customerName.trim().length < 2)}
+                    aria-describedby={errorMsg ? 'visit-form-error' : undefined}
                     className="w-full px-4 py-3 rounded-2xl bg-surface-container-low border border-outline-variant/35 text-sm"
                   />
                 </div>
@@ -522,6 +540,8 @@ export const StoreVisitBookingPage: React.FC = () => {
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+966 5X XXX XXXX"
+                    aria-invalid={Boolean(errorMsg && phone.replace(/\D/g, '').length < 7)}
+                    aria-describedby={errorMsg ? 'visit-form-error' : undefined}
                     className="w-full px-4 py-3 rounded-2xl bg-surface-container-low border border-outline-variant/35 text-sm tabular-nums"
                   />
                 </div>
@@ -552,7 +572,13 @@ export const StoreVisitBookingPage: React.FC = () => {
                     >
                       {Array.from({ length: STORE_INFO.maxVisitors }, (_, i) => i + 1).map((n) => (
                         <option key={n} value={n}>
-                          {n} {lang === 'ar' ? 'زائر' : n === 1 ? 'Visitor' : 'Visitors'}
+                          {lang === 'ar'
+                            ? n === 1
+                              ? 'زائر واحد'
+                              : n === 2
+                                ? 'زائران'
+                                : `${n} زوار`
+                            : `${n} ${n === 1 ? 'Visitor' : 'Visitors'}`}
                         </option>
                       ))}
                     </select>

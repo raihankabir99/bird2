@@ -7,7 +7,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Compass,
-  Eye,
   Heart,
   MapPin,
   ShieldCheck,
@@ -30,17 +29,11 @@ import {
   formatSar,
 } from '../data/catalog';
 import { ResilientImage } from '../components/ResilientImage';
-import { ProductPriceDisplay, AddProductButton } from '../components/ProductPriceDisplay';
+import { ProductPriceDisplay } from '../components/ProductPriceDisplay';
+import { ProductCard } from '../components/ProductCard';
 
 export const HomePage: React.FC = () => {
-  const {
-    lang,
-    navigate,
-    addToCart,
-    isWishlisted,
-    toggleWishlist,
-    setQuickViewProductId,
-  } = useStore();
+  const { lang, navigate, isWishlisted, toggleWishlist } = useStore();
 
   const [featuredTab, setFeaturedTab] = useState<'all' | 'nutrition' | 'habitats'>('all');
   const [birdOffset, setBirdOffset] = useState(0);
@@ -369,7 +362,11 @@ export const HomePage: React.FC = () => {
             </h2>
           </div>
 
-          <div className="flex items-center gap-2 bg-surface-container-low p-1 rounded-full border border-outline-variant/25">
+          <div
+            role="group"
+            aria-label={lang === 'ar' ? 'تصفية المستلزمات المميزة' : 'Filter featured supplies'}
+            className="flex items-center gap-2 bg-surface-container-low p-1 rounded-full border border-outline-variant/25"
+          >
             {(
               [
                 { id: 'all', en: 'All', ar: 'الكل' },
@@ -381,6 +378,7 @@ export const HomePage: React.FC = () => {
                 key={tab.id}
                 type="button"
                 onClick={() => setFeaturedTab(tab.id)}
+                aria-pressed={featuredTab === tab.id}
                 className={`px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
                   featuredTab === tab.id
                     ? 'bg-primary text-on-primary'
@@ -394,91 +392,9 @@ export const HomePage: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-6">
-          {featuredProducts.map((product) => {
-            const saved = isWishlisted('product', product.id);
-            return (
-              <article
-                key={product.id}
-                className="bg-surface-container-lowest rounded-2xl sm:rounded-3xl overflow-hidden border border-outline-variant/25 shadow-sm hover:shadow-md transition-shadow flex flex-col"
-              >
-                <div className="relative aspect-[4/3] bg-surface-container-low overflow-hidden group">
-                  <button
-                    type="button"
-                    onClick={() => navigate('product-details', { productId: product.id })}
-                    className="w-full h-full block cursor-pointer"
-                  >
-                    <ResilientImage
-                      src={product.image}
-                      alt={product.name[lang]}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                  </button>
-
-                  {product.badgeLabel && (
-                    <span className="absolute top-2.5 start-2.5 bg-surface-container-lowest/95 text-primary text-[11px] sm:text-[11px] font-bold px-2 sm:px-2.5 py-1 rounded-lg shadow-xs">
-                      {product.badgeLabel[lang]}
-                    </span>
-                  )}
-
-                  <div className="absolute top-2 end-2 flex flex-col gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => toggleWishlist('product', product.id)}
-                      aria-label={lang === 'ar' ? 'حفظ في المفضلة' : 'Save to Wishlist'}
-                      className="w-10 h-10 rounded-full bg-surface-container-lowest/95 hover:bg-surface flex items-center justify-center shadow-xs cursor-pointer"
-                    >
-                      <Heart
-                        className={`w-4 h-4 ${
-                          saved ? 'fill-secondary text-secondary' : 'text-on-surface-variant'
-                        }`}
-                      />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setQuickViewProductId(product.id)}
-                      aria-label={lang === 'ar' ? 'معاينة سريعة' : 'Quick View'}
-                      className="w-10 h-10 rounded-full bg-surface-container-lowest/95 hover:bg-surface flex items-center justify-center shadow-xs text-primary cursor-pointer"
-                    >
-                      <Eye className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-
-                <div className="p-3.5 sm:p-5 flex-1 flex flex-col justify-between space-y-3 sm:space-y-4">
-                  <div>
-                    <p className="text-[11px] font-semibold text-on-surface-variant">
-                      {product.categoryLabel[lang]} ·{' '}
-                      <span className="tabular-nums">{product.rating}★</span>
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => navigate('product-details', { productId: product.id })}
-                      className="text-start mt-1 cursor-pointer group"
-                    >
-                      <h3 className="font-serif-display text-base sm:text-lg font-bold text-on-surface group-hover:text-secondary transition-colors leading-snug line-clamp-2">
-                        {product.name[lang]}
-                      </h3>
-                    </button>
-                    <p className="hidden sm:line-clamp-2 text-xs text-on-surface-variant mt-1.5">
-                      {product.shortDesc[lang]}
-                    </p>
-                  </div>
-
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-outline-variant/20">
-                    <ProductPriceDisplay
-                      price={product.price}
-                      originalPrice={product.originalPrice}
-                      lang={lang}
-                    />
-                    <AddProductButton
-                      onClick={() => addToCart(product.id, 1)}
-                      lang={lang}
-                    />
-                  </div>
-                </div>
-              </article>
-            );
-          })}
+          {featuredProducts.map((product) => (
+            <ProductCard key={product.id} product={product} headingLevel="h3" />
+          ))}
         </div>
       </section>
 

@@ -7,6 +7,12 @@ import { ProductPriceDisplay } from './ProductPriceDisplay';
 
 interface ProductCardProps {
   product: ProductItem;
+  /**
+   * Heading level for the product name. Use 'h3' when the grid already sits
+   * under a section heading (e.g. the homepage featured row) so the page keeps
+   * a single h1 > h2 > h3 outline.
+   */
+  headingLevel?: 'h2' | 'h3';
 }
 
 /**
@@ -18,7 +24,9 @@ interface ProductCardProps {
  * cart. Quantities respect MAX_CART_QUANTITY and go through the same context
  * setters as the cart page, so nothing can exceed the 1–20 clamp.
  */
-export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
+export const ProductCard: React.FC<ProductCardProps> = ({ product, headingLevel = 'h2' }) => {
+  const Heading = headingLevel;
+
   const {
     lang,
     cart,
@@ -123,9 +131,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             onClick={() => navigate('product-details', { productId: product.id })}
             className="text-start mt-1 cursor-pointer group"
           >
-            <h2 className="font-serif-display text-base sm:text-lg font-bold text-primary group-hover:text-secondary transition-colors line-clamp-3 sm:line-clamp-2">
+            <Heading className="font-serif-display text-base sm:text-lg font-bold text-primary group-hover:text-secondary transition-colors line-clamp-3 sm:line-clamp-2">
               {product.name[lang]}
-            </h2>
+            </Heading>
           </button>
           <p className="hidden sm:line-clamp-2 text-xs text-on-surface-variant mt-1.5 leading-relaxed">
             {product.shortDesc[lang]}

@@ -1,10 +1,28 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, CalendarCheck, Compass, ExternalLink, Search, Stethoscope } from 'lucide-react';
+import {
+  AlertTriangle,
+  CalendarCheck,
+  Compass,
+  ExternalLink,
+  Search,
+  Stethoscope,
+  X,
+} from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { DEMO_VET_CLINICS } from '../data/careDemoData';
 import { VetSpecialty } from '../types';
 import { ClinicCard, ClinicMap } from '../components/care/ClinicMapAndCards';
 import { BrandLogo } from '../components/BrandLogo';
+import { matchesSearchTerm, normalizeSearchTerm } from '../utils/collectionSearch';
+import { ArabicCountForms, formatArabicCount } from '../utils/arabicCount';
+
+const CLINIC_COUNT_FORMS: ArabicCountForms = {
+  one: 'عيادة واحدة',
+  two: 'عيادتين',
+  few: 'عيادات',
+  many: 'عيادة',
+  other: 'عيادة',
+};
 
 export const NearbyVetClinicsPage: React.FC = () => {
   const { lang, navigate } = useStore();
@@ -16,24 +34,30 @@ export const NearbyVetClinicsPage: React.FC = () => {
   const [userCoords, setUserCoords] = useState<{ lat: number; lng: number } | null>(null);
 
   const filteredClinics = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const query = normalizeSearchTerm(searchQuery);
     return DEMO_VET_CLINICS.filter((c) => {
       if (specialty !== 'all' && c.specialty !== specialty) return false;
-      if (!q) return true;
-      return (
-        c.name.en.toLowerCase().includes(q) ||
-        c.name.ar.includes(searchQuery.trim()) ||
-        c.area.en.toLowerCase().includes(q) ||
-        c.area.ar.includes(searchQuery.trim()) ||
-        c.specialtyLabel.en.toLowerCase().includes(q) ||
-        c.specialtyLabel.ar.includes(searchQuery.trim()) ||
-        c.address.en.toLowerCase().includes(q) ||
-        c.address.ar.includes(searchQuery.trim()) ||
-        c.notes.en.toLowerCase().includes(q) ||
-        c.notes.ar.includes(searchQuery.trim())
+      return matchesSearchTerm(
+        query,
+        c.name.en,
+        c.name.ar,
+        c.area.en,
+        c.area.ar,
+        c.specialtyLabel.en,
+        c.specialtyLabel.ar,
+        c.address.en,
+        c.address.ar,
+        c.notes.en,
+        c.notes.ar
       );
     });
   }, [specialty, searchQuery]);
+
+  const filtersActive = specialty !== 'all' || searchQuery.trim().length > 0;
+  const clearFilters = () => {
+    setSpecialty('all');
+    setSearchQuery('');
+  };
 
   // Keep the highlighted card and the map detail panel pointing at a visible clinic.
   useEffect(() => {
@@ -138,8 +162,9 @@ export const NearbyVetClinicsPage: React.FC = () => {
       <div className="bg-surface-container-lowest rounded-3xl p-5 sm:p-6 border border-outline-variant/25 space-y-5 shadow-xs">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
           <div className="lg:col-span-6 relative">
-            <Search className="w-4 h-4 text-on-surface-variant absolute top-1/2 -translate-y-1/2 start-4" />
+            <Search className="w-4 h-4 text-on-surface-variant absolute top-1/2 -translate-y-1/2 start-4" aria-hidden="true" />
             <input
+              id="clinic-search"
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -149,8 +174,18 @@ export const NearbyVetClinicsPage: React.FC = () => {
                   : 'Search area, city, or clinic type (e.g. Al Hofuf, Al Mubarraz, Dammam)...'
               }
               aria-label={lang === 'ar' ? 'بحث المنطقة' : 'Search city or clinic'}
-              className="w-full ps-11 pe-4 py-3 rounded-2xl bg-surface-container-low border border-outline-variant/35 text-sm"
+              className="w-full ps-11 pe-11 py-3 rounded-2xl bg-surface-container-low border border-outline-variant/35 text-sm"
             />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label={lang === 'ar' ? 'مسح بحث المنطقة' : 'Clear area search'}
+                className="absolute top-1/2 -translate-y-1/2 end-2 w-9 h-9 rounded-full hover:bg-surface-container flex items-center justify-center text-on-surface-variant cursor-pointer"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
+            )}
           </div>
 
           <div className="lg:col-span-6 flex flex-wrap items-center gap-2.5">
@@ -228,6 +263,30 @@ export const NearbyVetClinicsPage: React.FC = () => {
             </button>
           ))}
         </div>
+
+        <p
+          role="status"
+          aria-live="polite"
+          className="flex flex-wrap items-center gap-2 text-xs font-semibold text-on-surface-variant"
+        >
+          <span>
+            {lang === 'ar'
+              ? `عرض ${filteredClinics.length} من ${formatArabicCount(
+                  DEMO_VET_CLINICS.length,
+                  CLINIC_COUNT_FORMS
+                )} (سجلات تجريبية)`
+              : `Showing ${filteredClinics.length} of ${DEMO_VET_CLINICS.length} sample listings`}
+          </span>
+          {filtersActive && (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="min-h-[36px] px-3 py-1 rounded-full bg-surface-container text-primary text-[11px] font-bold cursor-pointer hover:bg-surface-container-high"
+            >
+              {lang === 'ar' ? 'مسح البحث والتصفية' : 'Clear search & filters'}
+            </button>
+          )}
+        </p>
       </div>
 
       {/* Map + Clinic Directory Grid */}
@@ -240,6 +299,16 @@ export const NearbyVetClinicsPage: React.FC = () => {
                   ? 'لم يطابق البحث أي سجل تجريبي، ابحث مباشرة عبر خرائط جوجل'
                   : 'No sample listing matched your filter — search live via Google Maps'}
               </p>
+              {filtersActive && (
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="inline-flex items-center gap-2 bg-surface-container text-primary px-5 py-2.5 rounded-full text-xs font-bold cursor-pointer"
+                >
+                  <X className="w-4 h-4" aria-hidden="true" />
+                  <span>{lang === 'ar' ? 'مسح البحث والتصفية' : 'Clear search & filters'}</span>
+                </button>
+              )}
               <a
                 href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(liveSearchQuery)}`}
                 target="_blank"

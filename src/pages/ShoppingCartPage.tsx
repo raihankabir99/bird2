@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   CheckCircle2,
   Heart,
@@ -11,8 +11,13 @@ import {
   Truck,
   X,
 } from 'lucide-react';
-import { useStore } from '../context/StoreContext';
+import {
+  FREE_SHIPPING_THRESHOLD,
+  MAX_CART_QUANTITY,
+  useStore,
+} from '../context/StoreContext';
 import { useEscapeKey } from '../utils/useEscapeKey';
+import { useDialogA11y } from '../utils/useDialogA11y';
 import {
   PRODUCTS_CATALOG,
   buildWhatsAppUrl,
@@ -45,6 +50,7 @@ export const ShoppingCartPage: React.FC = () => {
     applyPromoCode,
     clearPromoCode,
     toggleWishlist,
+    wishlist,
     addToCart,
     navigate,
     getProductById,
@@ -66,7 +72,10 @@ export const ShoppingCartPage: React.FC = () => {
 
   useEscapeKey(checkoutOpen, () => setCheckoutOpen(false));
 
-  const freeThreshold = 250;
+  const checkoutDialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(checkoutOpen, checkoutDialogRef);
+
+  const freeThreshold = FREE_SHIPPING_THRESHOLD;
   const remainingForFree = Math.max(0, freeThreshold - cartSubtotal);
   const progressPct = Math.min(100, Math.round((cartSubtotal / freeThreshold) * 100));
 
@@ -312,13 +321,26 @@ Fulfillment: ${fulfillment === 'pickup' ? 'Al Hofuf Boutique Pickup' : 'Al Ahsa 
               ? 'استكشف الأقفاص المصممة من خشب التيك والحبوب العضوية ومكافآت الطيور.'
               : 'Explore our handcrafted Burmese teak aviaries, organic Tropican diets, and natural enrichment toys.'}
           </p>
-          <button
-            type="button"
-            onClick={() => navigate('shop-all')}
-            className="bg-primary hover:bg-primary-container text-on-primary font-bold px-8 py-3.5 rounded-full text-sm transition-colors cursor-pointer"
-          >
-            {lang === 'ar' ? 'تصفح المستلزمات' : 'Explore Supplies'}
-          </button>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => navigate('shop-all')}
+              className="bg-primary hover:bg-primary-container text-on-primary font-bold px-8 py-3.5 rounded-full text-sm transition-colors cursor-pointer"
+            >
+              {lang === 'ar' ? 'تصفح المستلزمات' : 'Explore Supplies'}
+            </button>
+            {wishlist.length > 0 && (
+              <button
+                type="button"
+                onClick={() => navigate('wishlist')}
+                className="bg-surface-container hover:bg-surface-container-high text-primary font-bold px-6 py-3.5 rounded-full text-sm transition-colors cursor-pointer"
+              >
+                {lang === 'ar'
+                  ? `عرض المفضلة (${wishlist.length})`
+                  : `View Wishlist (${wishlist.length})`}
+              </button>
+            )}
+          </div>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -411,11 +433,21 @@ Fulfillment: ${fulfillment === 'pickup' ? 'Al Hofuf Boutique Pickup' : 'Al Ahsa 
                       <div className="flex items-center bg-surface-container-low border border-outline-variant/40 rounded-full px-1 py-0.5">
                         <button
                           type="button"
-                          onClick={() => updateCartQty(idx, -1)}
-                          aria-label={lang === 'ar' ? 'تقليل الكمية' : 'Decrease quantity'}
+                          onClick={() =>
+                            item.quantity === 1 ? removeFromCart(idx) : updateCartQty(idx, -1)
+                          }
+                          aria-label={
+                            item.quantity === 1
+                              ? lang === 'ar'
+                                ? `إزالة ${product.name.ar} من السلة`
+                                : `Remove ${product.name.en} from bag`
+                              : lang === 'ar'
+                                ? 'تقليل الكمية'
+                                : 'Decrease quantity'
+                          }
                           className="w-10 h-10 rounded-full hover:bg-surface-container flex items-center justify-center text-primary cursor-pointer"
                         >
-                          <Minus className="w-4 h-4" />
+                          <Minus className="w-4 h-4" aria-hidden="true" />
                         </button>
                         <span className="w-8 text-center text-sm font-bold tabular-nums text-primary">
                           {item.quantity}
@@ -423,10 +455,19 @@ Fulfillment: ${fulfillment === 'pickup' ? 'Al Hofuf Boutique Pickup' : 'Al Ahsa 
                         <button
                           type="button"
                           onClick={() => updateCartQty(idx, 1)}
-                          aria-label={lang === 'ar' ? 'زيادة الكمية' : 'Increase quantity'}
-                          className="w-10 h-10 rounded-full hover:bg-surface-container flex items-center justify-center text-primary cursor-pointer"
+                          disabled={item.quantity >= MAX_CART_QUANTITY}
+                          aria-label={
+                            item.quantity >= MAX_CART_QUANTITY
+                              ? lang === 'ar'
+                                ? `الحد الأقصى ${MAX_CART_QUANTITY} لكل منتج`
+                                : `Limit of ${MAX_CART_QUANTITY} per item reached`
+                              : lang === 'ar'
+                                ? 'زيادة الكمية'
+                                : 'Increase quantity'
+                          }
+                          className="w-10 h-10 rounded-full hover:bg-surface-container flex items-center justify-center text-primary cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                         >
-                          <Plus className="w-4 h-4" />
+                          <Plus className="w-4 h-4" aria-hidden="true" />
                         </button>
                       </div>
                     </div>
@@ -456,8 +497,8 @@ Fulfillment: ${fulfillment === 'pickup' ? 'Al Hofuf Boutique Pickup' : 'Al Ahsa 
                   </p>
                   <p className="text-xs opacity-80 mt-1">
                     {lang === 'ar'
-                      ? 'توصيل مجاني للطلبات فوق 250 ر.س'
-                      : 'Free local delivery over 250 SAR'}
+                      ? `توصيل مجاني للطلبات فوق ${FREE_SHIPPING_THRESHOLD} ر.س`
+                      : `Free local delivery over ${FREE_SHIPPING_THRESHOLD} SAR`}
                   </p>
                 </button>
 
@@ -704,6 +745,9 @@ Fulfillment: ${fulfillment === 'pickup' ? 'Al Hofuf Boutique Pickup' : 'Al Ahsa 
           onClick={() => setCheckoutOpen(false)}
         >
           <div
+            ref={checkoutDialogRef}
+            role="document"
+            aria-labelledby="checkout-dialog-title"
             className="bg-surface-container-lowest rounded-3xl sm:rounded-[32px] max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-outline-variant/30 space-y-5 relative"
             onClick={(e) => e.stopPropagation()}
           >
@@ -720,7 +764,10 @@ Fulfillment: ${fulfillment === 'pickup' ? 'Al Hofuf Boutique Pickup' : 'Al Ahsa 
               <p className="text-xs font-bold uppercase tracking-wider text-secondary">
                 {lang === 'ar' ? 'تأكيد بيانات التوصيل والدفع' : 'Checkout Verification'}
               </p>
-              <h2 className="font-serif-display text-2xl font-bold text-primary mt-1">
+              <h2
+                id="checkout-dialog-title"
+                className="font-serif-display text-2xl font-bold text-primary mt-1"
+              >
                 {lang === 'ar' ? 'إتمام الطلب' : 'Finalize Your Order'}
               </h2>
             </div>
