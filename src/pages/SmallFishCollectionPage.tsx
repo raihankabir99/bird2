@@ -1,24 +1,85 @@
-import React, { useState } from 'react';
-import { ArrowRight, Heart, ShieldAlert, Thermometer, Waves } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { ArrowRight, Heart, RotateCcw, SearchX, ShieldAlert, Thermometer, Waves } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { FISH_CATALOG } from '../data/catalog';
 import { ResilientImage } from '../components/ResilientImage';
+import { CollectionSearchField } from '../components/CollectionSearchField';
+import { CollectionSortSelect } from '../components/CollectionSortSelect';
+import { matchesSearchTerm, normalizeSearchTerm } from '../utils/collectionSearch';
+import { ArabicCountForms, formatArabicCount } from '../utils/arabicCount';
 
 type FishGroupFilter = 'all' | 'livebearer' | 'tetra' | 'labyrinth';
 type FishSocialFilter = 'all' | 'community' | 'solitary' | 'beginner';
+type FishSort = 'featured' | 'name';
+
+const FISH_COUNT_FORMS: ArabicCountForms = {
+  one: 'نوع واحد',
+  two: 'نوعين',
+  few: 'أنواع',
+  many: 'نوعاً',
+  other: 'نوع',
+};
 
 export const SmallFishCollectionPage: React.FC = () => {
   const { lang, navigate, isWishlisted, toggleWishlist } = useStore();
   const [selectedCategory, setSelectedCategory] = useState<FishGroupFilter>('all');
   const [socialFilter, setSocialFilter] = useState<FishSocialFilter>('all');
+  const [sortBy, setSortBy] = useState<FishSort>('featured');
+  const [searchTerm, setSearchTerm] = useState<string>('');
 
-  const filteredFish = FISH_CATALOG.filter((f) => {
-    if (selectedCategory !== 'all' && f.category !== selectedCategory) return false;
-    if (socialFilter === 'solitary' && f.category !== 'labyrinth') return false;
-    if (socialFilter === 'community' && f.category === 'labyrinth') return false;
-    if (socialFilter === 'beginner' && !f.careLevel.en.toLowerCase().includes('easy')) return false;
-    return true;
-  });
+  const normalizedQuery = useMemo(() => normalizeSearchTerm(searchTerm), [searchTerm]);
+
+  const filteredFish = useMemo(() => {
+    const list = FISH_CATALOG.filter((f) => {
+      if (selectedCategory !== 'all' && f.category !== selectedCategory) return false;
+      if (socialFilter === 'solitary' && f.category !== 'labyrinth') return false;
+      if (socialFilter === 'community' && f.category === 'labyrinth') return false;
+      if (
+        socialFilter === 'beginner' &&
+        !f.careLevel.en.toLowerCase().includes('easy')
+      ) {
+        return false;
+      }
+      return matchesSearchTerm(
+        normalizedQuery,
+        f.name.en,
+        f.name.ar,
+        f.scientificName,
+        f.commonName.en,
+        f.commonName.ar,
+        f.shortDesc.en,
+        f.shortDesc.ar,
+        f.temperament.en,
+        f.temperament.ar,
+        f.careLevel.en,
+        f.careLevel.ar
+      );
+    });
+
+    const sorted = [...list];
+    if (sortBy === 'name') {
+      sorted.sort((a, b) => a.name[lang].localeCompare(b.name[lang], lang));
+    }
+    return sorted;
+  }, [selectedCategory, socialFilter, sortBy, normalizedQuery, lang]);
+
+  const isDefaultView =
+    selectedCategory === 'all' &&
+    socialFilter === 'all' &&
+    sortBy === 'featured' &&
+    normalizedQuery.length === 0;
+
+  const resetView = () => {
+    setSelectedCategory('all');
+    setSocialFilter('all');
+    setSortBy('featured');
+    setSearchTerm('');
+  };
+
+  const sortOptions: { value: FishSort; label: string }[] = [
+    { value: 'featured', label: lang === 'ar' ? 'المميزة أولاً' : 'Sort: Featured' },
+    { value: 'name', label: lang === 'ar' ? 'الاسم (أ–ي)' : 'Name (A–Z)' },
+  ];
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-14 space-y-8">
@@ -51,8 +112,39 @@ export const SmallFishCollectionPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Filter Bars */}
+      {/* Search, Sort & Filter Bars */}
       <div className="space-y-4 pb-4 border-b border-outline-variant/20">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+          <CollectionSearchField
+            id="fish-search"
+            value={searchTerm}
+            onChange={setSearchTerm}
+            label={lang === 'ar' ? 'ابحث في الأسماك' : 'Search fish species'}
+            placeholder={
+              lang === 'ar' ? 'ابحث بالاسم أو الطباع…' : 'Search by name or temperament…'
+            }
+            clearLabel={lang === 'ar' ? 'مسح البحث' : 'Clear search'}
+          />
+          <div className="flex items-center gap-2">
+            <CollectionSortSelect
+              value={sortBy}
+              onChange={setSortBy}
+              options={sortOptions}
+              label={lang === 'ar' ? 'الترتيب حسب' : 'Sort species'}
+              className="flex-1 sm:flex-none"
+            />
+            <button
+              type="button"
+              onClick={resetView}
+              disabled={isDefaultView}
+              className="min-h-[44px] px-3.5 rounded-xl bg-surface-container text-primary text-xs font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{lang === 'ar' ? 'إعادة ضبط' : 'Reset'}</span>
+            </button>
+          </div>
+        </div>
+
         <div className="flex flex-wrap items-center gap-2.5">
           {[
             { key: 'all', en: 'All Species', ar: 'جميع الأنواع' },
@@ -98,9 +190,16 @@ export const SmallFishCollectionPage: React.FC = () => {
             ))}
           </div>
 
-          <span className="text-xs font-semibold text-on-surface-variant tabular-nums">
+          <span
+            className="text-xs font-semibold text-on-surface-variant tabular-nums"
+            role="status"
+            aria-live="polite"
+          >
             {lang === 'ar'
-              ? `عرض ${filteredFish.length} من ${FISH_CATALOG.length} أنواع`
+              ? `عرض ${filteredFish.length} من ${formatArabicCount(
+                  FISH_CATALOG.length,
+                  FISH_COUNT_FORMS
+                )}`
               : `Showing ${filteredFish.length} of ${FISH_CATALOG.length} species`}
           </span>
         </div>
@@ -109,16 +208,20 @@ export const SmallFishCollectionPage: React.FC = () => {
       {/* Fish Grid or Empty Reset */}
       {filteredFish.length === 0 ? (
         <div className="bg-surface-container-low rounded-3xl p-8 sm:p-12 text-center space-y-4">
+          <SearchX className="w-8 h-8 mx-auto text-secondary" aria-hidden="true" />
           <p className="font-serif-display text-2xl font-bold text-primary">
-            {lang === 'ar' ? 'لا توجد أسماك تطابق التصفية المختارة' : 'No fish species match these active filters'}
+            {normalizedQuery.length > 0
+              ? lang === 'ar'
+                ? 'لا توجد أسماك تطابق بحثك'
+                : 'No fish species match your search'
+              : lang === 'ar'
+                ? 'لا توجد أسماك تطابق التصفية المختارة'
+                : 'No fish species match these active filters'}
           </p>
           <button
             type="button"
-            onClick={() => {
-              setSelectedCategory('all');
-              setSocialFilter('all');
-            }}
-            className="bg-primary text-on-primary px-6 py-2.5 rounded-full text-xs font-bold cursor-pointer"
+            onClick={resetView}
+            className="bg-primary text-on-primary px-6 py-2.5 min-h-[44px] rounded-full text-xs font-bold cursor-pointer"
           >
             {lang === 'ar' ? 'إعادة ضبط التصفية' : 'Reset Filters'}
           </button>

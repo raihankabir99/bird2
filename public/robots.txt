@@ -1,4 +1,12 @@
+# VITE_SITE_URL is not configured, so the production domain is still pending
+# owner confirmation. Nothing is advertised for indexing and no sitemap is
+# published. Set VITE_SITE_URL in .env, then re-run the build.
 User-agent: *
-Allow: /
+Disallow: /
 
-Sitemap: https://cozynest.example/sitemap.xml
+# Private/demo areas are never intended for indexing.
+User-agent: *
+Disallow: /cart
+Disallow: /wishlist
+Disallow: /customer-care
+Disallow: /admin

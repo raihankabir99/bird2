@@ -15,8 +15,7 @@ import { useCare } from '../context/CareContext';
 import {
   ASSETS,
   buildWhatsAppUrl,
-  WHATSAPP_NUMBER_CONFIGURED,
-  WHATSAPP_NUMBER_IS_VERIFIED,
+  WHATSAPP_CONFIGURED,
 } from '../data/catalog';
 import { STORE_INFO } from '../data/storeInfo';
 import { ResilientImage } from '../components/ResilientImage';
@@ -210,15 +209,11 @@ export const ContactUsPage: React.FC = () => {
                   <span>{lang === 'ar' ? 'بدء محادثة واتساب فورية' : 'Start WhatsApp Inquiry'}</span>
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
-                {!WHATSAPP_NUMBER_IS_VERIFIED && (
+                {!WHATSAPP_CONFIGURED && (
                   <p className="text-[11px] leading-relaxed text-tertiary bg-tertiary-fixed/25 rounded-lg px-2.5 py-2 mt-2">
-                    {WHATSAPP_NUMBER_CONFIGURED
-                      ? lang === 'ar'
-                        ? 'رقم واتساب مُعرّف عبر إعدادات الموقع لكنه لم يُتحقق منه بعد. يرجى تأكيد الرقم من المالك.'
-                        : 'The WhatsApp number is configured via site settings but has not been verified yet. Please have the owner confirm it.'
-                      : lang === 'ar'
-                      ? 'رقم واتساب المعروض هو رقم تجريبي مؤقت بانتظار تأكيد المالك — لا تعتمد عليه للتواصل الفعلي.'
-                      : 'The WhatsApp number shown is a demo placeholder pending owner confirmation — do not rely on it for real contact.'}
+                    {lang === 'ar'
+                      ? 'الطلب والاستفسار عبر واتساب غير مُفعّل بعد: رقم المتجر بانتظار تأكيد المالك، ولن يفتح الرابط أعلاه محادثة حتى يتم إعداده.'
+                      : 'WhatsApp ordering and inquiries are not connected yet: the store number is pending owner confirmation, so the link above will not open a chat until it is configured.'}
                   </p>
                 )}
               </div>

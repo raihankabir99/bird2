@@ -6,6 +6,7 @@ import { buildWhatsAppUrl } from './data/catalog';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { WhatsAppIcon } from './components/WhatsAppIcon';
+import { WhatsAppPendingGuard } from './components/WhatsAppPendingGuard';
 import { HomePage } from './pages/HomePage';
 
 const QuickViewModal = lazy(() =>
@@ -153,6 +154,8 @@ const AppShell: React.FC = () => {
       </a>
 
       <Header />
+
+      <WhatsAppPendingGuard />
 
       <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
         <Suspense fallback={<RouteLoadingFallback />}>{renderPage()}</Suspense>

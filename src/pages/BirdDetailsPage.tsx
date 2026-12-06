@@ -239,8 +239,8 @@ export const BirdDetailsPage: React.FC = () => {
               </h2>
               <p className="text-xs text-on-surface-variant leading-relaxed">
                 {lang === 'ar'
-                  ? 'نشجع على استلام الطيور الحية شخصياً من شارع الظهران مع فحص بيطري ختامي وتسليم حقيبة الفطام المرفقة.'
-                  : 'We encourage in-person collection at Al Dhahran Street with a complimentary travel checkup and starter Tropican nutrition pack.'}
+                  ? 'نشجع على استلام الطيور الحية شخصياً من فرع طريق الملك عبدالله مع فحص بيطري ختامي وتسليم حقيبة الفطام المرفقة.'
+                  : 'We encourage in-person collection at King Abdullah Road with a complimentary travel checkup and starter Tropican nutrition pack.'}
               </p>
             </div>
           </div>

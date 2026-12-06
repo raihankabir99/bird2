@@ -64,7 +64,7 @@ export const AboutUsPage: React.FC = () => {
             </div>
             <div className="bg-tertiary-fixed/70 rounded-2xl p-4 text-tertiary">
               <p className="font-serif-display font-bold text-sm">
-                {lang === 'ar' ? 'شارع الظهران، الهفوف' : 'Al Dhahran St, Al Hofuf'}
+                {lang === 'ar' ? 'طريق الملك عبدالله، الهفوف' : 'King Abdullah Rd, Al Hofuf'}
               </p>
               <p className="text-xs opacity-85 mt-0.5">
                 {lang === 'ar' ? 'المملكة العربية السعودية' : 'Eastern Province, KSA'}

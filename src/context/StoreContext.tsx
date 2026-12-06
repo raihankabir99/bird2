@@ -118,30 +118,61 @@ const LEGACY_STORAGE_KEYS = {
   promo: 'bird_lovers_promo_v1',
 };
 
-const DEFAULT_CART: CartItem[] = [
-  {
-    productId: 'brass-dome-aviary-cage',
-    quantity: 1,
-    selectedFinish: 'Warm Teak & Brushed Brass',
-    selectedSize: 'Large (African Greys & Amazons)',
-  },
-  {
-    productId: 'tropican-organic-pellets',
-    quantity: 2,
-  },
-  {
-    productId: 'rainbow-foraging-toy',
-    quantity: 1,
-  },
-];
+/** A new visitor always starts with an empty bag — never seed sample products. */
+const EMPTY_CART: CartItem[] = [];
 
-const DEFAULT_WISHLIST: WishlistEntry[] = [
-  { kind: 'bird', id: 'scarlet-macaw' },
-  { kind: 'bird', id: 'sun-conure' },
-  { kind: 'product', id: 'brass-dome-aviary-cage' },
-  { kind: 'product', id: 'natural-java-wood-perch' },
-  { kind: 'product', id: 'rainbow-foraging-toy' },
-];
+/** A new visitor always starts with an empty wishlist. */
+const EMPTY_WISHLIST: WishlistEntry[] = [];
+
+/** Per-line quantity ceiling; also enforced by the cart steppers. */
+export const MAX_CART_QUANTITY = 20;
+
+function clampQuantity(value: unknown): number {
+  const parsed = typeof value === 'number' ? value : Number(value);
+  if (!Number.isFinite(parsed)) return 1;
+  return Math.min(MAX_CART_QUANTITY, Math.max(1, Math.trunc(parsed)));
+}
+
+/**
+ * Repairs whatever is in storage: unknown products, duplicate lines and broken
+ * quantities are dropped or merged instead of crashing the cart totals.
+ */
+function normalizeCartEntries(entries: unknown): CartItem[] {
+  if (!Array.isArray(entries)) return EMPTY_CART;
+  const productIds = new Set(PRODUCTS_CATALOG.map((p) => p.id));
+  const normalized: CartItem[] = [];
+
+  for (const entry of entries) {
+    if (!entry || typeof entry !== 'object') continue;
+    const candidate = entry as Partial<CartItem>;
+    const productId = typeof candidate.productId === 'string' ? candidate.productId : '';
+    if (!productId || !productIds.has(productId)) continue;
+
+    const selectedFinish =
+      typeof candidate.selectedFinish === 'string' ? candidate.selectedFinish : undefined;
+    const selectedSize =
+      typeof candidate.selectedSize === 'string' ? candidate.selectedSize : undefined;
+    const quantity = clampQuantity(candidate.quantity);
+
+    const existing = normalized.findIndex(
+      (item) =>
+        item.productId === productId &&
+        item.selectedFinish === selectedFinish &&
+        item.selectedSize === selectedSize
+    );
+
+    if (existing >= 0) {
+      normalized[existing] = {
+        ...normalized[existing],
+        quantity: Math.min(MAX_CART_QUANTITY, normalized[existing].quantity + quantity),
+      };
+    } else {
+      normalized.push({ productId, quantity, selectedFinish, selectedSize });
+    }
+  }
+
+  return normalized;
+}
 
 function readJson<T>(key: string, legacyKey: string, fallback: T): T {
   try {
@@ -154,7 +185,7 @@ function readJson<T>(key: string, legacyKey: string, fallback: T): T {
 }
 
 function normalizeWishlistEntries(entries: unknown): WishlistEntry[] {
-  if (!Array.isArray(entries)) return DEFAULT_WISHLIST;
+  if (!Array.isArray(entries)) return EMPTY_WISHLIST;
   const birdIds = new Set(BIRDS_CATALOG.map((b) => b.id));
   const fishIds = new Set(FISH_CATALOG.map((f) => f.id));
   const tortoiseIds = new Set(TORTOISE_CATALOG.map((t) => t.id));
@@ -228,11 +259,11 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [shopCategoryFilter, setShopCategoryFilter] = useState<ProductCategory | 'all'>('all');
 
   const [cart, setCart] = useState<CartItem[]>(() =>
-    readJson(STORAGE_KEYS.cart, LEGACY_STORAGE_KEYS.cart, DEFAULT_CART)
+    normalizeCartEntries(readJson(STORAGE_KEYS.cart, LEGACY_STORAGE_KEYS.cart, EMPTY_CART))
   );
   const [wishlist, setWishlist] = useState<WishlistEntry[]>(() =>
     normalizeWishlistEntries(
-      readJson(STORAGE_KEYS.wishlist, LEGACY_STORAGE_KEYS.wishlist, DEFAULT_WISHLIST)
+      readJson(STORAGE_KEYS.wishlist, LEGACY_STORAGE_KEYS.wishlist, EMPTY_WISHLIST)
     )
   );
   const [fulfillment, setFulfillmentState] = useState<FulfillmentMethod>(() =>
@@ -411,16 +442,20 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           item.selectedFinish === options?.selectedFinish &&
           item.selectedSize === options?.selectedSize
       );
+      const safeQty = clampQuantity(qty);
       if (idx >= 0) {
         const next = [...prev];
-        next[idx] = { ...next[idx], quantity: next[idx].quantity + qty };
+        next[idx] = {
+          ...next[idx],
+          quantity: Math.min(MAX_CART_QUANTITY, next[idx].quantity + safeQty),
+        };
         return next;
       }
       return [
         ...prev,
         {
           productId,
-          quantity: qty,
+          quantity: safeQty,
           selectedFinish: options?.selectedFinish,
           selectedSize: options?.selectedSize,
         },
@@ -441,6 +476,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       if (nextQty <= 0) {
         return prev.filter((_, i) => i !== index);
       }
+      if (nextQty > MAX_CART_QUANTITY) return prev;
       const next = [...prev];
       next[index] = { ...target, quantity: nextQty };
       return next;

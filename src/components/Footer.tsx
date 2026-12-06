@@ -1,7 +1,8 @@
 import React from 'react';
-import { ShieldCheck } from 'lucide-react';
+import { Clock, MapPin, ShieldCheck } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { buildWhatsAppUrl } from '../data/catalog';
+import { STORE_INFO } from '../data/storeInfo';
 import { BrandLogo } from './BrandLogo';
 import { WhatsAppIcon } from './WhatsAppIcon';
 
@@ -41,6 +42,27 @@ export const Footer: React.FC = () => {
                 ? 'الوجهة المتخصصة في الهفوف للطيور الاستوائية، أسماك الزينة الصغيرة، السلاحف البرية، ومستلزمات الرعاية الموثوقة.'
                 : 'Al Hofuf’s specialist store for exotic birds, small freshwater aquarium fish, terrestrial tortoises, nutrition, and habitat care.'}
             </p>
+
+            {/* Verified-state store facts: hours stay flagged until the owner confirms them. */}
+            <div className="space-y-2 text-[11px] sm:text-xs text-primary-fixed-dim/90 leading-relaxed max-w-sm">
+              <p className="flex items-start gap-2">
+                <MapPin className="w-3.5 h-3.5 mt-0.5 shrink-0 text-tertiary-fixed" aria-hidden="true" />
+                <span>{lang === 'ar' ? STORE_INFO.addressAr : STORE_INFO.addressEn}</span>
+              </p>
+              <p className="flex items-start gap-2">
+                <Clock className="w-3.5 h-3.5 mt-0.5 shrink-0 text-tertiary-fixed" aria-hidden="true" />
+                <span>
+                  {lang === 'ar' ? STORE_INFO.hoursSatThuAr : STORE_INFO.hoursSatThuEn}
+                  <br />
+                  {lang === 'ar' ? STORE_INFO.hoursFriAr : STORE_INFO.hoursFriEn}
+                </span>
+              </p>
+              {!STORE_INFO.hoursVerified && (
+                <p className="text-[11px] text-tertiary-fixed/85">
+                  {lang === 'ar' ? STORE_INFO.hoursNoteAr : STORE_INFO.hoursNoteEn}
+                </p>
+              )}
+            </div>
           </div>
 
           {/* Explore Categories */}
@@ -154,16 +176,6 @@ export const Footer: React.FC = () => {
               <li>
                 <button
                   type="button"
-                  data-path="admin-dashboard"
-                  onClick={() => navigate('admin-dashboard')}
-                  className="hover:text-on-primary transition-colors cursor-pointer text-start"
-                >
-                  {lang === 'ar' ? 'لوحة الإدارة (تجريبي)' : 'Staff Dashboard (Demo)'}
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
                   data-path="about-us"
                   onClick={() => navigate('about-us')}
                   className="hover:text-on-primary transition-colors cursor-pointer text-start"
@@ -240,11 +252,27 @@ export const Footer: React.FC = () => {
               : '© 2025 CozyNest (كوزي نيست) — Al Hofuf, Al Ahsa, Saudi Arabia.'}
           </p>
 
-          <p className="text-[11px] text-primary-fixed-dim/85">
-            {lang === 'ar'
-              ? 'الطيور · أسماك الزينة الصغيرة · السلاحف البرية'
-              : 'Birds · Small Aquarium Fish · Terrestrial Tortoises'}
-          </p>
+          <div className="text-center sm:text-end space-y-1">
+            <p className="text-[11px] text-primary-fixed-dim/85">
+              {lang === 'ar'
+                ? 'الطيور · أسماك الزينة الصغيرة · السلاحف البرية'
+                : 'Birds · Small Aquarium Fish · Terrestrial Tortoises'}
+            </p>
+            {/* Demo-only staff entry: kept out of customer navigation, never presented as secure auth. */}
+            <p className="text-[11px] text-primary-fixed-dim/65">
+              <span>{lang === 'ar' ? 'وصول تجريبي للموظفين: ' : 'Demo staff access: '}</span>
+              <button
+                type="button"
+                data-path="admin-dashboard"
+                onClick={() => navigate('admin-dashboard')}
+                className="inline-flex items-center py-2 -my-2 underline underline-offset-2 hover:text-on-primary transition-colors cursor-pointer"
+              >
+                {lang === 'ar'
+                  ? 'لوحة الإدارة (واجهة أمامية فقط، بلا مصادقة)'
+                  : 'Admin dashboard (frontend only, no sign-in)'}
+              </button>
+            </p>
+          </div>
         </div>
 
         {/* Huge Ambient Watermark */}

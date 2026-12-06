@@ -1,20 +1,70 @@
-import React, { useState } from 'react';
-import { ArrowRight, Heart, ShieldAlert, Sun } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { ArrowRight, Heart, RotateCcw, SearchX, ShieldAlert, Sun } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { TORTOISE_CATALOG } from '../data/catalog';
 import { ResilientImage } from '../components/ResilientImage';
+import { CollectionSearchField } from '../components/CollectionSearchField';
+import { CollectionSortSelect } from '../components/CollectionSortSelect';
+import { matchesSearchTerm, normalizeSearchTerm } from '../utils/collectionSearch';
+import { ArabicCountForms, formatArabicCount } from '../utils/arabicCount';
 
 type TortoiseFilter = 'all' | 'compact' | 'large';
+
+const TORTOISE_COUNT_FORMS: ArabicCountForms = {
+  one: 'فصيلة واحدة',
+  two: 'فصيلتين',
+  few: 'فصائل',
+  many: 'فصيلة',
+  other: 'فصيلة',
+};
+type TortoiseSort = 'featured' | 'name';
 
 export const TortoiseCollectionPage: React.FC = () => {
   const { lang, navigate, isWishlisted, toggleWishlist } = useStore();
   const [filter, setFilter] = useState<TortoiseFilter>('all');
+  const [sortBy, setSortBy] = useState<TortoiseSort>('featured');
+  const [searchTerm, setSearchTerm] = useState<string>('');
 
-  const filteredTortoises = TORTOISE_CATALOG.filter((t) => {
-    if (filter === 'compact') return t.id === 'hermanns-tortoise';
-    if (filter === 'large') return t.id === 'sulcata-tortoise';
-    return true;
-  });
+  const normalizedQuery = useMemo(() => normalizeSearchTerm(searchTerm), [searchTerm]);
+
+  const filteredTortoises = useMemo(() => {
+    const list = TORTOISE_CATALOG.filter((t) => {
+      if (filter === 'compact' && t.id !== 'hermanns-tortoise') return false;
+      if (filter === 'large' && t.id !== 'sulcata-tortoise') return false;
+      return matchesSearchTerm(
+        normalizedQuery,
+        t.name.en,
+        t.name.ar,
+        t.scientificName,
+        t.shortDesc.en,
+        t.shortDesc.ar,
+        t.temperament.en,
+        t.temperament.ar,
+        t.adultSize.en,
+        t.adultSize.ar
+      );
+    });
+
+    const sorted = [...list];
+    if (sortBy === 'name') {
+      sorted.sort((a, b) => a.name[lang].localeCompare(b.name[lang], lang));
+    }
+    return sorted;
+  }, [filter, sortBy, normalizedQuery, lang]);
+
+  const isDefaultView =
+    filter === 'all' && sortBy === 'featured' && normalizedQuery.length === 0;
+
+  const resetView = () => {
+    setFilter('all');
+    setSortBy('featured');
+    setSearchTerm('');
+  };
+
+  const sortOptions: { value: TortoiseSort; label: string }[] = [
+    { value: 'featured', label: lang === 'ar' ? 'المميزة أولاً' : 'Sort: Featured' },
+    { value: 'name', label: lang === 'ar' ? 'الاسم (أ–ي)' : 'Name (A–Z)' },
+  ];
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-14 space-y-8">
@@ -47,8 +97,40 @@ export const TortoiseCollectionPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Filter Pills */}
-      <div className="flex flex-wrap items-center justify-between gap-4 pb-3 border-b border-outline-variant/20">
+      {/* Search, Sort & Filter Pills */}
+      <div className="space-y-4 pb-3 border-b border-outline-variant/20">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+          <CollectionSearchField
+            id="tortoise-search"
+            value={searchTerm}
+            onChange={setSearchTerm}
+            label={lang === 'ar' ? 'ابحث في السلاحف' : 'Search tortoise species'}
+            placeholder={
+              lang === 'ar' ? 'ابحث بالاسم أو الطباع…' : 'Search by name or temperament…'
+            }
+            clearLabel={lang === 'ar' ? 'مسح البحث' : 'Clear search'}
+          />
+          <div className="flex items-center gap-2">
+            <CollectionSortSelect
+              value={sortBy}
+              onChange={setSortBy}
+              options={sortOptions}
+              label={lang === 'ar' ? 'الترتيب حسب' : 'Sort species'}
+              className="flex-1 sm:flex-none"
+            />
+            <button
+              type="button"
+              onClick={resetView}
+              disabled={isDefaultView}
+              className="min-h-[44px] px-3.5 rounded-xl bg-surface-container text-primary text-xs font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{lang === 'ar' ? 'إعادة ضبط' : 'Reset'}</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-2.5">
           {[
             { key: 'all', en: 'All Tortoise Species', ar: 'جميع السلاحف' },
@@ -69,14 +151,39 @@ export const TortoiseCollectionPage: React.FC = () => {
             </button>
           ))}
         </div>
-        <span className="text-xs font-semibold text-on-surface-variant tabular-nums">
+        <span
+          className="text-xs font-semibold text-on-surface-variant tabular-nums"
+          role="status"
+          aria-live="polite"
+        >
           {lang === 'ar'
-            ? `عرض ${filteredTortoises.length} من ${TORTOISE_CATALOG.length} فصائل`
+            ? `عرض ${filteredTortoises.length} من ${formatArabicCount(
+                TORTOISE_CATALOG.length,
+                TORTOISE_COUNT_FORMS
+              )}`
             : `Showing ${filteredTortoises.length} of ${TORTOISE_CATALOG.length} species`}
         </span>
+        </div>
       </div>
 
-      {/* Tortoises Grid */}
+      {/* Tortoises Grid or No-Match State */}
+      {filteredTortoises.length === 0 ? (
+        <div className="bg-surface-container-low rounded-3xl p-8 sm:p-12 text-center space-y-4">
+          <SearchX className="w-8 h-8 mx-auto text-secondary" aria-hidden="true" />
+          <p className="font-serif-display text-2xl font-bold text-primary">
+            {lang === 'ar'
+              ? 'لا توجد سلاحف تطابق البحث أو التصفية المختارة'
+              : 'No tortoise species match this search and filter'}
+          </p>
+          <button
+            type="button"
+            onClick={resetView}
+            className="bg-primary text-on-primary px-6 py-2.5 min-h-[44px] rounded-full text-xs font-bold cursor-pointer"
+          >
+            {lang === 'ar' ? 'إعادة ضبط التصفية' : 'Reset Filters'}
+          </button>
+        </div>
+      ) : (
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {filteredTortoises.map((tortoise) => {
           const wishlisted = isWishlisted('tortoise', tortoise.id);
@@ -155,6 +262,7 @@ export const TortoiseCollectionPage: React.FC = () => {
           );
         })}
       </div>
+      )}
     </div>
   );
 };

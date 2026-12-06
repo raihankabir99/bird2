@@ -18,22 +18,19 @@ export const ASSETS = {
   tortoiseSulcata: '/src/assets/images/african-sulcata-tortoise-care.webp',
 } as const;
 
-export const WHATSAPP_NUMBER =
-  (import.meta.env?.VITE_WHATSAPP_NUMBER as string | undefined) || '966501234567';
-
 /**
- * The fallback above is a DEMO placeholder, not a confirmed store line.
- * Set VITE_WHATSAPP_NUMBER to the owner-confirmed number before launch.
- * Until then every contact surface must show the unverified-contact notice.
+ * WhatsApp lives in its own module (see `data/whatsapp.ts`) and is re-exported
+ * here so existing imports keep one stable entry point. No placeholder number
+ * exists: while `VITE_WHATSAPP_NUMBER` is unset, links resolve to a pending
+ * state instead of routing customers to an unverified line.
  */
-export const WHATSAPP_NUMBER_CONFIGURED = Boolean(
-  import.meta.env?.VITE_WHATSAPP_NUMBER as string | undefined
-);
-export const WHATSAPP_NUMBER_IS_VERIFIED = false;
-
-export function buildWhatsAppUrl(message: string): string {
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-}
+export {
+  buildWhatsAppUrl,
+  isPendingWhatsAppHref,
+  WHATSAPP_CONFIGURED,
+  WHATSAPP_PENDING_HREF,
+  WHATSAPP_PENDING_MESSAGE,
+} from './whatsapp';
 
 export const BIRDS_CATALOG: BirdItem[] = [
   {

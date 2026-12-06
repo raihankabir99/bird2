@@ -4,7 +4,10 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "seo:assets": "tsx scripts/generate-seo-assets.ts",
+    "predev": "npm run seo:assets",
     "dev": "vite --port=3000 --host=0.0.0.0",
+    "prebuild": "npm run seo:assets",
     "build": "vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",

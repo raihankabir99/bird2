@@ -13,7 +13,13 @@ import {
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { useEscapeKey } from '../utils/useEscapeKey';
-import { PRODUCTS_CATALOG, buildWhatsAppUrl, formatSar } from '../data/catalog';
+import {
+  PRODUCTS_CATALOG,
+  buildWhatsAppUrl,
+  formatSar,
+  WHATSAPP_CONFIGURED,
+} from '../data/catalog';
+import { OrderConfirmation } from '../types';
 import { ResilientImage } from '../components/ResilientImage';
 import { WhatsAppIcon } from '../components/WhatsAppIcon';
 
@@ -55,6 +61,7 @@ export const ShoppingCartPage: React.FC = () => {
   const [paymentMethod, setPaymentMethod] = useState('Cash on Delivery');
   const [confirmedReceipt, setConfirmedReceipt] = useState(false);
   const [submittedItemsText, setSubmittedItemsText] = useState('');
+  const [preparedMessage, setPreparedMessage] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
 
   useEscapeKey(checkoutOpen, () => setCheckoutOpen(false));
@@ -88,6 +95,29 @@ ${cart
 Total: ${cartTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} SAR
 Fulfillment: ${fulfillment === 'pickup' ? 'Al Hofuf Boutique Pickup' : 'Al Ahsa Courier Delivery'}${careNotes.trim() ? `\nNotes: ${careNotes.trim()}` : ''}`;
 
+  /** The exact WhatsApp text for a prepared order — previewed before it is sent. */
+  const buildOrderMessage = (order: OrderConfirmation, itemsSummary: string): string => {
+    const items = itemsSummary || `${order.itemCount}`;
+    const fulfillmentLabel =
+      order.fulfillment === 'pickup'
+        ? lang === 'ar'
+          ? 'استلام من فرع الهفوف'
+          : 'Al Hofuf Pickup'
+        : lang === 'ar'
+        ? `توصيل إلى ${order.city}`
+        : `Delivery to ${order.city}`;
+    const notes = order.notes ? (lang === 'ar' ? ` ملاحظات: ${order.notes}` : ` Notes: ${order.notes}`) : '';
+
+    if (lang === 'ar') {
+      return `مرحباً كوزي نيست بالهفوف! أعددت الطلب #${order.orderNumber} (${items}) — الإجمالي: ${order.totalSar.toFixed(
+        2
+      )} ر.س (${fulfillmentLabel}، الدفع: ${order.paymentMethod}). الاسم: ${order.customerName}، الجوال: ${order.phone}.${notes}`;
+    }
+    return `Hello CozyNest Al Hofuf! I prepared Order #${order.orderNumber} (${items}) — Total: ${order.totalSar.toFixed(
+      2
+    )} SAR (${fulfillmentLabel}, Payment: ${order.paymentMethod}). Name: ${order.customerName}, Phone: ${order.phone}.${notes}`;
+  };
+
   const handlePromoSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!promoInput.trim()) return;
@@ -113,13 +143,20 @@ Fulfillment: ${fulfillment === 'pickup' ? 'Al Hofuf Boutique Pickup' : 'Al Ahsa 
       })
       .join(', ');
     setSubmittedItemsText(itemsSummary);
-    completeOrder({ customerName: customerName.trim(), phone: phone.trim(), city: city.trim(), paymentMethod });
+    const order = completeOrder({
+      customerName: customerName.trim(),
+      phone: phone.trim(),
+      city: city.trim(),
+      paymentMethod,
+    });
+    setPreparedMessage(buildOrderMessage(order, itemsSummary));
     setConfirmedReceipt(true);
     setCheckoutOpen(false);
   };
 
   // Show Order Confirmation Receipt right after checkout
   if (confirmedReceipt && lastOrder) {
+    const receiptMessage = preparedMessage || buildOrderMessage(lastOrder, submittedItemsText);
     return (
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
         <div className="bg-surface-container-lowest rounded-3xl sm:rounded-[32px] p-6 sm:p-12 border border-outline-variant/25 shadow-sm text-center space-y-6">
@@ -169,17 +206,27 @@ Fulfillment: ${fulfillment === 'pickup' ? 'Al Hofuf Boutique Pickup' : 'Al Ahsa 
             </div>
           </div>
 
+          {/* Final-message preview: the customer reads exactly what will be sent. */}
+          <details className="text-start rounded-2xl border border-outline-variant/25 bg-surface-container-lowest overflow-hidden">
+            <summary className="cursor-pointer px-4 py-3 min-h-[44px] flex items-center gap-2 text-xs font-bold text-primary hover:bg-surface-container-low transition-colors">
+              <span aria-hidden="true">📋</span>
+              <span>
+                {lang === 'ar'
+                  ? 'معاينة رسالة الطلب قبل الإرسال'
+                  : 'Preview the order message before sending'}
+              </span>
+            </summary>
+            <pre
+              dir="auto"
+              className="max-h-60 overflow-auto whitespace-pre-wrap break-words px-4 pb-4 text-[11px] leading-relaxed text-on-surface-variant font-sans"
+            >
+              {receiptMessage}
+            </pre>
+          </details>
+
           <div className="flex flex-wrap justify-center gap-3 pt-2">
             <a
-              href={buildWhatsAppUrl(
-                `Hello CozyNest Al Hofuf! I prepared Order #${lastOrder.orderNumber} (${
-                  submittedItemsText || `${lastOrder.itemCount} items`
-                }) — Total: ${lastOrder.totalSar.toFixed(2)} SAR (${
-                  lastOrder.fulfillment === 'pickup' ? 'Al Hofuf Pickup' : `Delivery to ${lastOrder.city}`
-                }, Payment: ${lastOrder.paymentMethod}). Name: ${lastOrder.customerName}, Phone: ${lastOrder.phone}.${
-                  lastOrder.notes ? ` Notes: ${lastOrder.notes}` : ''
-                }`
-              )}
+              href={buildWhatsAppUrl(receiptMessage)}
               target="_blank"
               rel="noopener noreferrer"
               className="bg-secondary hover:bg-secondary-container text-on-secondary font-bold px-7 py-3 rounded-full text-sm inline-flex items-center gap-2 transition-colors"
@@ -594,6 +641,14 @@ Fulfillment: ${fulfillment === 'pickup' ? 'Al Hofuf Boutique Pickup' : 'Al Ahsa 
                   </span>
                   <span>{lang === 'ar' ? 'الطلب عبر واتساب' : 'Order via WhatsApp'}</span>
                 </a>
+
+                {!WHATSAPP_CONFIGURED && (
+                  <p className="text-[11px] leading-relaxed text-tertiary bg-tertiary-fixed/25 rounded-xl px-3 py-2">
+                    {lang === 'ar'
+                      ? 'الإرسال عبر واتساب غير متاح بعد: رقم المتجر بانتظار تأكيد المالك. يمكنك مراجعة ملخص الطلب الآن وإرساله بعد إعداد الرقم.'
+                      : 'Sending via WhatsApp is not available yet: the store number is pending owner confirmation. You can review the order summary now and send it once the number is configured.'}
+                  </p>
+                )}
               </div>
             </div>
           </aside>

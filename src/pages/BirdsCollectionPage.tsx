@@ -1,14 +1,30 @@
 import React, { useMemo, useState } from 'react';
-import { Heart, ShieldCheck, Sparkles } from 'lucide-react';
+import { Heart, RotateCcw, SearchX, ShieldCheck, Sparkles } from 'lucide-react';
 import { WhatsAppIcon } from '../components/WhatsAppIcon';
 import { useStore } from '../context/StoreContext';
 import { BIRDS_CATALOG, buildWhatsAppUrl, formatSar } from '../data/catalog';
 import { BirdSpeciesFilter } from '../types';
 import { ResilientImage } from '../components/ResilientImage';
+import { CollectionSearchField } from '../components/CollectionSearchField';
+import { CollectionSortSelect } from '../components/CollectionSortSelect';
+import { matchesSearchTerm, normalizeSearchTerm } from '../utils/collectionSearch';
+import { ArabicCountForms, formatArabicCount } from '../utils/arabicCount';
+
+type BirdSort = 'featured' | 'price-asc' | 'price-desc' | 'name';
+
+const BIRD_COUNT_FORMS: ArabicCountForms = {
+  one: 'طير واحد',
+  two: 'طيرين',
+  few: 'طيور',
+  many: 'طيراً',
+  other: 'طير',
+};
 
 export const BirdsCollectionPage: React.FC = () => {
   const { lang, navigate, isWishlisted, toggleWishlist } = useStore();
   const [filter, setFilter] = useState<BirdSpeciesFilter>('all');
+  const [sortBy, setSortBy] = useState<BirdSort>('featured');
+  const [searchTerm, setSearchTerm] = useState<string>('');
 
   const filters: { id: BirdSpeciesFilter; en: string; ar: string }[] = [
     { id: 'all', en: 'All Parrots', ar: 'جميع الطيور' },
@@ -19,10 +35,53 @@ export const BirdsCollectionPage: React.FC = () => {
     { id: 'hand-raised', en: 'Hand-Raised', ar: 'مرباة يدوياً' },
   ];
 
+  const normalizedQuery = useMemo(() => normalizeSearchTerm(searchTerm), [searchTerm]);
+
   const filteredBirds = useMemo(() => {
-    if (filter === 'all') return BIRDS_CATALOG;
-    return BIRDS_CATALOG.filter((b) => b.categories.includes(filter));
-  }, [filter]);
+    const byCategory =
+      filter === 'all'
+        ? BIRDS_CATALOG
+        : BIRDS_CATALOG.filter((b) => b.categories.includes(filter));
+
+    const bySearch = byCategory.filter((bird) =>
+      matchesSearchTerm(
+        normalizedQuery,
+        bird.name.en,
+        bird.name.ar,
+        bird.scientificName,
+        bird.familyLabel.en,
+        bird.familyLabel.ar,
+        bird.shortDesc.en,
+        bird.shortDesc.ar,
+        bird.badge?.en,
+        bird.badge?.ar,
+        ...bird.tags.flatMap((tag) => [tag.en, tag.ar])
+      )
+    );
+
+    const sorted = [...bySearch];
+    if (sortBy === 'price-asc') sorted.sort((a, b) => a.price - b.price);
+    else if (sortBy === 'price-desc') sorted.sort((a, b) => b.price - a.price);
+    else if (sortBy === 'name') {
+      sorted.sort((a, b) => a.name[lang].localeCompare(b.name[lang], lang));
+    }
+    return sorted;
+  }, [filter, sortBy, normalizedQuery, lang]);
+
+  const isDefaultView = filter === 'all' && sortBy === 'featured' && normalizedQuery.length === 0;
+
+  const resetView = () => {
+    setFilter('all');
+    setSortBy('featured');
+    setSearchTerm('');
+  };
+
+  const sortOptions: { value: BirdSort; label: string }[] = [
+    { value: 'featured', label: lang === 'ar' ? 'المميزة أولاً' : 'Sort: Featured' },
+    { value: 'price-asc', label: lang === 'ar' ? 'السعر: من الأقل للأعلى' : 'Price: Low to High' },
+    { value: 'price-desc', label: lang === 'ar' ? 'السعر: من الأعلى للأقل' : 'Price: High to Low' },
+    { value: 'name', label: lang === 'ar' ? 'الاسم (أ–ي)' : 'Name (A–Z)' },
+  ];
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-14 space-y-8">
@@ -59,8 +118,39 @@ export const BirdsCollectionPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Filter Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-y border-outline-variant/25 py-4">
+      {/* Search, Sort & Species Filters */}
+      <div className="space-y-4 border-y border-outline-variant/25 py-4">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+          <CollectionSearchField
+            id="birds-search"
+            value={searchTerm}
+            onChange={setSearchTerm}
+            label={lang === 'ar' ? 'ابحث في الطيور' : 'Search companion birds'}
+            placeholder={
+              lang === 'ar' ? 'ابحث بالاسم أو الفصيلة…' : 'Search by name or species…'
+            }
+            clearLabel={lang === 'ar' ? 'مسح البحث' : 'Clear search'}
+          />
+          <div className="flex items-center gap-2">
+            <CollectionSortSelect
+              value={sortBy}
+              onChange={setSortBy}
+              options={sortOptions}
+              label={lang === 'ar' ? 'الترتيب حسب' : 'Sort birds'}
+              className="flex-1 sm:flex-none"
+            />
+            <button
+              type="button"
+              onClick={resetView}
+              disabled={isDefaultView}
+              className="min-h-[44px] px-3.5 rounded-xl bg-surface-container text-primary text-xs font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{lang === 'ar' ? 'إعادة ضبط' : 'Reset'}</span>
+            </button>
+          </div>
+        </div>
+
         <div className="flex flex-wrap items-center gap-2">
           {filters.map((f) => {
             const count =
@@ -86,15 +176,53 @@ export const BirdsCollectionPage: React.FC = () => {
           })}
         </div>
 
-        <p className="text-xs font-semibold text-on-surface-variant tabular-nums">
-          {lang === 'ar'
-            ? `عرض ${filteredBirds.length} طيور متوفرة`
-            : `Showing ${filteredBirds.length} available companions`}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p
+            className="text-xs font-semibold text-on-surface-variant tabular-nums"
+            role="status"
+            aria-live="polite"
+          >
+            {lang === 'ar'
+              ? `عرض ${filteredBirds.length} من ${formatArabicCount(
+                  BIRDS_CATALOG.length,
+                  BIRD_COUNT_FORMS
+                )}`
+              : `Showing ${filteredBirds.length} of ${BIRDS_CATALOG.length} companions`}
+          </p>
+          {normalizedQuery.length > 0 && (
+            <p className="text-xs text-on-surface-variant">
+              {lang === 'ar'
+                ? `نتائج البحث عن «${searchTerm.trim()}»`
+                : `Results for “${searchTerm.trim()}”`}
+            </p>
+          )}
+        </div>
       </div>
 
-      {/* 8-Bird Responsive Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+      {/* Responsive Grid or No-Match State */}
+      {filteredBirds.length === 0 ? (
+        <div className="bg-surface-container-low rounded-3xl p-8 sm:p-12 text-center space-y-4">
+          <SearchX className="w-8 h-8 mx-auto text-secondary" aria-hidden="true" />
+          <p className="font-serif-display text-2xl font-bold text-primary">
+            {lang === 'ar'
+              ? 'لا توجد طيور تطابق البحث أو الفصيلة المختارة'
+              : 'No companion birds match this search and species filter'}
+          </p>
+          <p className="text-xs sm:text-sm text-on-surface-variant max-w-md mx-auto">
+            {lang === 'ar'
+              ? 'جرّب كلمة أقصر أو أعد ضبط التصفية لعرض جميع الطيور المتوفرة.'
+              : 'Try a shorter word, or reset the view to see every available companion again.'}
+          </p>
+          <button
+            type="button"
+            onClick={resetView}
+            className="bg-primary text-on-primary px-6 py-2.5 min-h-[44px] rounded-full text-xs font-bold cursor-pointer"
+          >
+            {lang === 'ar' ? 'إعادة ضبط التصفية' : 'Reset Filters'}
+          </button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
         {filteredBirds.map((bird) => {
           const saved = isWishlisted('bird', bird.id);
           return (
@@ -193,7 +321,8 @@ export const BirdsCollectionPage: React.FC = () => {
             </article>
           );
         })}
-      </div>
+        </div>
+      )}
 
       {/* Private Bonding Session CTA */}
       <section className="bg-primary text-on-primary rounded-3xl sm:rounded-[32px] p-6 sm:p-12 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">

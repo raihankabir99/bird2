@@ -2,14 +2,13 @@ import React, { useMemo, useState } from 'react';
 import { ArrowRight, Leaf, Sun, Utensils, Waves } from 'lucide-react';
 import { WhatsAppIcon } from '../components/WhatsAppIcon';
 import { useStore } from '../context/StoreContext';
-import { PRODUCTS_CATALOG, buildWhatsAppUrl, formatSar } from '../data/catalog';
-import { ResilientImage } from '../components/ResilientImage';
-import { AddProductButton, ProductPriceDisplay } from '../components/ProductPriceDisplay';
+import { PRODUCTS_CATALOG, buildWhatsAppUrl } from '../data/catalog';
+import { ProductCard } from '../components/ProductCard';
 
 type NutritionTab = 'all' | 'birds' | 'fish' | 'tortoises';
 
 export const FoodNutritionPage: React.FC = () => {
-  const { lang, navigate, addToCart } = useStore();
+  const { lang, navigate } = useStore();
   const [tab, setTab] = useState<NutritionTab>('all');
 
   const nutritionProducts = useMemo(() => {
@@ -92,53 +91,7 @@ export const FoodNutritionPage: React.FC = () => {
       {nutritionProducts.length > 0 ? (
         <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-7">
           {nutritionProducts.map((product) => (
-            <article
-              key={product.id}
-              className="bg-surface-container-lowest rounded-3xl sm:rounded-[32px] overflow-hidden border border-outline-variant/30 shadow-xs flex flex-col group hover:shadow-md transition-all"
-            >
-              <button
-                type="button"
-                onClick={() => navigate('product-details', { productId: product.id })}
-                className="relative aspect-[4/3] bg-surface-container overflow-hidden block w-full cursor-pointer"
-              >
-                <ResilientImage
-                  src={product.image}
-                  alt={product.name[lang]}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-              </button>
-              <div className="p-4 sm:p-6 flex-1 flex flex-col justify-between space-y-3 sm:space-y-4">
-                <div className="space-y-1.5">
-                  <span className="text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider">
-                    {product.categoryLabel[lang]}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => navigate('product-details', { productId: product.id })}
-                    className="text-start block cursor-pointer"
-                  >
-                    <h2 className="font-serif-display text-base sm:text-lg font-bold text-primary hover:text-secondary transition-colors">
-                      {product.name[lang]}
-                    </h2>
-                  </button>
-                  <p className="text-xs text-on-surface-variant line-clamp-2 leading-relaxed">
-                    {product.shortDesc[lang]}
-                  </p>
-                </div>
-
-                <div className="flex items-center justify-between pt-3 border-t border-outline-variant/20 gap-2">
-                  <ProductPriceDisplay
-                    price={product.price}
-                    originalPrice={product.originalPrice}
-                    lang={lang}
-                  />
-                  <AddProductButton
-                    onClick={() => addToCart(product.id, 1)}
-                    lang={lang}
-                  />
-                </div>
-              </div>
-            </article>
+            <ProductCard key={product.id} product={product} />
           ))}
         </div>
       ) : (

@@ -254,7 +254,6 @@ export const Header: React.FC = () => {
                 { route: 'visit-booking' as PageRoute, en: 'Book Store Visit', ar: 'حجز زيارة المتجر' },
                 { route: 'vet-clinics' as PageRoute, en: 'Nearby Vet Clinics', ar: 'العيادات البيطرية القريبة' },
                 { route: 'customer-care' as PageRoute, en: 'Customer Care Portal', ar: 'بوابة العميل والرعاية' },
-                { route: 'admin-dashboard' as PageRoute, en: 'Staff Dashboard (Demo)', ar: 'لوحة إدارة الفريق (تجريبي)' },
               ]
             ).map((extra) => (
               <button
